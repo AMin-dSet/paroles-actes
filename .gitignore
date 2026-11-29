@@ -30,9 +30,12 @@ profiles.yml
 secrets/
 
 # --- Données (lourdes, sous droits ou régénérables) ---
-data/
+data/*
 !data/.gitkeep
 !data/README.md
+# Annotated reference sets are versioned (see # Notes de travail locales (non versionnées pour l'instant)
+project.md, section 6)
+!data/gold/
 *.duckdb
 *.duckdb.wal
 *.sqlite
@@ -41,9 +44,9 @@ data/
 *.csv.gz
 
 # Corpus de presse : ne jamais versionner (droits d'auteur)
-corpus/
-presse/
-media/
+/corpus/
+/presse/
+/media/
 *.pdf
 *.torrent
 
@@ -55,3 +58,6 @@ media/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Notes de travail locales (non versionnées pour l'instant)
+project.md

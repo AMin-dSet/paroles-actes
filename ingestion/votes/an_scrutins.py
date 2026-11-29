@@ -1,0 +1,214 @@
+"""Ingest public roll-call votes (scrutins publics) of the Assemblée nationale into DuckDB.
+
+Creates three raw tables in data/warehouse.duckdb:
+  - raw_an_scrutins : one row per roll call (date, title, result, counts)
+  - raw_an_votes    : one row per individual vote (actor x roll call x position)
+  - raw_an_organes  : parliamentary group labels (optional, see --no-organes)
+
+Source: https://data.assemblee-nationale.fr/travaux-parlementaires/votes
+Licence: Licence Ouverte / Open Licence (Etalab).
+
+Usage:
+  python ingestion/votes/an_scrutins.py
+  python ingestion/votes/an_scrutins.py --force            # re-download
+  python ingestion/votes/an_scrutins.py --zip path.zip     # use a local zip
+  python ingestion/votes/an_scrutins.py --no-organes
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+import duckdb
+import pandas as pd
+import requests
+
+SCRUTINS_URL = (
+    "https://data.assemblee-nationale.fr/static/openData/repository/{leg}/loi/"
+    "scrutins/Scrutins.json.zip"
+)
+# AMO10 = sitting deputies, active mandates and their organes. The historical
+# AMO30 export returns 404 for the 17th legislature (checked 2026-11-29), so
+# groups dissolved or renamed during the legislature may be missing.
+ORGANES_URL = (
+    "https://data.assemblee-nationale.fr/static/openData/repository/{leg}/amo/"
+    "deputes_actifs_mandats_actifs_organes/"
+    "AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = ROOT / "data" / "raw"
+DB_PATH = ROOT / "data" / "warehouse.duckdb"
+
+POSITIONS = {
+    "pours": "pour",
+    "contres": "contre",
+    "abstentions": "abstention",
+    "nonVotants": "non_votant",
+}
+
+
+def as_list(x):
+    """AN JSON yields a dict for a single element, a list otherwise, or null."""
+    if x is None:
+        return []
+    return x if isinstance(x, list) else [x]
+
+
+def to_int(x):
+    try:
+        return int(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def download(url: str, dest: Path, force: bool) -> Path:
+    if dest.exists() and not force:
+        print(f"[skip] {dest.name} déjà présent (utilisez --force pour retélécharger)")
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    print(f"[download] {url}")
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with requests.get(url, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1 << 20):
+                f.write(chunk)
+    tmp.replace(dest)  # never leave a truncated file under the final name
+    return dest
+
+
+def parse_scrutin(payload: dict):
+    s = payload.get("scrutin", payload)
+    uid = s.get("uid")
+    synth = s.get("syntheseVote") or {}
+    decompte = synth.get("decompte") or {}
+    scrutin_row = {
+        "scrutin_uid": uid,
+        "numero": to_int(s.get("numero")),
+        "date_scrutin": s.get("dateScrutin"),
+        "legislature": to_int(s.get("legislature")),
+        "titre": s.get("titre"),
+        "type_vote": (s.get("typeVote") or {}).get("codeTypeVote"),
+        "sort": (s.get("sort") or {}).get("code"),
+        "nb_votants": to_int(synth.get("nombreVotants")),
+        "nb_pour": to_int(decompte.get("pour")),
+        "nb_contre": to_int(decompte.get("contre")),
+        "nb_abstentions": to_int(decompte.get("abstentions")),
+    }
+
+    vote_rows = []
+    organe = (s.get("ventilationVotes") or {}).get("organe") or {}
+    for groupe in as_list((organe.get("groupes") or {}).get("groupe")):
+        groupe_ref = groupe.get("organeRef")
+        nominatif = (groupe.get("vote") or {}).get("decompteNominatif") or {}
+        for key, position in POSITIONS.items():
+            bloc = nominatif.get(key) or {}
+            for votant in as_list(bloc.get("votant")):
+                vote_rows.append(
+                    {
+                        "scrutin_uid": uid,
+                        "groupe_ref": groupe_ref,
+                        "acteur_ref": votant.get("acteurRef"),
+                        "mandat_ref": votant.get("mandatRef"),
+                        "position": position,
+                        "par_delegation": str(votant.get("parDelegation", "")).lower() == "true",
+                        "cause_position": votant.get("causePositionVote"),
+                    }
+                )
+    return scrutin_row, vote_rows
+
+
+def load_scrutins(zip_path: Path):
+    scrutins, votes = [], []
+    with zipfile.ZipFile(zip_path) as z:
+        names = [n for n in z.namelist() if n.lower().endswith(".json")]
+        print(f"[parse] {len(names)} fichiers JSON dans {zip_path.name}")
+        for name in names:
+            with z.open(name) as f:
+                payload = json.load(f)
+            s_row, v_rows = parse_scrutin(payload)
+            scrutins.append(s_row)
+            votes.extend(v_rows)
+    return pd.DataFrame(scrutins), pd.DataFrame(votes)
+
+
+def load_organes(zip_path: Path, legislature: int) -> pd.DataFrame:
+    rows = {}
+    with zipfile.ZipFile(zip_path) as z:
+        for name in (n for n in z.namelist() if n.lower().endswith(".json")):
+            if "organe" not in name:
+                continue
+            with z.open(name) as f:
+                payload = json.load(f)
+            # Aggregated file: export.organes.organe ; otherwise one organe per file
+            organes = ((payload.get("export") or {}).get("organes") or {}).get("organe")
+            if organes is None and "organe" in payload:
+                organes = payload["organe"]
+            for o in as_list(organes):
+                if o.get("codeType") != "GP":
+                    continue
+                rows[o.get("uid")] = {
+                    "organe_ref": o.get("uid"),
+                    "libelle": o.get("libelle"),
+                    "libelle_abrege": o.get("libelleAbrev") or o.get("libelleAbrege"),
+                    "legislature": to_int(o.get("legislature")) or legislature,
+                    "date_debut": (o.get("viMoDe") or {}).get("dateDebut"),
+                    "date_fin": (o.get("viMoDe") or {}).get("dateFin"),
+                }
+    return pd.DataFrame(list(rows.values()))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--legislature", type=int, default=17)
+    ap.add_argument("--zip", type=Path, help="zip local de scrutins (sinon téléchargement)")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--no-organes", action="store_true")
+    ap.add_argument("--db", type=Path, default=DB_PATH)
+    args = ap.parse_args()
+
+    zip_path = args.zip or download(
+        SCRUTINS_URL.format(leg=args.legislature),
+        RAW_DIR / f"Scrutins_{args.legislature}.json.zip",
+        args.force,
+    )
+    df_scrutins, df_votes = load_scrutins(zip_path)
+    print(f"[ok] {len(df_scrutins)} scrutins, {len(df_votes)} votes nominatifs")
+
+    args.db.parent.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(args.db))
+    con.execute("CREATE OR REPLACE TABLE raw_an_scrutins AS SELECT * FROM df_scrutins")
+    con.execute("CREATE OR REPLACE TABLE raw_an_votes AS SELECT * FROM df_votes")
+
+    if not args.no_organes:
+        try:
+            org_zip = download(
+                ORGANES_URL.format(leg=args.legislature),
+                RAW_DIR / f"AMO10_deputes_actifs_{args.legislature}.json.zip",
+                args.force,
+            )
+            df_organes = load_organes(org_zip, args.legislature)
+            con.execute("CREATE OR REPLACE TABLE raw_an_organes AS SELECT * FROM df_organes")
+            print(f"[ok] {len(df_organes)} groupes politiques (organes)")
+            missing = con.execute(
+                "SELECT DISTINCT groupe_ref FROM raw_an_votes "
+                "WHERE groupe_ref NOT IN (SELECT organe_ref FROM raw_an_organes) ORDER BY 1"
+            ).fetchall()
+            if missing:
+                codes = ", ".join(m[0] for m in missing)
+                print(f"[warn] groupes sans libellé : {codes}", file=sys.stderr)
+        except Exception as exc:  # the script stays usable without labels
+            print(f"[warn] libellés des groupes non chargés : {exc}", file=sys.stderr)
+            print("       Les groupes seront affichés par leur code (PO...).", file=sys.stderr)
+
+    con.close()
+    print(f"[done] base : {args.db}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
