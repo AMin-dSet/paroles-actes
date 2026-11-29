@@ -1,0 +1,57 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# --- dbt ---
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+target/
+dbt_packages/
+logs/
+profiles.yml
+
+# --- Secrets / config locale ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# --- Données (lourdes, sous droits ou régénérables) ---
+data/
+!data/.gitkeep
+!data/README.md
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+*.parquet
+*.csv.gz
+
+# Corpus de presse : ne jamais versionner (droits d'auteur)
+corpus/
+presse/
+media/
+*.pdf
+*.torrent
+
+# --- Éditeurs / OS ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
