@@ -1,0 +1,21 @@
+name: paroles_actes
+version: "0.0.1"
+config-version: 2
+profile: paroles_actes
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+
+models:
+  paroles_actes:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+
+seeds:
+  paroles_actes:
+    +quote_columns: false

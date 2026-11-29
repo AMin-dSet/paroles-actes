@@ -20,6 +20,8 @@ target/
 dbt_packages/
 logs/
 profiles.yml
+# The project profile holds no secrets (local DuckDB path only)
+!dbt/profiles.yml
 
 # --- Secrets / config locale ---
 .env

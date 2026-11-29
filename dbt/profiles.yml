@@ -1,0 +1,9 @@
+# No secrets here: local DuckDB file only. Run dbt from the repository root
+# (see Makefile), so the path below is relative to the root.
+paroles_actes:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PAROLES_ACTES_DB', 'data/warehouse.duckdb') }}"
+      threads: 4

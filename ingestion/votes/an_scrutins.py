@@ -14,6 +14,7 @@ Usage:
   python ingestion/votes/an_scrutins.py --zip path.zip     # use a local zip
   python ingestion/votes/an_scrutins.py --no-organes
 """
+
 from __future__ import annotations
 
 import argparse

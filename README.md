@@ -53,9 +53,11 @@ paroles-actes/
 │   ├── models/
 │   └── seeds/         # référentiels : groupes, médias, thèmes, cadres
 ├── codebooks/         # définitions d'annotation, versionnées
+├── tests/           # tests Python (pytest)
 ├── notebooks/
 ├── docs/
 │   ├── methodologie/  # une fiche par indicateur
+│   ├── modeles/       # modèles de fiche indicateur et de description de corpus
 │   └── sources.md
 ├── data/              # non versionné, sauf data/gold/ (jeux de référence annotés)
 │   ├── raw/
@@ -70,33 +72,37 @@ Stack : Python 3.12+, DuckDB, dbt (dbt-duckdb), `ruff`, `pytest`. NLP plus tard 
 
 ## Installation
 
+Prérequis : Python 3.12+, Git, et GNU make (sous Windows : `winget install ezwinports.make`).
+
 ```bash
 git clone https://github.com/AMin-dSet/paroles-actes.git
 cd paroles-actes
-python -m venv .venv
-.venv\Scripts\activate          # Windows (Linux/macOS : source .venv/bin/activate)
-pip install -e ".[dev]"
+make install        # crée .venv, installe le projet et active pre-commit
 ```
 
-## Premier essai : votes de l'Assemblée
+Sans make : `python -m venv .venv`, puis `.venv\Scripts\pip install -e ".[dev]"` (Windows) ou `.venv/bin/pip install -e ".[dev]"`.
+
+## Utilisation
 
 ```bash
-# télécharge les scrutins de la 17e législature (~10 000 scrutins, 1,5 M votes) dans data/warehouse.duckdb
-python ingestion/votes/an_scrutins.py
-
-# cohésion des groupes et taux d'accord entre groupes (CSV dans data/out/)
-python analysis/accord_groupes.py
-python analysis/accord_groupes.py --ensemble   # seulement les votes sur l'ensemble d'un texte
+make all        # ingestion + dbt build + tests
+make ingest     # télécharge les scrutins de la 17e législature (~10 000 scrutins, 1,5 M votes) dans data/warehouse.duckdb
+make build      # dbt : seeds, modèles staging, tests de données
+make analysis   # prototype : cohésion des groupes et taux d'accord (CSV dans data/out/)
+make lint       # ruff
+make help       # liste des commandes
 ```
+
+Pour ne garder que les votes sur l'ensemble d'un texte : `python analysis/accord_groupes.py --ensemble`.
 
 Ces résultats sont **expérimentaux** : la fiche méthodologique n'est pas encore écrite. Une limite déjà visible : près de 9 scrutins sur 10 portent sur des amendements, et les taux d'accord changent fortement selon qu'on les inclut ou non.
 
 ## Feuille de route
 
 **Phase 0 : fondations**
-- [ ] `pyproject.toml`, `ruff`, `pre-commit`, `Makefile`
-- [ ] dbt + DuckDB opérationnels
-- [ ] `docs/sources.md`, modèle de fiche indicateur et de description de corpus
+- [x] `pyproject.toml`, `ruff`, `pre-commit`, `Makefile`
+- [x] dbt + DuckDB opérationnels (modèles staging des votes AN, tests de données)
+- [x] `docs/sources.md`, modèles de fiche indicateur et de description de corpus (`docs/modeles/`)
 
 **Phase 1 : quick wins**
 - [ ] Votes AN : cohésion des groupes (indice de Rice) et proximité entre groupes, par type de scrutin, avec un premier graphique

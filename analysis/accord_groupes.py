@@ -16,6 +16,7 @@ Usage:
   python analysis/accord_groupes.py
   python analysis/accord_groupes.py --min-membres 5 --ensemble
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,12 +41,23 @@ def has_table(con, name: str) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", type=Path, default=DB_PATH)
-    ap.add_argument("--min-membres", type=int, default=3,
-                    help="nb minimal de votants d'un groupe pour qu'il compte sur un scrutin")
-    ap.add_argument("--min-scrutins", type=int, default=50,
-                    help="nb minimal de scrutins communs pour afficher un accord")
-    ap.add_argument("--ensemble", action="store_true",
-                    help="ne garder que les scrutins sur l'ensemble d'un texte")
+    ap.add_argument(
+        "--min-membres",
+        type=int,
+        default=3,
+        help="nb minimal de votants d'un groupe pour qu'il compte sur un scrutin",
+    )
+    ap.add_argument(
+        "--min-scrutins",
+        type=int,
+        default=50,
+        help="nb minimal de scrutins communs pour afficher un accord",
+    )
+    ap.add_argument(
+        "--ensemble",
+        action="store_true",
+        help="ne garder que les scrutins sur l'ensemble d'un texte",
+    )
     args = ap.parse_args()
 
     con = duckdb.connect(str(args.db), read_only=True)
@@ -123,11 +135,14 @@ def main() -> int:
         return 0
 
     # symmetric matrix
-    sym = pd.concat([
-        accord[["groupe_a", "groupe_b", "taux_accord"]],
-        accord.rename(columns={"groupe_a": "groupe_b", "groupe_b": "groupe_a"})
-              [["groupe_a", "groupe_b", "taux_accord"]],
-    ])
+    sym = pd.concat(
+        [
+            accord[["groupe_a", "groupe_b", "taux_accord"]],
+            accord.rename(columns={"groupe_a": "groupe_b", "groupe_b": "groupe_a"})[
+                ["groupe_a", "groupe_b", "taux_accord"]
+            ],
+        ]
+    )
     matrice = sym.pivot(index="groupe_a", columns="groupe_b", values="taux_accord")
     print("\n== Taux d'accord entre groupes (positions majoritaires) ==")
     print(matrice.round(2).to_string())

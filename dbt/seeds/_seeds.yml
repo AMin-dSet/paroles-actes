@@ -1,0 +1,8 @@
+version: 2
+
+seeds:
+  - name: an_types_vote
+    description: "Libellés des codes typeVote des scrutins de l'Assemblée nationale."
+    columns:
+      - name: code_type_vote
+        data_tests: [unique, not_null]

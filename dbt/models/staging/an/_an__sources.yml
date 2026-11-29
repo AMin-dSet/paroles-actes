@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: an
+    description: >
+      Open data de l'Assemblée nationale (Licence Ouverte / Etalab), chargé tel quel
+      par ingestion/votes/an_scrutins.py. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_an_scrutins
+        description: Un scrutin public par ligne.
+      - name: raw_an_votes
+        description: Un vote nominatif par ligne (député x scrutin).
+      - name: raw_an_organes
+        description: >
+          Groupes politiques (export AMO10, députés actifs). Les groupes dissous ou
+          renommés en cours de législature peuvent manquer.

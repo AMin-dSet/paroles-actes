@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_an__scrutins
+    description: Scrutins publics de l'Assemblée nationale, typés.
+    columns:
+      - name: scrutin_uid
+        data_tests: [unique, not_null]
+      - name: date_scrutin
+        data_tests: [not_null]
+      - name: code_type_vote
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('an_types_vote')
+                field: code_type_vote
+      - name: resultat
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['adopté', 'rejeté']
+
+  - name: stg_an__votes
+    description: Votes nominatifs, un par député et par scrutin.
+    columns:
+      - name: scrutin_uid
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_an__scrutins')
+                field: scrutin_uid
+      - name: acteur_ref
+        data_tests: [not_null]
+      - name: position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pour', 'contre', 'abstention', 'non_votant']
+
+  - name: stg_an__groupes
+    description: Groupes politiques (libellés), d'après l'export AMO10.
+    columns:
+      - name: groupe_ref
+        data_tests: [unique, not_null]

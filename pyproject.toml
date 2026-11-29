@@ -8,6 +8,7 @@ dependencies = [
     "duckdb>=1.0",     # local analytical warehouse
     "pandas>=2.0",     # dataframe glue between raw JSON and DuckDB
     "requests>=2.31",  # HTTP downloads of open data
+    "dbt-duckdb>=1.9,<2",  # SQL transformations (staging -> marts) on DuckDB
 ]
 
 [project.optional-dependencies]
@@ -24,6 +25,10 @@ build-backend = "setuptools.build_meta"
 # Scripts are run directly for now; no importable package yet.
 [tool.setuptools]
 py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["ingestion/votes"]
 
 [tool.ruff]
 line-length = 100
