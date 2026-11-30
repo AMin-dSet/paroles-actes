@@ -16,10 +16,13 @@ dist/
 dbt/target/
 dbt/dbt_packages/
 dbt/logs/
+dbt/.user.yml
 target/
 dbt_packages/
 logs/
 profiles.yml
+# The project profile holds no secrets (local DuckDB path only)
+!dbt/profiles.yml
 
 # --- Secrets / config locale ---
 .env
@@ -30,9 +33,12 @@ profiles.yml
 secrets/
 
 # --- Données (lourdes, sous droits ou régénérables) ---
-data/
+data/*
 !data/.gitkeep
 !data/README.md
+# Annotated reference sets are versioned (see # Notes de travail locales (non versionnées pour l'instant)
+project.md, section 6)
+!data/gold/
 *.duckdb
 *.duckdb.wal
 *.sqlite
@@ -41,9 +47,9 @@ data/
 *.csv.gz
 
 # Corpus de presse : ne jamais versionner (droits d'auteur)
-corpus/
-presse/
-media/
+/corpus/
+/presse/
+/media/
 *.pdf
 *.torrent
 
@@ -55,3 +61,6 @@ media/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Notes de travail locales (non versionnées pour l'instant)
+project.md

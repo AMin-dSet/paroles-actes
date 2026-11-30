@@ -1,0 +1,38 @@
+[project]
+name = "paroles-actes"
+version = "0.0.1"
+description = "Confronter les paroles des acteurs politiques français à leurs actes (votes, alliances)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.0",     # local analytical warehouse
+    "pandas>=2.0",     # dataframe glue between raw JSON and DuckDB
+    "requests>=2.31",  # HTTP downloads of open data
+    "dbt-duckdb>=1.9,<2",  # SQL transformations (staging -> marts) on DuckDB
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "pytest",
+    "pre-commit",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+# Scripts are run directly for now; no importable package yet.
+[tool.setuptools]
+py-modules = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["ingestion/votes"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
