@@ -19,3 +19,8 @@ models:
 seeds:
   paroles_actes:
     +quote_columns: false
+
+# Added by dbt-autofix: generic test kwargs live under `arguments:` (dbt v2 syntax),
+# parsed the same way by dbt Core v1.
+flags:
+  require_generic_test_arguments_property: true
