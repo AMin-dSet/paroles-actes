@@ -66,8 +66,17 @@ def load(db: Path):
     period = con.execute(
         "select min(date_scrutin), max(date_scrutin) from stg_an__scrutins"
     ).fetchone()
+    # Full group names for the tooltip (the source only gives "UDR" for the
+    # 2024-2025 group, in which case no separate full name is shown).
+    names = {
+        label: full
+        for label, short, full in con.execute(
+            "select groupe_label, libelle_abrege, libelle from int_an__groupes"
+        ).fetchall()
+        if full and full != short
+    }
     con.close()
-    return rows, counts, period
+    return rows, counts, period, names
 
 
 def order_groups(rows) -> list[str]:
@@ -88,7 +97,7 @@ def order_groups(rows) -> list[str]:
     return [labels[i] for i in np.argsort(score)]
 
 
-def build_html(rows, counts, period, groups) -> str:
+def build_html(rows, counts, period, groups, names: dict[str, str]) -> str:
     cell, gap, left, top = 34, 2, 190, 150
     size = len(groups) * cell
     data = {(t, a, b): r for r in rows for t, a, b in [(r[0], r[1], r[2]), (r[0], r[2], r[1])]}
@@ -120,7 +129,18 @@ def build_html(rows, counts, period, groups) -> str:
                     continue
                 _t, _a, _b, n, p, lo, hi, ok = r
                 tip = json.dumps(
-                    {"a": gi, "b": gj, "p": p, "lo": lo, "hi": hi, "n": n, "ok": ok, "type": title}
+                    {
+                        "a": gi,
+                        "b": gj,
+                        "na": names.get(gi, ""),
+                        "nb": names.get(gj, ""),
+                        "p": p,
+                        "lo": lo,
+                        "hi": hi,
+                        "n": n,
+                        "ok": ok,
+                        "type": title,
+                    }
                 )
                 fill = f"var(--c{round(p * 100)})" if ok else "url(#hatch)"
                 out.append(
@@ -175,6 +195,8 @@ figcaption {{ display:flex; gap:10px; align-items:baseline; margin:12px 0 0; }}
 .panel svg {{ width:100%; height:auto; display:block; }}
 .tick {{ font-size:12px; fill:var(--ink2); }}
 .cell {{ stroke:none; }} .cell:hover {{ stroke:var(--ink); stroke-width:2; }}
+#tip hr {{ border:0; border-top:1px solid var(--rule); margin:6px 0; }}
+#tip .full {{ color:var(--ink2); }}
 #tip {{ position:fixed; pointer-events:none; background:var(--surface); color:var(--ink);
   border:1px solid var(--rule); border-radius:6px; padding:8px 10px; font-size:13px;
   box-shadow:0 2px 8px rgba(0,0,0,.15); display:none; max-width:280px; }}
@@ -218,10 +240,14 @@ docs/methodologie/cohesion_accord_groupes.md. Généré le {date.today():%d/%m/%
 <script>
 const tip = document.getElementById('tip');
 const pct = v => Math.round(v * 100) + ' %';
+const esc = t => t.replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}})[c]);
+const grp = (label, name) => `<strong>${{esc(label)}}</strong>` +
+  (name ? ` <span class="full">${{esc(name)}}</span>` : '');
 document.querySelectorAll('.cell').forEach(el => {{
   el.addEventListener('mousemove', e => {{
     const d = JSON.parse(el.dataset.tip);
-    tip.innerHTML = `<strong>${{d.a}} – ${{d.b}}</strong><br>${{d.type}}<br>` +
+    tip.innerHTML = grp(d.a, d.na) + '<br>' + grp(d.b, d.nb) +
+      `<hr>${{esc(d.type)}}<br>` +
       `Accord : <strong>${{pct(d.p)}}</strong> (IC 95 % : ${{pct(d.lo)}} – ${{pct(d.hi)}})<br>` +
       `${{d.n}} scrutins communs` + (d.ok ? '' : '<br><em>Données insuffisantes</em>');
     tip.style.display = 'block';
@@ -240,10 +266,10 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=OUT_PATH)
     args = ap.parse_args()
 
-    rows, counts, period = load(args.db)
+    rows, counts, period, names = load(args.db)
     groups = order_groups(rows)
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(build_html(rows, counts, period, groups), encoding="utf-8")
+    args.out.write_text(build_html(rows, counts, period, groups, names), encoding="utf-8")
     print(f"[ok] ordre des groupes : {', '.join(groups)}")
     print(f"[ok] figure écrite : {args.out}")
     return 0
