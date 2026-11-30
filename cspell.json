@@ -1,0 +1,6 @@
+{
+  "version": "0.2",
+  "language": "en,fr",
+  "words": ["dbt", "duckdb", "scrutins", "députés", "Etalab", "LIOT", "ECOS", "Viktorovitch"],
+  "ignorePaths": [".venv/**", "data/**", "dbt/target/**", "dbt/logs/**", "*.egg-info/**"]
+}

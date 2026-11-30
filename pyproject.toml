@@ -5,7 +5,9 @@ description = "Confronter les paroles des acteurs politiques français à leurs 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "duckdb>=1.0",     # local analytical warehouse
+    # local analytical warehouse. <2: DuckDB 2.x writes a storage format that the
+    # DuckDB bundled in dbt v2 (VS Code extension) cannot read yet.
+    "duckdb>=1.4,<2",
     "pandas>=2.0",     # dataframe glue between raw JSON and DuckDB
     "requests>=2.31",  # HTTP downloads of open data
     "dbt-duckdb>=1.9,<2",  # SQL transformations (staging -> marts) on DuckDB
