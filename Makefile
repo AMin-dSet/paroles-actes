@@ -1,13 +1,19 @@
 # Run from the repository root. Requires GNU make (Windows: `winget install ezwinports.make`).
+# Recipes must work both in cmd.exe (make on Windows without sh) and in sh.
 
 ifeq ($(OS),Windows_NT)
-  BIN := .venv/Scripts
+  PY        := .venv\Scripts\python
+  RUFF      := .venv\Scripts\ruff
+  PRECOMMIT := .venv\Scripts\pre-commit
+  DBT_FROM_DBT_DIR := ..\.venv\Scripts\dbt
 else
-  BIN := .venv/bin
+  PY        := .venv/bin/python
+  RUFF      := .venv/bin/ruff
+  PRECOMMIT := .venv/bin/pre-commit
+  DBT_FROM_DBT_DIR := ../.venv/bin/dbt
 endif
-PY  := $(BIN)/python
-DBT := $(BIN)/dbt --no-version-check
-DBT_ARGS := --project-dir dbt --profiles-dir dbt
+# dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
+DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
 .PHONY: all install ingest build lint format test analysis clean help
 
@@ -16,30 +22,30 @@ all: ingest build test ## Full pipeline from scratch
 install: ## Install project and dev tools in .venv, enable pre-commit
 	python -m venv .venv
 	$(PY) -m pip install -e ".[dev]"
-	$(BIN)/pre-commit install
+	$(PRECOMMIT) install
 
 ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
 	$(PY) ingestion/votes/an_scrutins.py
 
 build: ## dbt seeds, models and tests
-	$(DBT) build $(DBT_ARGS)
+	$(DBT) build
 
 analysis: ## Prototype: group cohesion and agreement (CSV in data/out)
 	$(PY) analysis/accord_groupes.py
 
 lint: ## ruff lint + format check
-	$(BIN)/ruff check .
-	$(BIN)/ruff format --check .
+	$(RUFF) check .
+	$(RUFF) format --check .
 
 format: ## Apply ruff fixes and formatting
-	$(BIN)/ruff check --fix .
-	$(BIN)/ruff format .
+	$(RUFF) check --fix .
+	$(RUFF) format .
 
 test: ## Python unit tests
 	$(PY) -m pytest
 
 clean: ## Remove dbt artefacts and the warehouse (raw downloads are kept)
-	rm -rf dbt/target dbt/logs logs data/warehouse.duckdb data/out
+	$(PY) -c "import pathlib, shutil; [shutil.rmtree(p, ignore_errors=True) for p in (\"dbt/target\", \"dbt/logs\", \"logs\", \"data/out\")]; pathlib.Path(\"data/warehouse.duckdb\").unlink(missing_ok=True)"
 
 help: ## List targets
-	@grep -E "^[a-z]+:.*##" Makefile | sed "s/:.*## / : /"
+	@$(PY) -c "import re; [print(f\"{m[0]:10} {m[1]}\") for m in re.findall(r\"^([a-z]+):.*## (.*)$$\", open(\"Makefile\").read(), re.M)]"
