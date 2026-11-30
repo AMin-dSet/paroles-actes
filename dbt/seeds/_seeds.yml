@@ -6,3 +6,15 @@ seeds:
     columns:
       - name: code_type_vote
         data_tests: [unique, not_null]
+
+  - name: an_regles_type_scrutin
+    description: >
+      Règles ordonnées (expressions régulières sur le titre normalisé) qui
+      donnent le type de chaque scrutin. La règle de plus petite priorité qui
+      correspond l'emporte ; sans correspondance, le type vaut « autre ».
+      Validation : data/gold/an_types_scrutin_echantillon.csv.
+    columns:
+      - name: priorite
+        data_tests: [unique, not_null]
+      - name: type_scrutin
+        data_tests: [not_null]

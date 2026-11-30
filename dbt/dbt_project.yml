@@ -7,6 +7,14 @@ model-paths: ["models"]
 seed-paths: ["seeds"]
 test-paths: ["tests"]
 
+vars:
+  # A group counts on a roll call only if at least this many members expressed
+  # a vote (pour, contre, abstention). Same threshold for every group.
+  min_votants_groupe: 3
+  # Below this number of common roll calls, an agreement rate is flagged
+  # "données insuffisantes" (donnees_suffisantes = false).
+  min_scrutins_communs: 30
+
 models:
   paroles_actes:
     staging:

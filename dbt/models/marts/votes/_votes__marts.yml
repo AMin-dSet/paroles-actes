@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: mart_vote_cohesion_groupe
+    description: >
+      EXPÉRIMENTAL. Cohésion de vote des groupes par type de scrutin (et « tous »).
+      Fiche : docs/methodologie/cohesion_accord_groupes.md.
+    columns:
+      - name: type_scrutin
+        data_tests: [not_null]
+      - name: groupe_ref
+        data_tests: [not_null]
+      - name: n_scrutins
+        data_tests: [not_null]
+
+  - name: mart_vote_accord_groupes
+    description: >
+      EXPÉRIMENTAL. Taux d'accord entre paires de groupes (positions
+      majoritaires identiques), par type de scrutin et « tous », avec
+      intervalle de confiance de Wilson à 95 %. Fiche :
+      docs/methodologie/cohesion_accord_groupes.md.
+    columns:
+      - name: type_scrutin
+        data_tests: [not_null]
+      - name: n_communs
+        data_tests: [not_null]

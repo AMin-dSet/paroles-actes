@@ -2,7 +2,7 @@
 
 Outil open source pour confronter ce que disent les acteurs politiques français (presse, débats, réseaux sociaux) à ce qu'ils font (votes, amendements, alliances), afin de mesurer la **cohérence** de leurs positions dans le temps.
 
-> Statut : projet en démarrage. Rien n'est encore stable. Le premier module (votes de l'Assemblée nationale) existe sous forme de prototype.
+> Statut : projet en démarrage. Rien n'est encore stable. Premier module disponible, à titre expérimental : cohésion des groupes et accord entre groupes dans les votes de l'Assemblée nationale.
 
 ## Objectifs
 
@@ -23,13 +23,15 @@ Ces principes valent autant que le code. Toute contribution doit les respecter.
 5. **Validation et reproductibilité** : chaque indicateur a une fiche méthodologique dans `docs/methodologie/` (définition, corpus, validation, limites, version). Sans fiche ni validation, il est marqué « expérimental ».
 6. **Limites et incertitude affichées** : un vote n'est pas une position (discipline de groupe, type de scrutin, amendements de repli). Les marges d'erreur et les « données insuffisantes » sont visibles dans les résultats.
 7. **Simple d'abord** : comptages, dictionnaires et SQL avant l'apprentissage automatique. Un modèle n'est retenu que s'il fait mieux qu'une règle validée.
-8. **Respect des droits et des personnes** : pas de redistribution de textes de presse sous droits ; données d'influenceurs traitées dans le respect du RGPD (comptes publics, finalité, minimisation).
+8. **Pas de verdict** : pas de note globale de « cohérence » par acteur, pas de classement ni de palmarès. Un chiffre unique publié devient vite un jugement (voir Patrick Champagne, *Faire l'opinion*). Les résultats sont présentés en comparaisons et distributions, avec leur incertitude, et chaque fiche indicateur anticipe la façon dont ils pourraient être repris.
+9. **Actes enregistrés, pas opinions sondées** : l'outil confronte des prises de position publiques à des actes vérifiables (votes, amendements). Les sondages ne servent jamais d'étalon de « ce que pensent les Français » ; ils peuvent être étudiés comme objets (qui les commande, avec quelles questions, comment la presse les titre).
+10. **Respect des droits et des personnes** : pas de redistribution de textes de presse sous droits ; données d'influenceurs traitées dans le respect du RGPD (comptes publics, finalité, minimisation).
 
 ## Sources de données
 
 | Axe | Source | Licence | Statut |
 |---|---|---|---|
-| Votes (Assemblée) | [Open data AN](https://data.assemblee-nationale.fr) : scrutins, députés, groupes | Licence Ouverte (Etalab) | prototype |
+| Votes (Assemblée) | [Open data AN](https://data.assemblee-nationale.fr) : scrutins, députés, groupes | Licence Ouverte (Etalab) | expérimental |
 | Votes (Sénat) | Open data du Sénat | à vérifier | à faire |
 | Débats | Comptes rendus des séances (open data AN) | Licence Ouverte (Etalab) | à faire |
 | Références | NosDéputés.fr (Regards Citoyens), data.gouv.fr, Wikidata | à vérifier | à faire |
@@ -48,7 +50,7 @@ paroles-actes/
 │   ├── presse/
 │   ├── influence/
 │   └── common/        # http, reprises, logs, stockage brut
-├── analysis/          # prototypes de calcul, à porter ensuite dans dbt
+├── analysis/          # figures (HTML) produites à partir des marts dbt
 ├── dbt/               # transformations SQL : staging -> intermediate -> marts
 │   ├── models/
 │   └── seeds/         # référentiels : groupes, médias, thèmes, cadres
@@ -88,14 +90,12 @@ Sans make : `python -m venv .venv`, puis `.venv\Scripts\pip install -e ".[dev]"`
 make all        # ingestion + dbt build + tests
 make ingest     # télécharge les scrutins de la 17e législature (~10 000 scrutins, 1,5 M votes) dans data/warehouse.duckdb
 make build      # dbt : seeds, modèles staging, tests de données
-make analysis   # prototype : cohésion des groupes et taux d'accord (CSV dans data/out/)
+make figures    # figure HTML de l'accord entre groupes (data/out/accord_groupes.html)
 make lint       # ruff
 make help       # liste des commandes
 ```
 
-Pour ne garder que les votes sur l'ensemble d'un texte : `python analysis/accord_groupes.py --ensemble`.
-
-Ces résultats sont **expérimentaux** : la fiche méthodologique n'est pas encore écrite. Une limite déjà visible : près de 9 scrutins sur 10 portent sur des amendements, et les taux d'accord changent fortement selon qu'on les inclut ou non.
+Les indicateurs de vote sont dans les tables `mart_vote_cohesion_groupe` et `mart_vote_accord_groupes` de `data/warehouse.duckdb`. Ils sont **expérimentaux** : lire d'abord leur fiche, [docs/methodologie/cohesion_accord_groupes.md](docs/methodologie/cohesion_accord_groupes.md) (définitions, validation, limites). Exemple de limite : près de 8 scrutins sur 10 portent sur des amendements, et l'accord entre deux groupes peut passer de 46 % sur les amendements à 73 % sur les votes d'ensemble d'un texte.
 
 ## Feuille de route
 
@@ -105,7 +105,7 @@ Ces résultats sont **expérimentaux** : la fiche méthodologique n'est pas enco
 - [x] `docs/sources.md`, modèles de fiche indicateur et de description de corpus (`docs/modeles/`)
 
 **Phase 1 : quick wins**
-- [ ] Votes AN : cohésion des groupes (indice de Rice) et proximité entre groupes, par type de scrutin, avec un premier graphique
+- [x] Votes AN : cohésion des groupes (indice de Rice) et accord entre groupes, par type de scrutin, avec un premier graphique (expérimental, relecture humaine du typage à faire)
 - [ ] Presse : collecte hebdomadaire de flux RSS d'une liste de médias, dédoublonnage
 - [ ] Fiches média v0 : propriété et financement de 15 à 20 médias, sources citées
 - [ ] Premier graphique presse : fréquence de termes d'un thème par média et par semaine

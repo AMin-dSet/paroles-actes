@@ -31,13 +31,15 @@ SCRUTINS_URL = (
     "https://data.assemblee-nationale.fr/static/openData/repository/{leg}/loi/"
     "scrutins/Scrutins.json.zip"
 )
-# AMO10 = sitting deputies, active mandates and their organes. The historical
-# AMO30 export returns 404 for the 17th legislature (checked 2026-11-29), so
-# groups dissolved or renamed during the legislature may be missing.
+# AMO20 = deputies, senators and ministers of the legislature with all their
+# mandates and organes, including groups dissolved or renamed during the
+# legislature. AMO10 only has sitting deputies. AMO30 (all actors since the 11th
+# legislature, under .../amo/tous_acteurs_mandats_organes_xi_legislature/) is
+# much larger and only needed for multi-legislature history.
 ORGANES_URL = (
     "https://data.assemblee-nationale.fr/static/openData/repository/{leg}/amo/"
-    "deputes_actifs_mandats_actifs_organes/"
-    "AMO10_deputes_actifs_mandats_actifs_organes.json.zip"
+    "deputes_senateurs_ministres_legislature/"
+    "AMO20_dep_sen_min_tous_mandats_et_organes.json.zip"
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,15 +191,17 @@ def main() -> int:
         try:
             org_zip = download(
                 ORGANES_URL.format(leg=args.legislature),
-                RAW_DIR / f"AMO10_deputes_actifs_{args.legislature}.json.zip",
+                RAW_DIR / f"AMO20_organes_{args.legislature}.json.zip",
                 args.force,
             )
             df_organes = load_organes(org_zip, args.legislature)
             con.execute("CREATE OR REPLACE TABLE raw_an_organes AS SELECT * FROM df_organes")
             print(f"[ok] {len(df_organes)} groupes politiques (organes)")
+            # PO0 is not a group: roll calls without breakdown by group (see docs/sources.md)
             missing = con.execute(
                 "SELECT DISTINCT groupe_ref FROM raw_an_votes "
-                "WHERE groupe_ref NOT IN (SELECT organe_ref FROM raw_an_organes) ORDER BY 1"
+                "WHERE groupe_ref NOT IN (SELECT organe_ref FROM raw_an_organes) "
+                "AND groupe_ref <> 'PO0' ORDER BY 1"
             ).fetchall()
             if missing:
                 codes = ", ".join(m[0] for m in missing)

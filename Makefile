@@ -15,9 +15,9 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest build lint format test analysis clean help
+.PHONY: all install ingest build lint format test figures clean help
 
-all: ingest build test ## Full pipeline from scratch
+all: ingest build test figures ## Full pipeline from scratch
 
 install: ## Install project and dev tools in .venv, enable pre-commit
 	python -m venv .venv
@@ -30,8 +30,8 @@ ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
 build: ## dbt seeds, models and tests
 	$(DBT) build
 
-analysis: ## Prototype: group cohesion and agreement (CSV in data/out)
-	$(PY) analysis/accord_groupes.py
+figures: ## Figures (HTML in data/out): group agreement heatmaps
+	$(PY) analysis/graph_accord_groupes.py
 
 lint: ## ruff lint + format check
 	$(RUFF) check .
