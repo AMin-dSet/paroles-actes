@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest build lint format test figures clean help
+.PHONY: all install ingest build lint format test figures explore clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -32,6 +32,9 @@ build: ## dbt seeds, models and tests
 
 figures: ## Figures (HTML in data/out): group agreement heatmaps
 	$(PY) analysis/graph_accord_groupes.py
+
+explore: ## Browse the warehouse tables in the DuckDB web UI (read-only)
+	$(PY) analysis/explore_warehouse.py
 
 lint: ## ruff lint + format check
 	$(RUFF) check .
