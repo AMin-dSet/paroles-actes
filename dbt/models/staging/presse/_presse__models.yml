@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_presse__articles
+    description: Articles collectés dans les flux RSS, dédoublonnés par média et URL.
+    columns:
+      - name: media_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('medias')
+                field: media_id
+      - name: url
+        data_tests: [not_null]

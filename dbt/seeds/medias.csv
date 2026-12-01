@@ -1,0 +1,30 @@
+media_id,nom,type_media,url_site,flux_rss,perimetre_flux,statut_flux,reserve_tdm,signal_tdm,verifie_le,nom_mdiplo,commentaire
+lemonde,Le Monde,presse quotidienne nationale,https://www.lemonde.fr,https://www.lemonde.fr/politique/rss_full.xml,politique,ok,non,,2026-12-01,Le Monde,
+lefigaro,Le Figaro,presse quotidienne nationale,https://www.lefigaro.fr,https://www.lefigaro.fr/rss/figaro_politique.xml,politique,suspendu_tdm,oui,tdmrep,2026-12-01,Le Figaro,
+liberation,Libération,presse quotidienne nationale,https://www.liberation.fr,https://www.liberation.fr/arc/outboundfeeds/rss-all/collection/accueil-une/?outputType=xml,une,ok,non,,2026-12-01,Libération,pas de flux politique trouvé
+leparisien,Le Parisien,presse quotidienne nationale,https://www.leparisien.fr,https://feeds.leparisien.fr/leparisien/rss/politique,politique,suspendu_tdm,oui,tdmrep,2026-12-01,Le Parisien,flux sans date de publication au niveau du canal
+humanite,L'Humanité,presse quotidienne nationale,https://www.humanite.fr,https://www.humanite.fr/sections/politique/feed,politique,ok,non,,2026-12-01,,absent de la base mdiplo
+lacroix,La Croix,presse quotidienne nationale,https://www.la-croix.com,https://www.la-croix.com/RSS/UNIVERS_WFRA,france,ok,non,,2026-12-01,La Croix,
+lopinion,L'Opinion,presse quotidienne nationale,https://www.lopinion.fr,https://www.lopinion.fr/index.rss,tout,suspendu_tdm,oui,meta,2026-12-01,L’Opinion,
+lesechos,Les Echos,presse quotidienne nationale,https://www.lesechos.fr,,,bloque_robots,inconnu,,2026-12-01,Les Échos,site et flux refusent les clients automatisés (403/503) ; à couvrir via Media Cloud
+mediapart,Mediapart,pure player,https://www.mediapart.fr,https://www.mediapart.fr/articles/feed,tout,ok,non,,2026-12-01,,absent de la base mdiplo (presse indépendante) ; flux court (10 articles)
+lexpress,L'Express,presse hebdomadaire,https://www.lexpress.fr,https://www.lexpress.fr/arc/outboundfeeds/rss/politique.xml,politique,suspendu_tdm,oui,meta,2026-12-01,L’Express,
+lobs,L'Obs,presse hebdomadaire,https://www.nouvelobs.com,https://www.nouvelobs.com/politique/rss.xml,politique,ok,non,,2026-12-01,L’Obs,
+lepoint,Le Point,presse hebdomadaire,https://www.lepoint.fr,,,bloque_robots,inconnu,,2026-12-01,Le Point,site et flux refusent les clients automatisés (403) ; à couvrir via Media Cloud
+marianne,Marianne,presse hebdomadaire,https://www.marianne.net,https://www.marianne.net/rss.xml,tout,bloque_robots,inconnu,,2026-12-01,Marianne,"flux refusé (403) à notre client identifié ; accepté seulement avec un en-tête de navigateur, que nous n'utilisons pas"
+valeursactuelles,Valeurs actuelles,presse hebdomadaire,https://www.valeursactuelles.com,https://www.valeursactuelles.com/feed?post_type=post,tout,interdit_robots,oui,robots (notdm),2026-12-01,Valeurs actuelles,Disallow: */feed ; flux court (10 articles)
+lejdd,Le Journal du dimanche,presse hebdomadaire,https://www.lejdd.fr,https://www.lejdd.fr/rss.xml,tout,ok,non,,2026-12-01,Le Journal du dimanche,
+franceinfo,franceinfo,service public (tv radio web),https://www.francetvinfo.fr,https://www.francetvinfo.fr/politique.rss,politique,suspendu_tdm,oui,tdmrep+meta,2026-12-01,France Info,
+france24,France 24,service public (tv radio web),https://www.france24.com,https://www.france24.com/fr/france/rss,france,suspendu_tdm,oui,tdmrep,2026-12-01,France 24,
+rfi,RFI,service public (tv radio web),https://www.rfi.fr,https://www.rfi.fr/fr/france/rss,france,suspendu_tdm,oui,tdmrep,2026-12-01,Radio France International,
+publicsenat,Public Sénat,chaîne parlementaire,https://www.publicsenat.fr,https://www.publicsenat.fr/feed,tout,ok,inconnu,,2026-12-01,Public Sénat,
+lcp,LCP,chaîne parlementaire,https://lcp.fr,https://lcp.fr/rss.xml,tout,ok,non,,2026-12-01,La Chaîne parlementaire,
+bfmtv,BFMTV,télévision privée,https://www.bfmtv.com,https://www.bfmtv.com/rss/politique/,politique,ok,inconnu,,2026-12-01,BFM TV,
+cnews,CNews,télévision privée,https://www.cnews.fr,https://www.cnews.fr/rss/categorie/france,france,ok,non,,2026-12-01,CNews,
+europe1,Europe 1,radio privée,https://www.europe1.fr,https://www.europe1.fr/rss.xml,tout,ok,non,,2026-12-01,Europe 1,
+rtl,RTL,radio privée,https://www.rtl.fr,,,absent,non,,2026-12-01,RTL,aucun flux RSS d'articles annoncé par le site
+ouestfrance,Ouest-France,presse quotidienne régionale,https://www.ouest-france.fr,https://www.ouest-france.fr/rss/france,france,interdit_robots,oui,tdmrep,2026-12-01,,flux interdit par robots.txt ; absent de la base mdiplo ; flux court (10 articles)
+sudouest,Sud Ouest,presse quotidienne régionale,https://www.sudouest.fr,,,bloque_robots,inconnu,,2026-12-01,Sud Ouest,redirection en boucle (302) pour les clients automatisés
+ladepeche,La Dépêche du Midi,presse quotidienne régionale,https://www.ladepeche.fr,https://www.ladepeche.fr/actu/politique/rss.xml,politique,suspendu_tdm,oui,meta,2026-12-01,La Dépêche du midi,
+20minutes,20 Minutes,presse gratuite et web,https://www.20minutes.fr,https://www.20minutes.fr/feeds/rss-politique.xml,politique,ok,non,,2026-12-01,20 Minutes,
+huffpost,Le HuffPost,pure player,https://www.huffingtonpost.fr,https://www.huffingtonpost.fr/politique/rss_headline.xml,politique,ok,non,,2026-12-01,HuffPost,

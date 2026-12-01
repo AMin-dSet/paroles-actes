@@ -18,3 +18,17 @@ seeds:
         data_tests: [unique, not_null]
       - name: type_scrutin
         data_tests: [not_null]
+
+  - name: medias
+    description: >
+      Médias suivis : type, site, flux RSS retenu et son périmètre (politique,
+      une, france, tout), statut du flux à la date de vérification, nom dans la
+      base de propriété mdiplo/Medias_francais.
+    columns:
+      - name: media_id
+        data_tests: [unique, not_null]
+      - name: statut_flux
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, suspendu_tdm, interdit_robots, bloque_robots, absent]

@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest build lint format test figures explore clean help
+.PHONY: all install ingest presse build lint format test figures explore clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -26,6 +26,9 @@ install: ## Install project and dev tools in .venv, enable pre-commit
 
 ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
 	$(PY) ingestion/votes/an_scrutins.py
+
+presse: ## Collect media RSS feeds (run at least daily: feeds only keep their last items)
+	$(PY) ingestion/presse/rss.py
 
 build: ## dbt seeds, models and tests
 	$(DBT) build
