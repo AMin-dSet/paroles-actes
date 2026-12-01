@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: int_mediacloud__comptages_semaine
+    description: >
+      Comptages Media Cloud par semaine (lundi), expression et périmètre, avec
+      la part des articles du périmètre qui contiennent l'expression. Ne
+      comparer les médias que sur part_articles et seulement quand
+      couverture_suffisante est vrai.

@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: stg_mediacloud__comptages
+    description: Comptages quotidiens Media Cloud, dernière collecte par expression, périmètre et jour.
+    columns:
+      - name: n_articles
+        data_tests: [not_null]
+      - name: n_articles_total
+        data_tests: [not_null]

@@ -14,6 +14,10 @@ vars:
   # Below this number of common roll calls, an agreement rate is flagged
   # "données insuffisantes" (donnees_suffisantes = false).
   min_scrutins_communs: 30
+  # Media Cloud: below this many stories of a media in a week, its weekly share
+  # of an expression is flagged couverture_suffisante = false (too few stories,
+  # or the media is poorly covered by Media Cloud).
+  min_articles_semaine: 100
 
 models:
   paroles_actes:

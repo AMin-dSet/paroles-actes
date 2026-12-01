@@ -90,10 +90,17 @@ Sans make : `python -m venv .venv`, puis `.venv\Scripts\pip install -e ".[dev]"`
 make all        # ingestion + dbt build + tests
 make ingest     # télécharge les scrutins de la 17e législature (~10 000 scrutins, 1,5 M votes) dans data/warehouse.duckdb
 make build      # dbt : seeds, modèles staging, tests de données
+make presse     # collecte quotidienne des flux RSS des médias (titres, résumés, liens)
 make figures    # figure HTML de l'accord entre groupes (data/out/accord_groupes.html)
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
 make lint       # ruff
 make help       # liste des commandes
+```
+
+Comptages Media Cloud (clé `MEDIACLOUD_API_KEY` dans `.env`, modèle `.env.example`) :
+
+```bash
+.venv/Scripts/python ingestion/presse/mediacloud.py --expression "Assemblée nationale" --debut 2025-12-01 --fin 2026-11-30
 ```
 
 Les indicateurs de vote sont dans les tables `mart_vote_cohesion_groupe` et `mart_vote_accord_groupes` de `data/warehouse.duckdb`. Ils sont **expérimentaux** : lire d'abord leur fiche, [docs/methodologie/cohesion_accord_groupes.md](docs/methodologie/cohesion_accord_groupes.md) (définitions, validation, limites). Exemple de limite : près de 8 scrutins sur 10 portent sur des amendements, et l'accord entre deux groupes peut passer de 46 % sur les amendements à 73 % sur les votes d'ensemble d'un texte.
