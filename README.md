@@ -90,12 +90,15 @@ Sans make : `python -m venv .venv`, puis `.venv\Scripts\pip install -e ".[dev]"`
 make all        # ingestion + dbt build + tests
 make ingest     # télécharge les scrutins de la 17e législature (~10 000 scrutins, 1,5 M votes) dans data/warehouse.duckdb
 make build      # dbt : seeds, modèles staging, tests de données
-make presse     # collecte quotidienne des flux RSS des médias (titres, résumés, liens)
+make presse     # collecte des flux RSS des médias (titres, résumés, liens)
+make flux       # vérifie les sites candidats : signaux juridiques et flux RSS (rapport dans data/out)
 make figures    # figure HTML de l'accord entre groupes (data/out/accord_groupes.html)
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
 make lint       # ruff
 make help       # liste des commandes
 ```
+
+Collecte planifiée (Windows, 7 h et 19 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_collecte.ps1`.
 
 Comptages Media Cloud (clé `MEDIACLOUD_API_KEY` dans `.env`, modèle `.env.example`) :
 

@@ -1,7 +1,8 @@
 """Collect RSS feeds of French media (metadata only) into Parquet and DuckDB.
 
 Reads the feeds of dbt/seeds/flux_rss.csv (statut = ok) whose media is
-collectable (dbt/seeds/medias.csv, statut_collecte = ok), fetches each feed
+collectable (dbt/seeds/medias.csv, statut_collecte = ok, or ok_derogation:
+collected by explicit user decision despite an opt-out signal), fetches each feed
 once, and stores:
   - data/raw/presse/rss/<date>/articles_<HHMMSS>.parquet : one row per feed item
     (title, link, publisher summary, dates, categories), never modified
@@ -66,7 +67,11 @@ def to_datetime(struct) -> datetime | None:
 
 def load_feeds(only: set[str] | None) -> list[dict]:
     with open(SEED_MEDIAS, encoding="utf-8") as f:
-        ok_media = {r["media_id"] for r in csv.DictReader(f) if r["statut_collecte"] == "ok"}
+        ok_media = {
+            r["media_id"]
+            for r in csv.DictReader(f)
+            if r["statut_collecte"] in ("ok", "ok_derogation")
+        }
     with open(SEED_FLUX, encoding="utf-8") as f:
         feeds = [r for r in csv.DictReader(f) if r["statut"] == "ok" and r["media_id"] in ok_media]
     return [r for r in feeds if not only or r["media_id"] in only]

@@ -17,11 +17,11 @@ liberation,https://www.liberation.fr/arc/outboundfeeds/rss/category/internationa
 liberation,https://www.liberation.fr/arc/outboundfeeds/rss/category/societe/?outputType=xml,societe,ok,50,2026-12-03,
 liberation,https://www.liberation.fr/arc/outboundfeeds/rss/category/idees-et-debats/?outputType=xml,idees,ok,50,2026-12-03,
 leparisien,https://feeds.leparisien.fr/leparisien/rss/politique,politique,suspendu_tdm,,2026-12-01,
-humanite,https://www.humanite.fr/feed,une,interdit_robots,20,2026-12-03,
-humanite,https://www.humanite.fr/sections/politique/feed,politique,interdit_robots,20,2026-12-03,
-humanite,https://www.humanite.fr/sections/social-et-economie/feed,economie,interdit_robots,20,2026-12-03,
-humanite,https://www.humanite.fr/sections/monde/feed,international,interdit_robots,20,2026-12-03,
-humanite,https://www.humanite.fr/sections/societe/feed,societe,interdit_robots,20,2026-12-03,
+humanite,https://www.humanite.fr/feed,une,ok,20,2026-12-03,"interdit par robots.txt (*/feed) ; collecté par dérogation, voir medias.csv"
+humanite,https://www.humanite.fr/sections/politique/feed,politique,ok,20,2026-12-03,"interdit par robots.txt (*/feed) ; collecté par dérogation, voir medias.csv"
+humanite,https://www.humanite.fr/sections/social-et-economie/feed,economie,ok,20,2026-12-03,"interdit par robots.txt (*/feed) ; collecté par dérogation, voir medias.csv"
+humanite,https://www.humanite.fr/sections/monde/feed,international,ok,20,2026-12-03,"interdit par robots.txt (*/feed) ; collecté par dérogation, voir medias.csv"
+humanite,https://www.humanite.fr/sections/societe/feed,societe,ok,20,2026-12-03,"interdit par robots.txt (*/feed) ; collecté par dérogation, voir medias.csv"
 lacroix,https://www.la-croix.com/RSS/UNIVERS_WFRA,une,ok,50,2026-12-03,
 lacroix,https://www.la-croix.com/RSS,une,ok,50,2026-12-03,
 lacroix,https://www.la-croix.com/RSS/UNIVERS,tout,ok,50,2026-12-03,

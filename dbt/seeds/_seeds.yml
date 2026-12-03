@@ -30,18 +30,19 @@ seeds:
         data_tests: [unique, not_null]
       - name: statut_collecte
         description: >
-          ok = collecté ; suspendu_tdm = opposition à la fouille de textes ;
+          ok = collecté ; ok_derogation = collecté par décision explicite de
+          l'utilisateur malgré un signal d'opposition (voir commentaire) ; suspendu_tdm = opposition à la fouille de textes ;
           interdit_robots = flux interdits par robots.txt ; bloque_robots = site
           qui refuse notre client ; absent = pas de flux trouvé.
         data_tests:
           - accepted_values:
               arguments:
-                values: [ok, suspendu_tdm, interdit_robots, bloque_robots, absent]
+                values: [ok, ok_derogation, suspendu_tdm, interdit_robots, bloque_robots, absent]
 
   - name: flux_rss
     description: >
       Flux RSS de chaque média (plusieurs par média), avec rubrique et statut.
-      Seuls les flux ok de médias ok sont collectés (ingestion/presse/rss.py).
+      Seuls les flux ok de médias ok ou ok_derogation sont collectés (ingestion/presse/rss.py).
     columns:
       - name: flux_rss
         data_tests: [unique, not_null]

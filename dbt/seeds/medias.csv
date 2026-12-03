@@ -3,8 +3,8 @@ lemonde,Le Monde,presse quotidienne nationale,https://www.lemonde.fr,ok,non,,202
 lefigaro,Le Figaro,presse quotidienne nationale,https://www.lefigaro.fr,suspendu_tdm,oui,tdmrep,2026-12-01,Le Figaro,39120,
 liberation,Libération,presse quotidienne nationale,https://www.liberation.fr,ok,inconnu,,2026-12-03,Libération,41966,"page d'accueil 403 pour notre client, flux autorisés par robots.txt ; pas de tdmrep.json"
 leparisien,Le Parisien,presse quotidienne nationale,https://www.leparisien.fr,suspendu_tdm,oui,tdmrep,2026-12-01,Le Parisien,39185,flux sans date de publication au niveau du canal
-humanite,L'Humanité,presse quotidienne nationale,https://www.humanite.fr,interdit_robots,non,,2026-12-03,,40471,robots.txt : Disallow: */feed (non vu le 2026-12-01 faute de gestion des jokers)
-lacroix,La Croix,presse quotidienne nationale,https://www.la-croix.com,suspendu_tdm,oui,entete_http,2026-12-03,La Croix,41611,en-tête HTTP tdm-reservation: 1 (non vérifié le 2026-12-01)
+humanite,L'Humanité,presse quotidienne nationale,https://www.humanite.fr,ok_derogation,non,,2026-12-03,,40471,"robots.txt : Disallow: */feed (non vu le 2026-12-01 faute de gestion des jokers) ; collecte maintenue par décision de l'utilisateur le 2026-12-03 (projet local, pas de redistribution)"
+lacroix,La Croix,presse quotidienne nationale,https://www.la-croix.com,ok_derogation,oui,entete_http,2026-12-03,La Croix,41611,"en-tête HTTP tdm-reservation: 1 (non vérifié le 2026-12-01) ; collecte maintenue par décision de l'utilisateur le 2026-12-03 (projet local, pas de redistribution)"
 lopinion,L'Opinion,presse quotidienne nationale,https://www.lopinion.fr,suspendu_tdm,oui,meta,2026-12-01,L’Opinion,258549,
 lesechos,Les Echos,presse quotidienne nationale,https://www.lesechos.fr,bloque_robots,inconnu,,2026-12-01,Les Échos,40476,site et flux refusent les clients automatisés (403/503) ; à couvrir via Media Cloud
 mediapart,Mediapart,pure player,https://www.mediapart.fr,ok,non,,2026-12-03,,54004,absent de la base mdiplo (presse indépendante) ; flux court (10 articles)
