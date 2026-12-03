@@ -1,6 +1,13 @@
 from datetime import UTC, datetime
 
-from youtube import duree_secondes, ids_recents, ligne_chaine, ligne_video, parse_entree
+from youtube import (
+    debut_chaine,
+    duree_secondes,
+    ids_recents,
+    ligne_chaine,
+    ligne_video,
+    parse_entree,
+)
 
 DEPUIS = datetime(2024, 6, 9, tzinfo=UTC)
 NOW = datetime(2026, 12, 3, tzinfo=UTC)
@@ -86,3 +93,12 @@ def test_ligne_chaine_abonnes_masques():
     }
     row = ligne_chaine(item, NOW)
     assert row["abonnes"] is None and row["playlist_uploads"] == "UUx"
+
+
+def test_debut_chaine_incremental():
+    derniere = datetime(2026, 11, 30, tzinfo=UTC)
+    assert debut_chaine(DEPUIS, derniere, complet=False) == datetime(2026, 10, 31, tzinfo=UTC)
+    assert debut_chaine(DEPUIS, derniere, complet=True) == DEPUIS
+    assert debut_chaine(DEPUIS, None, complet=False) == DEPUIS
+    # never before the global window
+    assert debut_chaine(DEPUIS, datetime(2024, 6, 20, tzinfo=UTC), complet=False) == DEPUIS

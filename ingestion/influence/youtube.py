@@ -1,7 +1,10 @@
 """Collect public metadata of YouTube channels and videos (YouTube Data API v3).
 
 Channels are listed in dbt/seeds/chaines_youtube.csv (statut_collecte = ok).
-Each run takes a full snapshot of the selected window and stores:
+Collection is incremental: for a channel already in the warehouse, only videos published
+since its latest known video minus RAFRAICHIR_JOURS days are read again (their counts
+are refreshed); a new channel, or --complet, reads everything since --depuis. Each run
+stores:
   - data/raw/influence/youtube/<date>/chaines_<HHMMSS>.parquet : one row per channel
     (name, description, subscribers, views, number of videos)
   - data/raw/influence/youtube/<date>/videos_<HHMMSS>.parquet : one row per video
@@ -18,7 +21,8 @@ no transcripts. Quota: 10,000 units per day and per key; a channel costs about
 
 Usage:
   python ingestion/influence/youtube.py --resoudre    # fill chaine_id, handle, nom in the seed
-  python ingestion/influence/youtube.py               # collect
+  python ingestion/influence/youtube.py               # collect (incremental)
+  python ingestion/influence/youtube.py --complet     # re-read everything since --depuis
   python ingestion/influence/youtube.py --chaines UCxxx,UCyyy --depuis 2025-01-01
 
 Approach adapted from Data For Good's Observatoire des pratiques d'influence
@@ -31,7 +35,7 @@ import argparse
 import csv
 import re
 import sys
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -51,6 +55,8 @@ API = "https://www.googleapis.com/youtube/v3"
 TIMEOUT = 30
 # Start of the 2024 snap legislative campaign (dissolution): covers the whole 17th legislature.
 DEPUIS_DEFAUT = date(2024, 6, 9)
+# Incremental runs re-read the last 30 days of each channel to refresh view counts.
+RAFRAICHIR_JOURS = 30
 # Shorts last at most 3 minutes (since October 2024); the API does not flag them.
 DUREE_COURT_S = 180
 
@@ -122,6 +128,13 @@ def ids_recents(items: list[dict], depuis: datetime) -> tuple[list[str], bool]:
             ids.append(it["contentDetails"]["videoId"])
             any_recent = True
     return ids, any_recent
+
+
+def debut_chaine(depuis: datetime, derniere_connue: datetime | None, complet: bool) -> datetime:
+    """Start of the window for one channel: incremental unless new or --complet."""
+    if complet or derniere_connue is None:
+        return depuis
+    return max(depuis, derniere_connue - timedelta(days=RAFRAICHIR_JOURS))
 
 
 def ligne_video(item: dict, collected_at: datetime) -> dict:
@@ -291,8 +304,26 @@ def rebuild_tables(db: Path) -> None:
     print(f"[ok] base : {n_vid} lignes de vidéos sur {n_runs} collecte(s)")
 
 
-def collecter(client: Client, ids: list[str], depuis: datetime, db: Path) -> int:
+def dernieres_publications(db: Path) -> dict[str, datetime]:
+    """Latest known video publication date per channel, from the warehouse."""
+    if not db.exists():
+        return {}
+    con = duckdb.connect(str(db), read_only=True)
+    try:
+        rows = con.execute(
+            "SELECT chaine_id, max(date_publication) FROM raw_youtube_videos GROUP BY 1"
+        ).fetchall()
+    except duckdb.CatalogException:
+        rows = []
+    con.close()
+    return {cid: d.astimezone(UTC) if d.tzinfo else d.replace(tzinfo=UTC) for cid, d in rows}
+
+
+def collecter(
+    client: Client, ids: list[str], depuis: datetime, db: Path, complet: bool = False
+) -> int:
     collected_at = datetime.now(UTC).replace(microsecond=0)
+    connues = {} if complet else dernieres_publications(db)
     chaines, videos, statuts = [], [], []
     quota_epuise = False
     try:
@@ -303,10 +334,11 @@ def collecter(client: Client, ids: list[str], depuis: datetime, db: Path) -> int
     found = {it["id"]: it for it in items}
 
     for chaine_id in ids:
+        debut = debut_chaine(depuis, connues.get(chaine_id), complet)
         statut = {
             "chaine_id": chaine_id,
             "date_collecte": collected_at,
-            "depuis": depuis,
+            "depuis": debut,
             "n_videos": 0,
             "unites": 0,
             "erreur": None,
@@ -322,7 +354,7 @@ def collecter(client: Client, ids: list[str], depuis: datetime, db: Path) -> int
             before = client.unites
             try:
                 playlist = chaines[-1]["playlist_uploads"]
-                vids = client.videos(client.ids_videos(playlist, depuis)) if playlist else []
+                vids = client.videos(client.ids_videos(playlist, debut)) if playlist else []
                 videos += [ligne_video(v, collected_at) for v in vids]
                 statut["n_videos"] = len(vids)
             except QuotaEpuise as exc:
@@ -363,6 +395,7 @@ def main() -> int:
     ap.add_argument("--resoudre", action="store_true", help="compléter chaine_id/handle/nom")
     ap.add_argument("--chaines", help="identifiants UC… séparés par des virgules")
     ap.add_argument("--depuis", type=date.fromisoformat, default=DEPUIS_DEFAUT)
+    ap.add_argument("--complet", action="store_true", help="tout relire depuis --depuis")
     ap.add_argument("--db", type=Path, default=DB_PATH)
     args = ap.parse_args()
 
@@ -381,7 +414,7 @@ def main() -> int:
         print("[ERR] aucune chaîne à collecter")
         return 1
     depuis = datetime(args.depuis.year, args.depuis.month, args.depuis.day, tzinfo=UTC)
-    return collecter(client, ids, depuis, args.db)
+    return collecter(client, ids, depuis, args.db, args.complet)
 
 
 if __name__ == "__main__":
