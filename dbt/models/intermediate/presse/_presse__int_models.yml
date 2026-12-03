@@ -7,3 +7,31 @@ models:
       la part des articles du périmètre qui contiennent l'expression. Ne
       comparer les médias que sur part_articles et seulement quand
       couverture_suffisante est vrai.
+
+  - name: int_personnes
+    description: >
+      Personnalités politiques recherchées dans les textes des médias : personnes
+      d'AMO20 (députés, sénateurs, membres du gouvernement de la législature) et
+      liste manuelle provisoire de responsables hors Parlement.
+    columns:
+      - name: personne_id
+        data_tests: [unique, not_null]
+      - name: nom_recherche
+        description: Prénom et nom normalisés (minuscules, sans accents). Deux personnes homonymes seraient confondues.
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+
+  - name: int_presse__mentions
+    description: >
+      Une ligne par article RSS et personne citée par son nom complet dans le
+      titre ou le résumé. Précision élevée, rappel partiel (les mentions par le
+      seul nom de famille ne sont pas détectées).
+    columns:
+      - name: personne_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_personnes')
+                field: personne_id

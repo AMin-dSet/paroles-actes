@@ -32,3 +32,14 @@ seeds:
           - accepted_values:
               arguments:
                 values: [ok, suspendu_tdm, interdit_robots, bloque_robots, absent]
+
+  - name: personnalites_hors_parlement
+    description: >
+      Responsables politiques nationaux absents d'AMO20 (ni députés, ni
+      sénateurs, ni membres du gouvernement de la législature) : chefs de
+      parti, députés européens, élus locaux. Liste manuelle provisoire, choisie
+      pour couvrir tous les bords ; fonctions à vérifier et à remplacer par une
+      requête Wikidata.
+    columns:
+      - name: personne_id
+        data_tests: [unique, not_null]

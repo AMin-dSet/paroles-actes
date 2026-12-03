@@ -13,5 +13,13 @@ sources:
         description: Un vote nominatif par ligne (député x scrutin).
       - name: raw_an_organes
         description: >
-          Groupes politiques (export AMO10, députés actifs). Les groupes dissous ou
-          renommés en cours de législature peuvent manquer.
+          Groupes politiques de l'Assemblée (export AMO20), y compris les groupes
+          dissous ou renommés en cours de législature.
+      - name: raw_an_organes_tous
+        description: Tous les organes d'AMO20 (groupes, partis, gouvernement, Sénat, commissions...).
+      - name: raw_an_acteurs
+        description: >
+          Personnes d'AMO20 : députés, sénateurs et membres du gouvernement de la
+          législature, y compris les anciens.
+      - name: raw_an_mandats
+        description: Un mandat par ligne (personne x organe x période).

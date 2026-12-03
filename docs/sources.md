@@ -33,12 +33,13 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Fichier | `repository/{législature}/amo/deputes_senateurs_ministres_legislature/AMO20_dep_sen_min_tous_mandats_et_organes.json.zip` |
 | Licence | Licence Ouverte / Open Licence (Etalab) |
 | Fréquence | quotidienne |
-| Script | `ingestion/votes/an_scrutins.py` → table `raw_an_organes` |
-| Modèles dbt | `stg_an__groupes`, `int_an__groupes` |
+| Script | `ingestion/votes/an_scrutins.py` → tables `raw_an_organes`, `raw_an_organes_tous`, `raw_an_acteurs`, `raw_an_mandats` |
+| Modèles dbt | `stg_an__groupes`, `int_an__groupes`, `stg_an__acteurs`, `stg_an__mandats`, `int_personnes` |
 
 **À savoir**
 - Contient tous les mandats de la législature, y compris les groupes dissous ou renommés : 14 groupes au 2026-11-30, dont « À Droite » (juillet à septembre 2024), l'UDR (`PO847173`, septembre 2024 à septembre 2025) et l'« Union des droites pour la République » (`PO872880`, depuis septembre 2025).
 - L'export AMO10 (députés en exercice) omet les groupes disparus. L'export historique AMO30 (tous les acteurs depuis la XIe législature, chemin `repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/`, page https://data.assemblee-nationale.fr/acteurs/historique-des-deputes) sera utile pour comparer plusieurs législatures.
+- **Personnes et mandats** (ajout du 2026-12-03) : le même fichier AMO20 fournit aussi `raw_an_acteurs` (1 131 personnes : députés, sénateurs et membres du gouvernement de la législature, anciens compris), `raw_an_mandats` et `raw_an_organes_tous` (partis, gouvernement, Sénat, commissions). Les modèles `stg_an__acteurs` et `stg_an__mandats` s'appuient dessus, et ces personnes servent à la détection des noms dans les médias ([docs/methodologie/mentions_personnes.md](methodologie/mentions_personnes.md)).
 
 ## Presse : flux RSS des médias
 

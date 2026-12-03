@@ -39,7 +39,27 @@ models:
                 values: ['pour', 'contre', 'abstention', 'non_votant']
 
   - name: stg_an__groupes
-    description: Groupes politiques (libellés), d'après l'export AMO10.
+    description: Groupes politiques (libellés), d'après l'export AMO20.
     columns:
       - name: groupe_ref
         data_tests: [unique, not_null]
+
+  - name: stg_an__acteurs
+    description: Personnes d'AMO20 (députés, sénateurs, membres du gouvernement de la législature).
+    columns:
+      - name: acteur_ref
+        data_tests: [unique, not_null]
+      - name: nom
+        data_tests: [not_null]
+
+  - name: stg_an__mandats
+    description: Mandats des personnes d'AMO20, avec le type et les libellés de l'organe.
+    columns:
+      - name: mandat_ref
+        data_tests: [unique, not_null]
+      - name: acteur_ref
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_an__acteurs')
+                field: acteur_ref
