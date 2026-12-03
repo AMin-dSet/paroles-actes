@@ -21,17 +21,42 @@ seeds:
 
   - name: medias
     description: >
-      Médias suivis : type, site, flux RSS retenu et son périmètre (politique,
-      une, france, tout), statut du flux à la date de vérification, nom dans la
-      base de propriété mdiplo/Medias_francais.
+      Médias suivis : type, site, statut de collecte, réserve de fouille de
+      textes (et signal qui la porte), nom dans la base de propriété
+      mdiplo/Medias_francais, identifiant Media Cloud. Les flux sont dans
+      flux_rss. Vérification : ingestion/presse/decouvrir_flux.py.
     columns:
       - name: media_id
         data_tests: [unique, not_null]
-      - name: statut_flux
+      - name: statut_collecte
+        description: >
+          ok = collecté ; suspendu_tdm = opposition à la fouille de textes ;
+          interdit_robots = flux interdits par robots.txt ; bloque_robots = site
+          qui refuse notre client ; absent = pas de flux trouvé.
         data_tests:
           - accepted_values:
               arguments:
                 values: [ok, suspendu_tdm, interdit_robots, bloque_robots, absent]
+
+  - name: flux_rss
+    description: >
+      Flux RSS de chaque média (plusieurs par média), avec rubrique et statut.
+      Seuls les flux ok de médias ok sont collectés (ingestion/presse/rss.py).
+    columns:
+      - name: flux_rss
+        data_tests: [unique, not_null]
+      - name: media_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('medias')
+                field: media_id
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, interdit_robots, inutilisable, hors_perimetre, suspendu_tdm, bloque_robots, absent]
 
   - name: personnalites_hors_parlement
     description: >

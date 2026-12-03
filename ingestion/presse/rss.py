@@ -1,7 +1,8 @@
 """Collect RSS feeds of French media (metadata only) into Parquet and DuckDB.
 
-Reads the media list from dbt/seeds/medias.csv (rows with statut_flux = ok),
-fetches each feed once, and stores:
+Reads the feeds of dbt/seeds/flux_rss.csv (statut = ok) whose media is
+collectable (dbt/seeds/medias.csv, statut_collecte = ok), fetches each feed
+once, and stores:
   - data/raw/presse/rss/<date>/articles_<HHMMSS>.parquet : one row per feed item
     (title, link, publisher summary, dates, categories), never modified
   - data/raw/presse/rss/<date>/flux_<HHMMSS>.parquet : one row per feed
@@ -34,7 +35,8 @@ import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-SEED = ROOT / "dbt" / "seeds" / "medias.csv"
+SEED_MEDIAS = ROOT / "dbt" / "seeds" / "medias.csv"
+SEED_FLUX = ROOT / "dbt" / "seeds" / "flux_rss.csv"
 RAW_DIR = ROOT / "data" / "raw" / "presse" / "rss"
 DB_PATH = ROOT / "data" / "warehouse.duckdb"
 
@@ -62,10 +64,12 @@ def to_datetime(struct) -> datetime | None:
     return datetime(*struct[:6], tzinfo=UTC)
 
 
-def load_media(only: set[str] | None) -> list[dict]:
-    with open(SEED, encoding="utf-8") as f:
-        rows = [r for r in csv.DictReader(f) if r["statut_flux"] == "ok" and r["flux_rss"]]
-    return [r for r in rows if not only or r["media_id"] in only]
+def load_feeds(only: set[str] | None) -> list[dict]:
+    with open(SEED_MEDIAS, encoding="utf-8") as f:
+        ok_media = {r["media_id"] for r in csv.DictReader(f) if r["statut_collecte"] == "ok"}
+    with open(SEED_FLUX, encoding="utf-8") as f:
+        feeds = [r for r in csv.DictReader(f) if r["statut"] == "ok" and r["media_id"] in ok_media]
+    return [r for r in feeds if not only or r["media_id"] in only]
 
 
 def fetch(media: dict, collected_at: datetime) -> tuple[list[dict], dict]:
@@ -139,11 +143,11 @@ def main() -> int:
     args = ap.parse_args()
 
     only = set(args.media.split(",")) if args.media else None
-    medias = load_media(only)
+    feeds = load_feeds(only)
     collected_at = datetime.now(UTC).replace(microsecond=0)
 
     all_items, statuses = [], []
-    for i, media in enumerate(medias):
+    for i, media in enumerate(feeds):
         if i:
             time.sleep(PAUSE_S)
         items, status = fetch(media, collected_at)
@@ -151,7 +155,7 @@ def main() -> int:
         statuses.append(status)
         flag = "ok " if not status["erreur"] else "ERR"
         print(
-            f"[{flag}] {media['media_id']:<18} {status['n_items']:>4} articles"
+            f"[{flag}] {media['media_id']:<18} {media['rubrique']:<14} {status['n_items']:>4} art."
             + (f"  ({status['erreur'][:80]})" if status["erreur"] else "")
         )
 
@@ -167,10 +171,10 @@ def main() -> int:
     con.execute(f"COPY df_status TO '{(out_dir / f'flux_{stamp}.parquet').as_posix()}'")
     con.close()
     n_err = sum(1 for s in statuses if s["erreur"])
-    print(f"[ok] {len(all_items)} articles de {len(medias) - n_err}/{len(medias)} flux → {out_dir}")
+    print(f"[ok] {len(all_items)} articles de {len(feeds) - n_err}/{len(feeds)} flux → {out_dir}")
 
     rebuild_tables(args.db)
-    return 1 if n_err == len(medias) else 0
+    return 1 if n_err == len(feeds) else 0
 
 
 if __name__ == "__main__":

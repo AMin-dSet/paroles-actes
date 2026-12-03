@@ -20,7 +20,7 @@ select
     s.expression,
     s.perimetre,
     m.nom as media_nom,
-    m.statut_flux,
+    m.statut_collecte,
     s.semaine,
     s.n_jours,
     s.n_articles,
