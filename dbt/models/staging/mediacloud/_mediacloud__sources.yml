@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: mediacloud
+    description: >
+      Nombres d'articles par jour (comptages seulement, aucun texte) renvoyés
+      par l'API de recherche de Media Cloud, collectés par
+      ingestion/presse/mediacloud.py. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_mediacloud_comptages
+        description: >
+          Un jour par ligne, pour une expression, un périmètre (média ou
+          collection) et une collecte. n_articles_total est le nombre total
+          d'articles de ce périmètre ce jour-là dans Media Cloud.

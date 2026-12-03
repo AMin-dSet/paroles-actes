@@ -4,6 +4,8 @@ Creates three raw tables in data/warehouse.duckdb:
   - raw_an_scrutins : one row per roll call (date, title, result, counts)
   - raw_an_votes    : one row per individual vote (actor x roll call x position)
   - raw_an_organes  : parliamentary group labels (optional, see --no-organes)
+  - raw_an_organes_tous, raw_an_acteurs, raw_an_mandats : every organe, person
+    (deputies, senators, ministers of the legislature) and mandate of AMO20
 
 Source: https://data.assemblee-nationale.fr/travaux-parlementaires/votes
 Licence: Licence Ouverte / Open Licence (Etalab).
@@ -165,6 +167,60 @@ def load_organes(zip_path: Path, legislature: int) -> pd.DataFrame:
     return pd.DataFrame(list(rows.values()))
 
 
+def load_organes_tous(zip_path: Path) -> pd.DataFrame:
+    """Every organe of AMO20 (groups, parties, government, Senate, committees...)."""
+    rows = []
+    with zipfile.ZipFile(zip_path) as z:
+        for name in (n for n in z.namelist() if "/organe/" in n and n.endswith(".json")):
+            o = json.loads(z.read(name)).get("organe") or {}
+            rows.append(
+                {
+                    "organe_ref": o.get("uid"),
+                    "code_type": o.get("codeType"),
+                    "libelle": o.get("libelle"),
+                    "libelle_abrege": o.get("libelleAbrev") or o.get("libelleAbrege"),
+                    "date_debut": (o.get("viMoDe") or {}).get("dateDebut"),
+                    "date_fin": (o.get("viMoDe") or {}).get("dateFin"),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def load_acteurs(zip_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """People of AMO20 (deputies, senators, ministers) and all their mandates."""
+    acteurs, mandats = [], []
+    with zipfile.ZipFile(zip_path) as z:
+        for name in (n for n in z.namelist() if "/acteur/" in n and n.endswith(".json")):
+            a = json.loads(z.read(name)).get("acteur") or {}
+            uid = (a.get("uid") or {}).get("#text")
+            ident = (a.get("etatCivil") or {}).get("ident") or {}
+            naissance = (a.get("etatCivil") or {}).get("infoNaissance") or {}
+            acteurs.append(
+                {
+                    "acteur_ref": uid,
+                    "civilite": ident.get("civ"),
+                    "prenom": ident.get("prenom"),
+                    "nom": ident.get("nom"),
+                    "date_naissance": naissance.get("dateNais"),
+                }
+            )
+            for m in as_list((a.get("mandats") or {}).get("mandat")):
+                organes = as_list((m.get("organes") or {}).get("organeRef"))
+                mandats.append(
+                    {
+                        "mandat_ref": m.get("uid"),
+                        "acteur_ref": uid,
+                        "type_organe": m.get("typeOrgane"),
+                        "organe_ref": organes[0] if organes else None,
+                        "legislature": to_int(m.get("legislature")),
+                        "date_debut": m.get("dateDebut"),
+                        "date_fin": m.get("dateFin"),
+                        "qualite": (m.get("infosQualite") or {}).get("codeQualite"),
+                    }
+                )
+    return pd.DataFrame(acteurs), pd.DataFrame(mandats)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--legislature", type=int, default=17)
@@ -197,6 +253,17 @@ def main() -> int:
             df_organes = load_organes(org_zip, args.legislature)
             con.execute("CREATE OR REPLACE TABLE raw_an_organes AS SELECT * FROM df_organes")
             print(f"[ok] {len(df_organes)} groupes politiques (organes)")
+            df_organes_tous = load_organes_tous(org_zip)
+            df_acteurs, df_mandats = load_acteurs(org_zip)
+            con.execute(
+                "CREATE OR REPLACE TABLE raw_an_organes_tous AS SELECT * FROM df_organes_tous"
+            )
+            con.execute("CREATE OR REPLACE TABLE raw_an_acteurs AS SELECT * FROM df_acteurs")
+            con.execute("CREATE OR REPLACE TABLE raw_an_mandats AS SELECT * FROM df_mandats")
+            print(
+                f"[ok] {len(df_acteurs)} personnes, {len(df_mandats)} mandats, "
+                f"{len(df_organes_tous)} organes"
+            )
             # PO0 is not a group: roll calls without breakdown by group (see docs/sources.md)
             missing = con.execute(
                 "SELECT DISTINCT groupe_ref FROM raw_an_votes "

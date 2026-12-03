@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest build lint format test figures explore clean help
+.PHONY: all install ingest presse flux build lint format test figures explore clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -27,13 +27,19 @@ install: ## Install project and dev tools in .venv, enable pre-commit
 ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
 	$(PY) ingestion/votes/an_scrutins.py
 
+presse: ## Collect media RSS feeds (run at least daily: feeds only keep their last items)
+	$(PY) ingestion/presse/rss.py
+
+flux: ## Check candidate media sites: legal signals and RSS feeds (report in data/out)
+	$(PY) ingestion/presse/decouvrir_flux.py
+
 build: ## dbt seeds, models and tests
 	$(DBT) build
 
 figures: ## Figures (HTML in data/out): group agreement heatmaps
 	$(PY) analysis/graph_accord_groupes.py
 
-explore: ## Browse the warehouse tables in the DuckDB web UI (read-only)
+explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)
 	$(PY) analysis/explore_warehouse.py
 
 lint: ## ruff lint + format check
