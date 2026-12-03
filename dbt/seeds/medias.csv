@@ -1,0 +1,71 @@
+media_id,nom,type_media,url_site,statut_collecte,reserve_tdm,signal_tdm,verifie_le,nom_mdiplo,mediacloud_source_id,commentaire
+lemonde,Le Monde,presse quotidienne nationale,https://www.lemonde.fr,ok,non,,2026-12-03,Le Monde,19295,
+lefigaro,Le Figaro,presse quotidienne nationale,https://www.lefigaro.fr,suspendu_tdm,oui,tdmrep,2026-12-01,Le Figaro,39120,
+liberation,Libération,presse quotidienne nationale,https://www.liberation.fr,ok,inconnu,,2026-12-03,Libération,41966,"page d'accueil 403 pour notre client, flux autorisés par robots.txt ; pas de tdmrep.json"
+leparisien,Le Parisien,presse quotidienne nationale,https://www.leparisien.fr,suspendu_tdm,oui,tdmrep,2026-12-01,Le Parisien,39185,flux sans date de publication au niveau du canal
+humanite,L'Humanité,presse quotidienne nationale,https://www.humanite.fr,ok_derogation,non,,2026-12-03,,40471,"robots.txt : Disallow: */feed (non vu le 2026-12-01 faute de gestion des jokers) ; collecte maintenue par décision de l'utilisateur le 2026-12-03 (projet local, pas de redistribution)"
+lacroix,La Croix,presse quotidienne nationale,https://www.la-croix.com,ok_derogation,oui,entete_http,2026-12-03,La Croix,41611,"en-tête HTTP tdm-reservation: 1 (non vérifié le 2026-12-01) ; collecte maintenue par décision de l'utilisateur le 2026-12-03 (projet local, pas de redistribution)"
+lopinion,L'Opinion,presse quotidienne nationale,https://www.lopinion.fr,suspendu_tdm,oui,meta,2026-12-01,L’Opinion,258549,
+lesechos,Les Echos,presse quotidienne nationale,https://www.lesechos.fr,bloque_robots,inconnu,,2026-12-01,Les Échos,40476,site et flux refusent les clients automatisés (403/503) ; à couvrir via Media Cloud
+mediapart,Mediapart,pure player,https://www.mediapart.fr,ok,non,,2026-12-03,,54004,absent de la base mdiplo (presse indépendante) ; flux court (10 articles)
+lexpress,L'Express,presse hebdomadaire,https://www.lexpress.fr,suspendu_tdm,oui,meta,2026-12-01,L’Express,41809,
+lobs,L'Obs,presse hebdomadaire,https://www.nouvelobs.com,ok,non,,2026-12-03,L’Obs,372047,
+lepoint,Le Point,presse hebdomadaire,https://www.lepoint.fr,bloque_robots,inconnu,,2026-12-01,Le Point,41583,site et flux refusent les clients automatisés (403) ; à couvrir via Media Cloud
+marianne,Marianne,presse hebdomadaire,https://www.marianne.net,bloque_robots,inconnu,,2026-12-01,Marianne,129782,"flux refusé (403) à notre client identifié ; accepté seulement avec un en-tête de navigateur, que nous n'utilisons pas"
+valeursactuelles,Valeurs actuelles,presse hebdomadaire,https://www.valeursactuelles.com,interdit_robots,oui,robots (notdm),2026-12-01,Valeurs actuelles,110629,Disallow: */feed ; flux court (10 articles)
+lejdd,Le Journal du dimanche,presse hebdomadaire,https://www.lejdd.fr,ok,non,,2026-12-03,Le Journal du dimanche,41117,
+franceinfo,franceinfo,service public (tv radio web),https://www.francetvinfo.fr,suspendu_tdm,oui,tdmrep+meta,2026-12-01,France Info,107654,
+france24,France 24,service public (tv radio web),https://www.france24.com,suspendu_tdm,oui,tdmrep,2026-12-01,France 24,21095,
+rfi,RFI,service public (tv radio web),https://www.rfi.fr,suspendu_tdm,oui,tdmrep,2026-12-01,Radio France International,40985,
+publicsenat,Public Sénat,chaîne parlementaire,https://www.publicsenat.fr,ok,non,,2026-12-03,Public Sénat,258525,
+lcp,LCP,chaîne parlementaire,https://lcp.fr,ok,non,,2026-12-03,La Chaîne parlementaire,258322,
+bfmtv,BFMTV,télévision privée,https://www.bfmtv.com,ok,non,,2026-12-03,BFM TV,108606,
+cnews,CNews,télévision privée,https://www.cnews.fr,ok,non,,2026-12-03,CNews,367378,
+europe1,Europe 1,radio privée,https://www.europe1.fr,ok,non,,2026-12-03,Europe 1,40625,
+rtl,RTL,radio privée,https://www.rtl.fr,absent,non,,2026-12-03,RTL,41299,aucun flux RSS d'articles annoncé par le site
+ouestfrance,Ouest-France,presse quotidienne régionale,https://www.ouest-france.fr,interdit_robots,oui,tdmrep,2026-12-01,,41322,flux interdit par robots.txt ; absent de la base mdiplo ; flux court (10 articles)
+sudouest,Sud Ouest,presse quotidienne régionale,https://www.sudouest.fr,bloque_robots,inconnu,,2026-12-01,Sud Ouest,21000,redirection en boucle (302) pour les clients automatisés
+ladepeche,La Dépêche du Midi,presse quotidienne régionale,https://www.ladepeche.fr,suspendu_tdm,oui,meta,2026-12-01,La Dépêche du midi,41553,
+20minutes,20 Minutes,presse gratuite et web,https://www.20minutes.fr,ok,non,,2026-12-03,20 Minutes,40683,
+huffpost,Le HuffPost,pure player,https://www.huffingtonpost.fr,ok,non,,2026-12-03,HuffPost,48768,
+tf1info,TF1 Info,chaîne d'information,https://www.tf1info.fr,suspendu_tdm,oui,tdmrep,2026-12-03,,,
+rmc,RMC,radio,https://rmc.bfmtv.com,ok,non,,2026-12-03,,,
+sudradio,Sud Radio,radio,https://www.sudradio.fr,ok,non,,2026-12-03,,,
+euronews,Euronews (fr),chaîne d'information,https://fr.euronews.com,ok,non,,2026-12-03,,,
+tv5monde,TV5Monde Info,chaîne d'information,https://information.tv5monde.com,suspendu_tdm,oui,tdmrep,2026-12-03,,,
+mondediplo,Le Monde diplomatique,presse mensuelle,https://www.monde-diplomatique.fr,ok,non,,2026-12-03,,,
+courrierinternational,Courrier international,presse hebdomadaire,https://www.courrierinternational.com,ok,non,,2026-12-03,,,
+telerama,Télérama,presse magazine,https://www.telerama.fr,ok,non,,2026-12-03,,,
+politis,Politis,presse hebdomadaire,https://www.politis.fr,ok,non,,2026-12-03,,,
+regards,Regards,pure player,https://regards.fr,ok,non,,2026-12-03,,,
+reporterre,Reporterre,pure player,https://reporterre.net,ok,non,,2026-12-03,,,
+basta,Basta!,pure player,https://basta.media,interdit_robots,non,,2026-12-03,,,robots.txt : Disallow: /spip.php?page=backend*
+altereco,Alternatives économiques,presse mensuelle,https://www.alternatives-economiques.fr,suspendu_tdm,oui,tdmrep|meta|entete_http,2026-12-03,,,
+blast,Blast,pure player,https://www.blast-info.fr,absent,non,,2026-12-03,,,
+lemedia,Le Média,pure player,https://www.lemediatv.fr,ok,non,,2026-12-03,,,
+streetpress,StreetPress,pure player,https://www.streetpress.com,ok,non,,2026-12-03,,,
+arretsurimages,Arrêt sur images,pure player,https://www.arretsurimages.net,ok,non,,2026-12-03,,,
+lesinrocks,Les Inrocks,presse magazine,https://www.lesinrocks.com,absent,non,,2026-12-03,,,
+slate,Slate.fr,pure player,https://www.slate.fr,ok,non,,2026-12-03,,,
+atlantico,Atlantico,pure player,https://atlantico.fr,ok,non,,2026-12-03,,,
+causeur,Causeur,presse mensuelle,https://www.causeur.fr,ok,non,,2026-12-03,,,
+lincorrect,L'Incorrect,presse mensuelle,https://lincorrect.org,ok,non,,2026-12-03,,,
+bvoltaire,Boulevard Voltaire,pure player,https://www.bvoltaire.fr,ok,non,,2026-12-03,,,
+frontieres,Frontières,presse magazine,https://frontieresmedia.fr,bloque_robots,inconnu,,2026-12-03,,,
+frontpopulaire,Front populaire,presse magazine,https://frontpopulaire.fr,ok,non,,2026-12-03,,,
+contrepoints,Contrepoints,pure player,https://www.contrepoints.org,interdit_robots,non,,2026-12-03,,,robots.txt : Disallow: /feed/ et /*/feed/
+challenges,Challenges,presse magazine,https://www.challenges.fr,suspendu_tdm,oui,tdmrep,2026-12-03,,,
+capital,Capital,presse magazine,https://www.capital.fr,ok,non,,2026-12-03,,,
+latribune,La Tribune,presse économique,https://www.latribune.fr,suspendu_tdm,oui,meta,2026-12-03,,,
+letelegramme,Le Télégramme,presse quotidienne régionale,https://www.letelegramme.fr,bloque_robots,inconnu,,2026-12-03,,,
+lavoixdunord,La Voix du Nord,presse quotidienne régionale,https://www.lavoixdunord.fr,bloque_robots,inconnu,,2026-12-03,,,
+leprogres,Le Progrès,presse quotidienne régionale,https://www.leprogres.fr,suspendu_tdm,oui,entete_http,2026-12-03,,,
+ledauphine,Le Dauphiné libéré,presse quotidienne régionale,https://www.ledauphine.com,suspendu_tdm,oui,entete_http,2026-12-03,,,
+dna,Dernières Nouvelles d'Alsace,presse quotidienne régionale,https://www.dna.fr,suspendu_tdm,oui,entete_http,2026-12-03,,,
+estrepublicain,L'Est républicain,presse quotidienne régionale,https://www.estrepublicain.fr,suspendu_tdm,oui,entete_http,2026-12-03,,,
+nicematin,Nice-Matin,presse quotidienne régionale,https://www.nicematin.com,ok,non,,2026-12-03,,,
+laprovence,La Provence,presse quotidienne régionale,https://www.laprovence.com,suspendu_tdm,oui,meta,2026-12-03,,,
+midilibre,Midi Libre,presse quotidienne régionale,https://www.midilibre.fr,suspendu_tdm,oui,meta,2026-12-03,,,
+lamontagne,La Montagne,presse quotidienne régionale,https://www.lamontagne.fr,suspendu_tdm,oui,tdmrep,2026-12-03,,,
+actufr,Actu.fr,presse locale (réseau),https://actu.fr,bloque_robots,inconnu,,2026-12-03,,,
+viepublique,Vie publique (DILA),site institutionnel,https://www.vie-publique.fr,absent,non,,2026-12-03,,,

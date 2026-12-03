@@ -11,6 +11,7 @@ dependencies = [
     "pandas>=2.0",     # dataframe glue between raw JSON and DuckDB
     "requests>=2.31",  # HTTP downloads of open data
     "dbt-duckdb>=1.9,<2",  # SQL transformations (staging -> marts) on DuckDB
+    "feedparser>=6.0",  # robust RSS/Atom parsing (formats, dates, encodings)
 ]
 
 [project.optional-dependencies]
@@ -30,7 +31,7 @@ py-modules = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["ingestion/votes"]
+pythonpath = ["ingestion/votes", "ingestion/presse", "analysis"]
 
 [tool.ruff]
 line-length = 100
@@ -38,3 +39,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Figure scripts embed HTML/CSS templates with long lines.
+"analysis/graph_*.py" = ["E501"]

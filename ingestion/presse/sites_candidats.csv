@@ -1,0 +1,57 @@
+media_id,nom,type_media,url_site,pages_rss
+lemonde,Le Monde,presse quotidienne nationale,https://www.lemonde.fr,https://www.lemonde.fr/rss/une.xml|https://www.lemonde.fr/rss/en_continu.xml|https://www.lemonde.fr/politique/rss_full.xml|https://www.lemonde.fr/international/rss_full.xml|https://www.lemonde.fr/economie/rss_full.xml|https://www.lemonde.fr/societe/rss_full.xml|https://www.lemonde.fr/idees/rss_full.xml|https://www.lemonde.fr/planete/rss_full.xml|https://www.lemonde.fr/les-decodeurs/rss_full.xml
+liberation,Libération,presse quotidienne nationale,https://www.liberation.fr,https://www.liberation.fr/arc/outboundfeeds/rss-all/collection/accueil-une/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss/category/politique/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss/category/economie/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss/category/international/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss/category/societe/?outputType=xml|https://www.liberation.fr/arc/outboundfeeds/rss/category/idees-et-debats/?outputType=xml
+humanite,L'Humanité,presse quotidienne nationale,https://www.humanite.fr,https://www.humanite.fr/feed|https://www.humanite.fr/sections/politique/feed|https://www.humanite.fr/sections/social-et-economie/feed|https://www.humanite.fr/sections/monde/feed|https://www.humanite.fr/sections/societe/feed
+lacroix,La Croix,presse quotidienne nationale,https://www.la-croix.com,https://www.la-croix.com/RSS/UNIVERS_WFRA|https://www.la-croix.com/RSS|https://www.la-croix.com/RSS/UNIVERS|https://www.la-croix.com/RSS/WMON-EUR|https://www.la-croix.com/RSS/UNIVERS_WECO
+mediapart,Mediapart,pure player,https://www.mediapart.fr,https://www.mediapart.fr/articles/feed|https://www.mediapart.fr/journal/france/feed|https://www.mediapart.fr/journal/international/feed|https://www.mediapart.fr/journal/economie/feed
+lobs,L'Obs,presse magazine,https://www.nouvelobs.com,https://www.nouvelobs.com/rss.xml|https://www.nouvelobs.com/politique/rss.xml|https://www.nouvelobs.com/monde/rss.xml|https://www.nouvelobs.com/economie/rss.xml|https://www.nouvelobs.com/societe/rss.xml
+lejdd,Le Journal du dimanche,presse hebdomadaire,https://www.lejdd.fr,https://www.lejdd.fr/rss.xml|https://www.lejdd.fr/politique/rss.xml|https://www.lejdd.fr/international/rss.xml|https://www.lejdd.fr/societe/rss.xml|https://www.lejdd.fr/economie/rss.xml
+publicsenat,Public Sénat,chaîne parlementaire,https://www.publicsenat.fr,https://www.publicsenat.fr/feed
+lcp,LCP,chaîne parlementaire,https://lcp.fr,https://lcp.fr/rss.xml
+bfmtv,BFMTV,chaîne d'information,https://www.bfmtv.com,https://www.bfmtv.com/rss/news-24-7/|https://www.bfmtv.com/rss/politique/|https://www.bfmtv.com/rss/international/|https://www.bfmtv.com/rss/economie/|https://www.bfmtv.com/rss/societe/|https://www.bfmtv.com/rss/police-justice/
+cnews,CNews,chaîne d'information,https://www.cnews.fr,https://www.cnews.fr/rss/categorie/france|https://www.cnews.fr/rss/categorie/politique|https://www.cnews.fr/rss/categorie/monde|https://www.cnews.fr/rss/categorie/economie|https://www.cnews.fr/rss/categorie/faits-divers
+europe1,Europe 1,radio,https://www.europe1.fr,https://www.europe1.fr/rss.xml|https://www.europe1.fr/rss/politique.xml|https://www.europe1.fr/rss/international.xml|https://www.europe1.fr/rss/economie.xml|https://www.europe1.fr/rss/societe.xml
+20minutes,20 Minutes,presse quotidienne nationale,https://www.20minutes.fr,https://www.20minutes.fr/feeds/rss-une.xml|https://www.20minutes.fr/feeds/rss-politique.xml|https://www.20minutes.fr/feeds/rss-monde.xml|https://www.20minutes.fr/feeds/rss-economie.xml|https://www.20minutes.fr/feeds/rss-societe.xml|https://www.20minutes.fr/feeds/rss-faits_divers.xml
+huffpost,HuffPost France,pure player,https://www.huffingtonpost.fr,https://www.huffingtonpost.fr/rss/all_headline.xml|https://www.huffingtonpost.fr/politique/rss_headline.xml|https://www.huffingtonpost.fr/international/rss_headline.xml|https://www.huffingtonpost.fr/economie/rss_headline.xml
+rtl,RTL,radio,https://www.rtl.fr,https://www.rtl.fr/rss|https://www.rtl.fr/actu/politique/rss
+tf1info,TF1 Info,chaîne d'information,https://www.tf1info.fr,https://www.tf1info.fr/feeds/rss-une.xml|https://www.tf1info.fr/feeds/rss-politique.xml|https://www.tf1info.fr/feeds/rss-international.xml|https://www.tf1info.fr/feeds/rss-economie.xml
+rmc,RMC,radio,https://rmc.bfmtv.com,https://rmc.bfmtv.com/rss/actualites/
+sudradio,Sud Radio,radio,https://www.sudradio.fr,https://www.sudradio.fr/feed|https://www.sudradio.fr/category/politique/feed
+euronews,Euronews (fr),chaîne d'information,https://fr.euronews.com,https://fr.euronews.com/rss|https://fr.euronews.com/rss?level=theme&name=news
+tv5monde,TV5Monde Info,chaîne d'information,https://information.tv5monde.com,https://information.tv5monde.com/rss.xml
+mondediplo,Le Monde diplomatique,presse mensuelle,https://www.monde-diplomatique.fr,https://www.monde-diplomatique.fr/recents.xml|https://www.monde-diplomatique.fr/rss/
+courrierinternational,Courrier international,presse hebdomadaire,https://www.courrierinternational.com,https://www.courrierinternational.com/feed/all/rss.xml
+telerama,Télérama,presse magazine,https://www.telerama.fr,https://www.telerama.fr/rss/une.xml
+politis,Politis,presse hebdomadaire,https://www.politis.fr,https://www.politis.fr/flux-rss/|https://www.politis.fr/feed/
+regards,Regards,pure player,https://regards.fr,https://regards.fr/feed/
+reporterre,Reporterre,pure player,https://reporterre.net,https://reporterre.net/spip.php?page=backend
+basta,Basta!,pure player,https://basta.media,https://basta.media/spip.php?page=backend
+altereco,Alternatives économiques,presse mensuelle,https://www.alternatives-economiques.fr,https://www.alternatives-economiques.fr/rss.xml
+blast,Blast,pure player,https://www.blast-info.fr,https://www.blast-info.fr/feed
+lemedia,Le Média,pure player,https://www.lemediatv.fr,https://www.lemediatv.fr/rss
+streetpress,StreetPress,pure player,https://www.streetpress.com,https://www.streetpress.com/rss.xml
+arretsurimages,Arrêt sur images,pure player,https://www.arretsurimages.net,https://www.arretsurimages.net/rss
+lesinrocks,Les Inrocks,presse magazine,https://www.lesinrocks.com,https://www.lesinrocks.com/feed/
+slate,Slate.fr,pure player,https://www.slate.fr,https://www.slate.fr/rss.xml
+atlantico,Atlantico,pure player,https://atlantico.fr,https://atlantico.fr/rss
+causeur,Causeur,presse mensuelle,https://www.causeur.fr,https://www.causeur.fr/feed
+lincorrect,L'Incorrect,presse mensuelle,https://lincorrect.org,https://lincorrect.org/feed/
+bvoltaire,Boulevard Voltaire,pure player,https://www.bvoltaire.fr,https://www.bvoltaire.fr/feed/
+frontieres,Frontières,presse magazine,https://frontieresmedia.fr,https://frontieresmedia.fr/feed
+frontpopulaire,Front populaire,presse magazine,https://frontpopulaire.fr,https://frontpopulaire.fr/feed
+contrepoints,Contrepoints,pure player,https://www.contrepoints.org,https://www.contrepoints.org/feed
+challenges,Challenges,presse magazine,https://www.challenges.fr,https://www.challenges.fr/rss.xml
+capital,Capital,presse magazine,https://www.capital.fr,https://www.capital.fr/rss
+latribune,La Tribune,presse économique,https://www.latribune.fr,https://www.latribune.fr/feed.xml|https://www.latribune.fr/rss/rubriques/actualite.html
+letelegramme,Le Télégramme,presse quotidienne régionale,https://www.letelegramme.fr,https://www.letelegramme.fr/rss.xml
+lavoixdunord,La Voix du Nord,presse quotidienne régionale,https://www.lavoixdunord.fr,https://www.lavoixdunord.fr/rss
+leprogres,Le Progrès,presse quotidienne régionale,https://www.leprogres.fr,https://www.leprogres.fr/rss
+ledauphine,Le Dauphiné libéré,presse quotidienne régionale,https://www.ledauphine.com,https://www.ledauphine.com/rss
+dna,Dernières Nouvelles d'Alsace,presse quotidienne régionale,https://www.dna.fr,https://www.dna.fr/rss
+estrepublicain,L'Est républicain,presse quotidienne régionale,https://www.estrepublicain.fr,https://www.estrepublicain.fr/rss
+nicematin,Nice-Matin,presse quotidienne régionale,https://www.nicematin.com,https://www.nicematin.com/rss
+laprovence,La Provence,presse quotidienne régionale,https://www.laprovence.com,https://www.laprovence.com/rss
+midilibre,Midi Libre,presse quotidienne régionale,https://www.midilibre.fr,https://www.midilibre.fr/rss.xml
+lamontagne,La Montagne,presse quotidienne régionale,https://www.lamontagne.fr,https://www.lamontagne.fr/rss
+actufr,Actu.fr,presse locale (réseau),https://actu.fr,https://actu.fr/rss.xml
+viepublique,Vie publique (DILA),site institutionnel,https://www.vie-publique.fr,https://www.vie-publique.fr/rss

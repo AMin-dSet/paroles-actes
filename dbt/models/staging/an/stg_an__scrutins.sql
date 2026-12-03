@@ -5,6 +5,8 @@ select
     cast(date_scrutin as date) as date_scrutin,
     legislature,
     titre,
+    -- lower case, typographic apostrophes, leading "sur " found in a few titles
+    regexp_replace(lower(replace(titre, '’', '''')), '^sur ', '') as titre_normalise,
     type_vote as code_type_vote,
     sort as resultat,
     nb_votants,

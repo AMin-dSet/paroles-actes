@@ -30,6 +30,9 @@ Ce que l'indicateur ne dit pas. Cas où il induit en erreur. Sensibilité aux pa
 ## 7. Lecture recommandée
 Comment présenter le résultat sans le sur-interpréter (formulation, incertitude, mention « données insuffisantes »).
 
-## 8. Historique
+## 8. Effets de publication et rétroaction
+Comment le chiffre risque-t-il d'être repris (verdict, classement, slogan) ? Comment les acteurs mesurés pourraient-ils s'y ajuster ? Que surveiller après publication ? Le format de restitution (distribution, comparaison, cas) fait partie de la méthode : pas de classement unique ni de palmarès.
+
+## 9. Historique
 | Version | Date | Changement |
 |---|---|---|

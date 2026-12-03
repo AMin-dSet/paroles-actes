@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_an__scrutins_types
+    description: Scrutins avec leur type, déduit du titre par les règles du seed an_regles_type_scrutin.
+    columns:
+      - name: scrutin_uid
+        data_tests: [unique, not_null]
+      - name: type_scrutin
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [amendement, sous_amendement, article, ensemble, motion_censure,
+                         motion_procedure, partie_texte, confiance, declaration, procedure, autre]
+
+  - name: int_an__positions_groupe
+    description: >
+      Une ligne par scrutin et par groupe : décomptes, position majoritaire
+      (nulle en cas d'égalité), indice de Rice et part alignée. Hors PO0.
+    columns:
+      - name: groupe_ref
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_an__groupes')
+                field: groupe_ref
+      - name: position_majoritaire
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention]
+
+  - name: int_an__groupes
+    description: Groupes avec un libellé d'affichage qui distingue les groupes successifs de même sigle.
+    columns:
+      - name: groupe_ref
+        data_tests: [unique, not_null]
+      - name: groupe_label
+        data_tests: [unique, not_null]

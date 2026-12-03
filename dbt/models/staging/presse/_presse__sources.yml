@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: presse
+    description: >
+      Flux RSS des médias (métadonnées seulement : titre, résumé de l'éditeur,
+      lien, dates), collectés par ingestion/presse/rss.py. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_presse_rss_articles
+        description: Un élément de flux par ligne et par collecte (doublons entre collectes).
+      - name: raw_presse_rss_flux
+        description: Un flux par ligne et par collecte (statut HTTP, nombre d'éléments, erreur).

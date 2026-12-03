@@ -1,0 +1,13 @@
+priorite,motif,type_scrutin,commentaire
+10,^le sous-amend,sous_amendement,sous-amendement (fautes de frappe de la source tolérées)
+20,^(l'|les )amen,amendement,"amendement, y compris de suppression ; tolère « amenedement », « amendemement »"
+30,^l'ensemble,ensemble,vote sur l'ensemble d'un texte
+35,^l'a?r?ticle unique,ensemble,"le vote sur l'article unique d'un texte vaut vote sur l'ensemble"
+40,^(l'a?r?ticle|les articles),article,vote sur un ou plusieurs articles ; tolère « aticle »
+50,^la motion de censure,motion_censure,motion de censure (article 49 de la Constitution)
+55,^la motion,motion_procedure,"motion de rejet préalable, de renvoi en commission, référendaire"
+60,^la (première|seconde|deuxième|troisième|quatrième) partie,partie_texte,vote sur une partie d'un texte (loi de finances)
+70,^(le projet de loi|la proposition de loi|la proposition de résolution),ensemble,vote sur un texte entier désigné directement
+75,^la déclaration de politique générale,confiance,vote de confiance sur une déclaration de politique générale (article 49 alinéa 1 de la Constitution)
+80,^la déclaration,declaration,déclaration du Gouvernement (article 50-1 de la Constitution)
+90,^(la demande|la proposition du gouvernement de prolonger),procedure,"demande de suspension de séance, prolongation de séance"
