@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest presse flux build lint format test figures explore clean help
+.PHONY: all install ingest presse flux youtube build lint format test figures explore clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -32,6 +32,9 @@ presse: ## Collect media RSS feeds (run at least daily: feeds only keep their la
 
 flux: ## Check candidate media sites: legal signals and RSS feeds (report in data/out)
 	$(PY) ingestion/presse/decouvrir_flux.py
+
+youtube: ## Collect public metadata of the YouTube channels of dbt/seeds/chaines_youtube.csv
+	$(PY) ingestion/influence/youtube.py
 
 build: ## dbt seeds, models and tests
 	$(DBT) build

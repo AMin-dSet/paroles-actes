@@ -82,3 +82,19 @@ seeds:
         data_tests: [not_null]
       - name: alias
         data_tests: [unique, not_null]
+
+  - name: chaines_youtube
+    description: >
+      Chaînes YouTube suivies (axe influence). url telle que fournie ;
+      chaine_id, handle et nom complétés par
+      ingestion/influence/youtube.py --resoudre. Critères de sélection et
+      biais : docs/methodologie/corpus/chaines_youtube.md.
+    columns:
+      - name: chaine_id
+        data_tests: [unique]
+      - name: statut_collecte
+        description: ok = collectée ; suspendu = gardée dans la liste, non collectée.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, suspendu]

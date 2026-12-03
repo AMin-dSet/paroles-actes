@@ -1,6 +1,6 @@
 # Mentions de personnalités politiques dans les médias
 
-Statut : **exploratoire** (prototype du 2026-12-03). Version 0.2.
+Statut : **exploratoire** (prototype du 2026-12-03). Version 0.3.
 
 ## Question
 
@@ -13,6 +13,7 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
   - les 1 131 personnes de l'export AMO20 de l'Assemblée nationale : députés, sénateurs et membres du gouvernement de la 17e législature, anciens compris ;
   - plus une liste manuelle provisoire de 22 responsables hors Parlement (`dbt/seeds/personnalites_hors_parlement.csv`) : chefs de parti, députés européens, élus locaux. Elle a été choisie pour couvrir tous les bords et sera remplacée par une requête Wikidata.
 - **Textes** (`stg_presse__articles`) : titres et résumés des flux RSS des médias collectés, voir [docs/sources.md](../sources.md).
+- **Vidéos YouTube** (`stg_youtube__videos`, depuis la version 0.3) : titres et descriptions des vidéos des chaînes suivies, voir [corpus/chaines_youtube.md](corpus/chaines_youtube.md). Mêmes règles, modèle `int_youtube__mentions`.
 
 ## Méthode
 
@@ -28,6 +29,14 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 - **Rappel** : avec le nom complet seul, entre 10 et 50 % des titres citant une personnalité connue étaient manqués (9 titres sur 18 pour Bardella, 21 sur 45 pour Mélenchon). Avec les alias (version 0.2), tous les titres contenant « Bardella » ou « Mélenchon » sont détectés. Les responsables sans alias (homonymes, noms courants) restent sous-estimés quand ils sont cités par leur seul nom.
 - Effet de la liste : David Lisnard, ajouté en version 0.2, est d'emblée le deuxième plus cité (84 articles sur 3 jours). Une personne absente de la liste est invisible.
 - Homonymes : deux personnes de la liste avec le même nom complet seraient confondues. Un test dbt (`unique` sur `nom_recherche`, en avertissement) les signale ; il n'y en a aucune à ce jour. Un homonyme extérieur à la liste (personne non politique) reste possible.
+
+## Validation YouTube (2026-12-03, 8 838 vidéos de 10 chaînes depuis le 2024-06-09)
+
+- **Volume** : 1 529 vidéos citent au moins une personnalité, dont 1 121 dans leur titre (1 267 mentions dans les titres). Fortes différences entre chaînes : de 2 titres sur 717 (Le Dessous des Cartes, géopolitique) à 460 sur 1 796 (Le Monde Moderne).
+- **Précision** : sur 40 mentions dans les titres et 20 mentions dans les seules descriptions, tirées au hasard (graine 7), aucun faux positif constaté (relecture par Claude, à refaire par une personne). Radio Nova, chaîne surtout musicale, a de vraies chroniques politiques (« La riposte », « Personnage principal », « La grosse semaine »).
+- **Rappel** : non mesuré. Les graphies fautives (« Bruno Lemaire ») et les surnoms ou prénoms seuls (« Manu », « Jordan ») échappent aux règles.
+- **Mots-dièse** : `#macron` ou `#bayrou` dans un titre comptent comme une mention, ce qui est voulu (le nom est affiché au public).
+- **Descriptions** : longues, avec crédits, liens, listes d'invités et souvent des chapitres horodatés (« 57:15 Darmanin saisit le CSM… »). On ne compare les chaînes que sur `dans_titre`, comme pour les résumés de presse.
 
 ## Limites
 
@@ -46,3 +55,4 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 
 - 0.1 (2026-12-03) : prototype ; nom complet seulement ; validation sur 3 jours de RSS.
 - 0.2 (2026-12-03) : alias (nom de famille seul) pour 36 responsables ; Lisnard, Sarkozy, Knafo ajoutés à la liste hors Parlement.
+- 0.3 (2026-12-03) : mêmes règles appliquées aux titres et descriptions des vidéos YouTube (`int_youtube__mentions`).

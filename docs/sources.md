@@ -65,6 +65,19 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Couverture inégale** : le volume d'articles indexés varie fortement d'un média à l'autre et dans le temps, et l'indicateur « articles par semaine » de l'annuaire Media Cloud est parfois périmé. On ne compare donc jamais des nombres bruts mais la part des articles du média (`part_articles`), et seulement pour les semaines complètes d'au moins `min_articles_semaine` articles (variable dbt, 100 par défaut).
 - **Licence** : conditions d'utilisation de Media Cloud, à relire avant toute publication (citation de la source au minimum).
 
+## Influence : chaînes YouTube
+
+- **Source** : [API YouTube Data v3](https://developers.google.com/youtube/v3) (clé `YOUTUBE_API_KEY` dans `.env`), seule voie d'accès utilisée : pas de lecture des pages youtube.com.
+- **Liste des chaînes** : `dbt/seeds/chaines_youtube.csv` (10 chaînes au 2026-12-03). On y colle l'URL de la chaîne ; `python ingestion/influence/youtube.py --resoudre` complète l'identifiant (`UC…`), le handle et le nom. Choix et biais de la liste : [corpus/chaines_youtube.md](methodologie/corpus/chaines_youtube.md).
+- **Collecte** : `make youtube` (`ingestion/influence/youtube.py`, option `--depuis`, par défaut le 2024-06-09, jour de la dissolution). Pour chaque chaîne : fiche de la chaîne, liste des vidéos par la playlist « uploads », puis détail des vidéos par lots de 50. Chaque collecte est un instantané complet de la période : fichiers Parquet horodatés dans `data/raw/influence/youtube/`, puis tables `raw_youtube_chaines`, `raw_youtube_videos`, `raw_youtube_collectes`.
+- **Contenu gardé** : ce que la chaîne publie (titre, description, mots-clés, durée, date, langue, sujets Wikipédia attribués par YouTube) et les compteurs publics (vues, likes, nombre de commentaires, abonnés), plus la case « communication commerciale » déclarée par la chaîne. Rien sur les spectateurs, pas le texte des commentaires, pas de transcription (l'API ne donne les sous-titres qu'au propriétaire de la chaîne).
+- **Quota** : 10 000 unités par jour et par clé. Un appel coûte 1 unité ; la première collecte (10 chaînes, 8 838 vidéos depuis le 2024-06-09) en a utilisé 371.
+- **Fréquence** : sans urgence, rien n'est perdu entre deux collectes (l'historique reste disponible) ; une collecte par semaine suffit pour suivre l'évolution des compteurs. Une vidéo supprimée ou rendue privée disparaît des collectes suivantes mais reste dans les fichiers bruts.
+- **Shorts** : l'API ne les signale pas. `format_court` (durée de 180 s au plus) est une approximation.
+- **Modèles dbt** : `stg_youtube__chaines`, `stg_youtube__videos` (dernier état connu), `int_youtube__mentions` (personnalités citées, voir [mentions_personnes.md](methodologie/mentions_personnes.md)).
+- **Inspiration** : le collecteur YouTube de l'[Observatoire des pratiques de l'influence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence) (Data For Good et Paye ton influence, licence MIT) : même parcours par la playlist « uploads » et mêmes tables chaînes / vidéos. Aucun code ni donnée n'en est repris ; ce projet porte sur les partenariats commerciaux, pas sur la politique.
+- **Conditions** : [conditions des services d'API YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service) (pas de republication de données périmées, suppression des données sur demande), à relire avant toute publication.
+
 ## Sources prévues (non encore ingérées)
 
 | Source | Usage | Licence | Statut |
@@ -73,4 +86,4 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Comptes rendus des séances (AN) | débats, prises de parole | Licence Ouverte | à faire |
 | NosDéputés.fr (Regards Citoyens) | contrôle croisé des votes, historique des groupes | ODbL (à vérifier) | à faire |
 | Wikidata | identifiants, partis, liens personnes / organisations | CC0 | à faire |
-| Data For Good, ObservatoirePratiqueInfluence | influenceurs | à vérifier | à faire |
+| Bluesky (API publique) | comptes de personnalités et de créateurs | conditions de l'API | à faire |

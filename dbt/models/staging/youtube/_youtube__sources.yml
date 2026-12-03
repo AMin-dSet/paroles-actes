@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: youtube
+    description: >
+      Métadonnées publiques des chaînes YouTube suivies et de leurs vidéos (API
+      YouTube Data v3), collectées par ingestion/influence/youtube.py. Chaque
+      collecte est un instantané complet de la période. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_youtube_chaines
+        description: Une chaîne par ligne et par collecte (abonnés, vues, nombre de vidéos).
+      - name: raw_youtube_videos
+        description: Une vidéo par ligne et par collecte (statistiques à la date de collecte).
+      - name: raw_youtube_collectes
+        description: Une chaîne par ligne et par collecte (nombre de vidéos, unités de quota, erreur).
