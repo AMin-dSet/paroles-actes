@@ -11,7 +11,7 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 
 - **Personnes** (`int_personnes`) :
   - les 1 131 personnes de l'export AMO20 de l'Assemblée nationale : députés, sénateurs et membres du gouvernement de la 17e législature, anciens compris ;
-  - plus une liste manuelle provisoire de 23 responsables hors Parlement (`dbt/seeds/personnalites_hors_parlement.csv`) : chefs de parti, députés européens, élus locaux. Elle a été choisie pour couvrir tous les bords et sera remplacée par une requête Wikidata.
+  - plus une liste manuelle provisoire de 24 responsables hors Parlement (`dbt/seeds/personnalites_hors_parlement.csv`) : chefs de parti, députés européens, élus locaux. Elle a été choisie pour couvrir tous les bords et sera remplacée par une requête Wikidata.
 - **Textes** (`stg_presse__articles`) : titres et résumés des flux RSS des médias collectés, voir [docs/sources.md](../sources.md).
 - **Vidéos YouTube** (`stg_youtube__videos`, depuis la version 0.3) : titres et descriptions des vidéos des chaînes suivies, voir [corpus/chaines_youtube.md](corpus/chaines_youtube.md). Mêmes règles, modèle `int_youtube__mentions`.
 
