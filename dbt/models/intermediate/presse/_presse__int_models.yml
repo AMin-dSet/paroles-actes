@@ -23,11 +23,13 @@ models:
               config:
                 severity: warn
 
+  - name: int_personnes__formes
+    description: Formes recherchées pour chaque personne (nom complet, alias validé).
+
   - name: int_presse__mentions
     description: >
-      Une ligne par article RSS et personne citée par son nom complet dans le
-      titre ou le résumé. Précision élevée, rappel partiel (les mentions par le
-      seul nom de famille ne sont pas détectées).
+      Une ligne par article RSS et personne citée dans le titre ou le résumé,
+      par son nom complet ou par un alias validé (nom de famille seul).
     columns:
       - name: personne_id
         data_tests:

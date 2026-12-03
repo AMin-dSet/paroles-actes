@@ -43,3 +43,16 @@ seeds:
     columns:
       - name: personne_id
         data_tests: [unique, not_null]
+
+  - name: alias_personnes
+    description: >
+      Noms de famille seuls (« Mélenchon », « Bardella ») acceptés comme mention
+      d'une personne. Règle : alias porté par une seule personne de la liste
+      (ni nom ni prénom d'une autre, test assert_alias_not_shared) et qui n'est
+      pas un mot courant ou un autre référent fréquent (exclus : Hollande, Borne,
+      Aubry, Lombard, Nuñez). Liste relue à la main.
+    columns:
+      - name: personne_id
+        data_tests: [not_null]
+      - name: alias
+        data_tests: [unique, not_null]

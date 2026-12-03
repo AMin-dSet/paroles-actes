@@ -36,7 +36,7 @@ build: ## dbt seeds, models and tests
 figures: ## Figures (HTML in data/out): group agreement heatmaps
 	$(PY) analysis/graph_accord_groupes.py
 
-explore: ## Browse the warehouse tables in the DuckDB web UI (read-only)
+explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)
 	$(PY) analysis/explore_warehouse.py
 
 lint: ## ruff lint + format check
