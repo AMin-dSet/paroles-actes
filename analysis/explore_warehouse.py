@@ -18,7 +18,12 @@ DB_PATH = Path(__file__).resolve().parents[1] / "data" / "warehouse.duckdb"
 
 
 def main() -> int:
-    con = duckdb.connect(str(DB_PATH), read_only=True)
+    # In-memory main connection: the UI must create its own state database
+    # (_duckdb_ui, saved notebooks), which a read-only connection cannot do.
+    # The warehouse itself is attached read-only.
+    con = duckdb.connect()
+    con.sql(f"ATTACH '{DB_PATH.as_posix()}' AS warehouse (READ_ONLY)")
+    con.sql("USE warehouse")
     con.sql("INSTALL ui")
     con.sql("LOAD ui")
     con.sql("CALL start_ui()")
