@@ -92,6 +92,23 @@ seeds:
     columns:
       - name: chaine_id
         data_tests: [unique]
+      - name: type_acteur
+        description: >
+          personnalite (chaîne d'une personnalité politique) ; parti ; institution ;
+          media (rédaction, société d'édition ou de diffusion) ; createur (chaîne
+          portée par une ou quelques personnes).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [personnalite, parti, institution, media, createur]
+      - name: personne_id
+        description: Pour les personnalités, lien vers int_personnes (et donc vers leur parti).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_personnes')
+                field: personne_id
       - name: statut_collecte
         description: ok = collectée ; suspendu = gardée dans la liste, non collectée.
         data_tests:

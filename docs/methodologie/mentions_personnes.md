@@ -11,7 +11,7 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 
 - **Personnes** (`int_personnes`) :
   - les 1 131 personnes de l'export AMO20 de l'Assemblée nationale : députés, sénateurs et membres du gouvernement de la 17e législature, anciens compris ;
-  - plus une liste manuelle provisoire de 22 responsables hors Parlement (`dbt/seeds/personnalites_hors_parlement.csv`) : chefs de parti, députés européens, élus locaux. Elle a été choisie pour couvrir tous les bords et sera remplacée par une requête Wikidata.
+  - plus une liste manuelle provisoire de 23 responsables hors Parlement (`dbt/seeds/personnalites_hors_parlement.csv`) : chefs de parti, députés européens, élus locaux. Elle a été choisie pour couvrir tous les bords et sera remplacée par une requête Wikidata.
 - **Textes** (`stg_presse__articles`) : titres et résumés des flux RSS des médias collectés, voir [docs/sources.md](../sources.md).
 - **Vidéos YouTube** (`stg_youtube__videos`, depuis la version 0.3) : titres et descriptions des vidéos des chaînes suivies, voir [corpus/chaines_youtube.md](corpus/chaines_youtube.md). Mêmes règles, modèle `int_youtube__mentions`.
 
@@ -35,6 +35,8 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 - **Volume** : 1 529 vidéos citent au moins une personnalité, dont 1 121 dans leur titre (1 267 mentions dans les titres). Fortes différences entre chaînes : de 2 titres sur 717 (Le Dessous des Cartes, géopolitique) à 460 sur 1 796 (Le Monde Moderne).
 - **Précision** : sur 40 mentions dans les titres et 20 mentions dans les seules descriptions, tirées au hasard (graine 7), aucun faux positif constaté (relecture par Claude, à refaire par une personne). Radio Nova, chaîne surtout musicale, a de vraies chroniques politiques (« La riposte », « Personnage principal », « La grosse semaine »).
 - **Rappel** : non mesuré. Les graphies fautives (« Bruno Lemaire ») et les surnoms ou prénoms seuls (« Manu », « Jordan ») échappent aux règles.
+- **Extension à 80 chaînes** (même jour, 57 556 vidéos) : 18 317 vidéos citent une personnalité, dont 11 050 dans leur titre. Sur 40 mentions dans les titres tirées au hasard parmi les nouvelles chaînes (graine 11, hors mentions de soi), aucun faux positif constaté.
+- **Mentions de soi** : une personnalité qui se nomme sur sa propre chaîne (1 571 mentions dans les titres) n'est pas « citée » au même sens. `mention_de_soi` les marque (chaîne rattachée à la personne par `personne_id` dans `chaines_youtube`). Non marqués : un parti qui cite son dirigeant, l'Élysée qui cite le Président.
 - **Mots-dièse** : `#macron` ou `#bayrou` dans un titre comptent comme une mention, ce qui est voulu (le nom est affiché au public).
 - **Descriptions** : longues, avec crédits, liens, listes d'invités et souvent des chapitres horodatés (« 57:15 Darmanin saisit le CSM… »). On ne compare les chaînes que sur `dans_titre`, comme pour les résumés de presse.
 
@@ -55,4 +57,4 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 
 - 0.1 (2026-12-03) : prototype ; nom complet seulement ; validation sur 3 jours de RSS.
 - 0.2 (2026-12-03) : alias (nom de famille seul) pour 36 responsables ; Lisnard, Sarkozy, Knafo ajoutés à la liste hors Parlement.
-- 0.3 (2026-12-03) : mêmes règles appliquées aux titres et descriptions des vidéos YouTube (`int_youtube__mentions`).
+- 0.3 (2026-12-03) : mêmes règles appliquées aux titres et descriptions des vidéos YouTube (`int_youtube__mentions`), avec `mention_de_soi` ; François Asselineau ajouté à la liste hors Parlement.

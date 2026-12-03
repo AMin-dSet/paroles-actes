@@ -15,3 +15,7 @@ models:
               arguments:
                 to: ref('int_personnes')
                 field: personne_id
+      - name: mention_de_soi
+        description: >
+          La chaîne appartient à la personne citée (chaîne d'un élu qui se nomme
+          dans ses titres). À exclure pour mesurer qui parle de qui.
