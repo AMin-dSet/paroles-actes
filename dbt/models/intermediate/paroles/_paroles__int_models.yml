@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_dila__discours_personnes
+    description: >
+      Documents de la collection des discours publics reliés à int_personnes par
+      le nom complet normalisé (homonymes possibles, rares). Journalistes exclus.
+    columns:
+      - name: personne_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_personnes')
+                field: personne_id

@@ -41,6 +41,41 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - L'export AMO10 (députés en exercice) omet les groupes disparus. L'export historique AMO30 (tous les acteurs depuis la XIe législature, chemin `repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/`, page https://data.assemblee-nationale.fr/acteurs/historique-des-deputes) sera utile pour comparer plusieurs législatures.
 - **Personnes et mandats** (ajout du 2026-12-03) : le même fichier AMO20 fournit aussi `raw_an_acteurs` (1 131 personnes : députés, sénateurs et membres du gouvernement de la législature, anciens compris), `raw_an_mandats` et `raw_an_organes_tous` (partis, gouvernement, Sénat, commissions). Les modèles `stg_an__acteurs` et `stg_an__mandats` s'appuient dessus, et ces personnes servent à la détection des noms dans les médias ([docs/methodologie/mentions_personnes.md](methodologie/mentions_personnes.md)).
 
+## Assemblée nationale : comptes rendus des séances
+
+| Champ | Valeur |
+|---|---|
+| Producteur | Assemblée nationale |
+| Page | https://data.assemblee-nationale.fr/travaux-parlementaires/debats |
+| Fichier | `repository/{législature}/vp/syceronbrut/syseron.xml.zip` (un XML par séance, format Syceron) |
+| Licence | Licence Ouverte / Open Licence (Etalab) |
+| Fréquence | quotidienne ; le compte rendu d'une séance récente est d'abord provisoire (`etat`), puis complet |
+| Couverture vérifiée | 17e législature : 688 séances du 2024-07-18 au 2026-12-03, 375 170 paragraphes, 742 orateurs, 119 millions de caractères (vérifié le 2026-12-04) |
+| Script | `make debats` (`ingestion/debats/an_comptes_rendus.py`) → tables `raw_an_cr_seances`, `raw_an_cr_points`, `raw_an_cr_interventions` ; archive datée dans `data/raw/an_debats/` |
+| Modèles dbt | `stg_an__cr_seances`, `stg_an__cr_points`, `stg_an__cr_interventions` |
+
+- Chaque paragraphe porte l'identifiant AMO de l'orateur (`id_acteur`, le même que `int_personnes`), son mandat du moment (`id_mandat`), sa qualité (rapporteur, ministre…), le type de prise de parole (`code_grammaire` : intervention, interruption, annonce de scrutin…) et le point de l'ordre du jour, relié au titre du texte en discussion et à son numéro.
+- Les didascalies (« Applaudissements sur les bancs du groupe EcoS », « Exclamations ») sont séparées du texte : ce sont les mots des rédacteurs du compte rendu, pas de l'orateur. Les numéros d'amendements cités sont gardés (`amendements`), pour relier un jour les débats aux scrutins.
+- Orateurs sans fiche : `PA0` (interventions collectives, « Plusieurs députés du groupe RN »), identifiants négatifs (personnes extérieures entendues en séance). Anomalie de la source : François Bayrou comme Premier ministre apparaît sous un identifiant négatif (43 paragraphes) alors qu'il a la fiche `PA410`.
+- Le groupe d'un orateur doit être pris **à la date de la séance** (par `id_mandat` et les mandats AMO), pas dans `int_personnes`, qui donne le groupe le plus récent et rattache les ministres sénateurs à leur groupe du Sénat.
+
+## Discours publics (vie-publique.fr, DILA) : métadonnées
+
+| Champ | Valeur |
+|---|---|
+| Producteur | Direction de l'information légale et administrative (DILA) |
+| Page | https://www.data.gouv.fr/datasets/metadonnees-des-discours-publics-de-vie-publique-fr |
+| Fichier | `vp_discours.json` (fichier complet, mis à jour chaque jour, 242 Mo) |
+| Licence | Licence Ouverte v2.0 ; citer la DILA, l'URL de téléchargement, le nom et la date du fichier |
+| Couverture vérifiée | 154 091 documents de 1959 à 2026-12-02, dont 4 834 depuis le 2024-06-09 (vérifié le 2026-12-04) |
+| Script | `make discours` (`ingestion/discours/dila_discours.py`) → tables `raw_dila_discours`, `raw_dila_intervenants` ; fichier daté dans `data/raw/dila/` |
+| Modèles dbt | `stg_dila__discours`, `stg_dila__intervenants`, `int_dila__discours_personnes` |
+
+- **Métadonnées seulement** : titre (très descriptif : « Interview de M. X, ministre…, à France Inter le …, sur … »), date, type (déclaration, interview, conférence de presse, communiqué), émetteur, média, thèmes et descripteurs indexés à la main, URL. Le texte intégral n'est que sur vie-publique.fr, qui refuse les clients automatiques (cookie anti-robot et redirection JavaScript, constaté le 2026-12-04) : il n'est pas collecté. Pour l'obtenir, écrire à la DILA (donnees-dila@dila.gouv.fr).
+- **Asymétrie** : depuis avril 2022, la collection ne suit plus que l'exécutif (Président, gouvernement, Premier ministre, Affaires étrangères). Les partis (21 777 documents de 1979 à 2022) et les syndicats ne sont plus couverts. Utile pour la parole du gouvernement (1 473 interviews dans les médias depuis juin 2024), pas pour comparer les camps.
+- Clé : le numéro de page vie-publique tiré de l'URL (toujours présent et unique). Le champ `id` de la DILA manque pour 211 documents et 104 identifiants sont partagés par deux documents.
+- Rapprochement avec `int_personnes` par le nom complet normalisé, journalistes exclus : 4 456 intervenants sur 4 700 depuis juin 2024.
+
 ## Presse : flux RSS des médias
 
 - **Liste des médias** : `dbt/seeds/medias.csv` (70 médias au 2026-12-03 : nationaux, régionaux, radios, chaînes, presse d'opinion de tous bords, sites indépendants). Pour chacun : statut de collecte, réserve de fouille de textes et signal qui la porte, nom dans la base de propriété [mdiplo/Medias_francais](https://github.com/mdiplo/Medias_francais) (ODC-By), identifiant Media Cloud.
@@ -84,7 +119,6 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Source | Usage | Licence | Statut |
 |---|---|---|---|
 | Open data du Sénat | votes du Sénat | à vérifier | à faire |
-| Comptes rendus des séances (AN) | débats, prises de parole | Licence Ouverte | à faire |
 | NosDéputés.fr (Regards Citoyens) | contrôle croisé des votes, historique des groupes | ODbL (à vérifier) | à faire |
 | Wikidata | identifiants, partis, liens personnes / organisations | CC0 | à faire |
 | Bluesky (API publique) | comptes de personnalités et de créateurs | conditions de l'API | à faire |

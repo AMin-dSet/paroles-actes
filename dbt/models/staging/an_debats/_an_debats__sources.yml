@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: an_debats
+    description: >
+      Comptes rendus intégraux des séances publiques de l'Assemblée nationale
+      (open data, format Syceron), chargés par ingestion/debats/an_comptes_rendus.py.
+      Licence Ouverte / Etalab. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_an_cr_seances
+        description: Une séance par ligne.
+      - name: raw_an_cr_points
+        description: Titres de l'ordre du jour (texte en discussion, sous-titres).
+      - name: raw_an_cr_interventions
+        description: Un paragraphe de compte rendu par ligne (orateur, type, texte, didascalies).
