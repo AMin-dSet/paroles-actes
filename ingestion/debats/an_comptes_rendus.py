@@ -1,14 +1,16 @@
 """Ingest the full reports of the Assemblée nationale's public sittings (comptes rendus).
 
 Downloads the open-data archive of the legislature's sitting reports (one XML file per
-sitting, "Syceron" format), keeps it dated in data/raw/an_debats/, and loads three raw
+sitting, "Syceron" format), keeps it dated in data/raw/an_debats/, and loads four raw
 tables into data/warehouse.duckdb:
   - raw_an_cr_seances       : one row per sitting (date, number, state of the report)
   - raw_an_cr_points        : agenda titles (text under discussion, sub-titles)
   - raw_an_cr_interventions : one row per speech paragraph: speaker (PA… id, same as
     AMO20), quality (rapporteur, ministre…), type (code_grammaire), agenda point,
-    text without stage directions, stage directions (applause, interruptions…),
-    amendment numbers cited
+    text without stage directions, stage directions (applause, interruptions…)
+  - raw_an_cr_amendements   : amendments discussed, from the sitting's table of contents:
+    number, amendment or sub-amendment, and id_syceron of the paragraph where its
+    discussion starts (links to raw_an_cr_interventions.id_syceron)
 
 Text is kept as published (Licence Ouverte / Etalab), stage directions are split
 out because they are the reporters' words, not the speaker's.
@@ -63,18 +65,16 @@ def clean(text: str) -> str | None:
     return text or None
 
 
-def split_texte(el: ET.Element | None) -> tuple[str | None, str | None, str | None]:
-    """<texte> -> (speech without stage directions, stage directions, amendment numbers).
+def split_texte(el: ET.Element | None) -> tuple[str | None, str | None]:
+    """<texte> -> (speech without stage directions, stage directions).
 
     Stage directions are <italique> runs ("(Applaudissements sur les bancs du groupe
-    EcoS)"); <br/> is the only line break (newlines in the XML source are spaces);
-    <lienAdt> holds an amendment number, kept both in the text and in a separate list.
+    EcoS)"); <br/> is the only line break (newlines in the XML source are spaces).
     """
     if el is None:
-        return None, None, None
+        return None, None
     parole: list[str] = []
     didascalies: list[str] = []
-    amendements: list[str] = []
 
     def walk(node: ET.Element, in_italique: bool) -> None:
         name = tag(node)
@@ -83,8 +83,6 @@ def split_texte(el: ET.Element | None) -> tuple[str | None, str | None, str | No
             parole.append("\n")
         elif node.text:
             target.append(node.text.replace("\n", " "))
-        if name == "lienAdt" and node.text and node.text.strip():
-            amendements.append(node.text.strip())
         inside = in_italique or name == "italique"
         for child in node:
             walk(child, inside)
@@ -95,10 +93,36 @@ def split_texte(el: ET.Element | None) -> tuple[str | None, str | None, str | No
 
     walk(el, False)
     did = clean("".join(didascalies).replace(" | ", "\n"))
-    return clean("".join(parole)), did, "|".join(amendements) or None
+    return clean("".join(parole)), did
 
 
-def parse_seance(xml_bytes: bytes) -> tuple[dict, list[dict], list[dict]]:
+def amendements_du_sommaire(uid: str | None, meta: ET.Element | None) -> list[dict]:
+    """Amendments listed in the table of contents. Each <lienAdt> carries the
+    id_syceron of the paragraph where the amendment's discussion starts."""
+    sommaire = meta.find(NS + "sommaire") if meta is not None else None
+    if sommaire is None:
+        return []
+    out = []
+    for para in sommaire.iter(NS + "para"):
+        liens = para.findall(NS + "lienAdt")
+        if not liens:
+            continue
+        sous = (para.text or "").strip().lower().startswith("sous-amendement")
+        for lien in liens:
+            # one link can group identical amendments: " 2713, 2714, 2715"
+            for numero in re.findall(r"\d+", lien.text or ""):
+                out.append(
+                    {
+                        "compte_rendu_uid": uid,
+                        "id_syceron": lien.get("id_syceron"),
+                        "numero": numero,
+                        "sous_amendement": sous,
+                    }
+                )
+    return out
+
+
+def parse_seance(xml_bytes: bytes) -> tuple[dict, list[dict], list[dict], list[dict]]:
     root = ET.fromstring(xml_bytes)
     meta = root.find(NS + "metadonnees")
     uid = child_text(root, "uid")
@@ -116,15 +140,16 @@ def parse_seance(xml_bytes: bytes) -> tuple[dict, list[dict], list[dict]]:
         "heure_generation": child_text(meta, "heureGeneration"),
     }
     points, interventions = [], []
+    amendements = amendements_du_sommaire(uid, meta)
     contenu = root.find(NS + "contenu")
     if contenu is None:
-        return seance, points, interventions
+        return seance, points, interventions, amendements
     for el in contenu.iter():
         name = tag(el)
         if name not in ("point", "paragraphe"):
             continue
         a = el.attrib
-        texte, didascalies, amendements = split_texte(el.find(NS + "texte"))
+        texte, didascalies = split_texte(el.find(NS + "texte"))
         if name == "point":
             points.append(
                 {
@@ -153,10 +178,9 @@ def parse_seance(xml_bytes: bytes) -> tuple[dict, list[dict], list[dict]]:
                 "code_style": a.get("code_style"),
                 "texte": texte,
                 "didascalies": didascalies,
-                "amendements": amendements,
             }
         )
-    return seance, points, interventions
+    return seance, points, interventions, amendements
 
 
 def download(url: str, dest: Path) -> Path:
@@ -176,20 +200,22 @@ def download(url: str, dest: Path) -> Path:
 
 
 def load(zip_path: Path, db: Path) -> None:
-    seances, points, interventions = [], [], []
+    seances, points, interventions, amendements = [], [], [], []
     with zipfile.ZipFile(zip_path) as z:
         names = [n for n in z.namelist() if n.endswith(".xml")]
         print(f"[parse] {len(names)} comptes rendus dans {zip_path.name}")
         for n in names:
-            s, p, i = parse_seance(z.read(n))
+            s, p, i, a = parse_seance(z.read(n))
             seances.append(s)
             points += p
             interventions += i
+            amendements += a
     con = duckdb.connect(str(db))
     for table, rows in (
         ("raw_an_cr_seances", seances),
         ("raw_an_cr_points", points),
         ("raw_an_cr_interventions", interventions),
+        ("raw_an_cr_amendements", amendements),
     ):
         df = pd.DataFrame(rows)  # noqa: F841 (read by DuckDB below)
         con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM df")
@@ -197,7 +223,7 @@ def load(zip_path: Path, db: Path) -> None:
     con.close()
     print(
         f"[ok] {len(seances)} séances, {len(points)} titres, "
-        f"{len(interventions)} paragraphes → {db.name}"
+        f"{len(interventions)} paragraphes, {len(amendements)} amendements → {db.name}"
     )
 
 

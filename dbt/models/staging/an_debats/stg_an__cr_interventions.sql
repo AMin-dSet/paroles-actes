@@ -20,7 +20,6 @@ select
     starts_with(i.code_grammaire, 'INTERRUPTION') as interruption,
     i.texte,
     i.didascalies,
-    i.amendements,
     coalesce(len(regexp_split_to_array(trim(i.texte), '\s+')), 0) as nb_mots,
     s.provisoire
 from {{ source('an_debats', 'raw_an_cr_interventions') }} as i

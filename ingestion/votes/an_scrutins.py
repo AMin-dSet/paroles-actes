@@ -91,11 +91,16 @@ def parse_scrutin(payload: dict):
     uid = s.get("uid")
     synth = s.get("syntheseVote") or {}
     decompte = synth.get("decompte") or {}
+    dossier = (s.get("objet") or {}).get("dossierLegislatif") or {}
     scrutin_row = {
         "scrutin_uid": uid,
         "numero": to_int(s.get("numero")),
         "date_scrutin": s.get("dateScrutin"),
         "legislature": to_int(s.get("legislature")),
+        # same id as seanceRef in the sitting reports (raw_an_cr_seances.seance_ref)
+        "seance_ref": s.get("seanceRef"),
+        "dossier_ref": dossier.get("dossierRef"),
+        "dossier_libelle": dossier.get("libelle"),
         "titre": s.get("titre"),
         "type_vote": (s.get("typeVote") or {}).get("codeTypeVote"),
         "sort": (s.get("sort") or {}).get("code"),

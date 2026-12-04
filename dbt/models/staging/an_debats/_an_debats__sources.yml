@@ -14,3 +14,5 @@ sources:
         description: Titres de l'ordre du jour (texte en discussion, sous-titres).
       - name: raw_an_cr_interventions
         description: Un paragraphe de compte rendu par ligne (orateur, type, texte, didascalies).
+      - name: raw_an_cr_amendements
+        description: Amendements discutés (sommaire de la séance), avec le paragraphe où commence leur discussion.

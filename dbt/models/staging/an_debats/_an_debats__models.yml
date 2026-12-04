@@ -22,3 +22,10 @@ models:
                 field: personne_id
               config:
                 severity: warn
+  - name: stg_an__cr_amendements
+    description: >
+      Amendements discutés dans chaque séance, d'après le sommaire du compte rendu,
+      avec l'ordre du paragraphe où commence leur discussion (ordre_debut).
+    columns:
+      - name: ordre_debut
+        description: Null si le paragraphe pointé par le sommaire est introuvable.

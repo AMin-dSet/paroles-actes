@@ -12,3 +12,26 @@ models:
               arguments:
                 to: ref('int_personnes')
                 field: personne_id
+  - name: int_an__cr_orateurs
+    description: >
+      Rôle de l'orateur (presidence, gouvernement, commission, depute) et groupe
+      parlementaire à la date de la séance, pour chaque paragraphe dont l'orateur
+      est identifié. La présidence de séance n'est jamais comptée comme parole d'un
+      groupe ; les ministres n'ont pas de groupe.
+    columns:
+      - name: role
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [presidence, gouvernement, commission, depute]
+  - name: int_an__cr_votes_annonces
+    description: Annonces de scrutin public sur un amendement dans les comptes rendus, avec le nombre de votants lu dans le résultat.
+  - name: int_an__scrutins_debats
+    description: >
+      Scrutins publics sur un amendement reliés à leur débat (séance, annonce du
+      vote, début de la discussion). lien = votants_concordants quand le nombre de
+      votants du compte rendu est celui du scrutin.
+    columns:
+      - name: scrutin_uid
+        data_tests: [unique, not_null]

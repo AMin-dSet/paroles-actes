@@ -51,13 +51,14 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Licence | Licence Ouverte / Open Licence (Etalab) |
 | Fréquence | quotidienne ; le compte rendu d'une séance récente est d'abord provisoire (`etat`), puis complet |
 | Couverture vérifiée | 17e législature : 688 séances du 2024-07-18 au 2026-12-03, 375 170 paragraphes, 742 orateurs, 119 millions de caractères (vérifié le 2026-12-04) |
-| Script | `make debats` (`ingestion/debats/an_comptes_rendus.py`) → tables `raw_an_cr_seances`, `raw_an_cr_points`, `raw_an_cr_interventions` ; archive datée dans `data/raw/an_debats/` |
-| Modèles dbt | `stg_an__cr_seances`, `stg_an__cr_points`, `stg_an__cr_interventions` |
+| Script | `make debats` (`ingestion/debats/an_comptes_rendus.py`) → tables `raw_an_cr_seances`, `raw_an_cr_points`, `raw_an_cr_interventions`, `raw_an_cr_amendements` ; archive datée dans `data/raw/an_debats/` |
+| Modèles dbt | `stg_an__cr_seances`, `stg_an__cr_points`, `stg_an__cr_interventions`, `stg_an__cr_amendements`, `int_an__cr_orateurs` (rôle et groupe à la date), lien avec les scrutins : `int_an__scrutins_debats`, `mart_an_paroles_votes_amendements` ([fiche](methodologie/paroles_votes_amendements.md)) |
 
+- Le sommaire de chaque séance liste les amendements discutés ; chaque lien pointe vers le paragraphe où commence la discussion de l'amendement (28 594 amendements, dont 23 860 avec ce paragraphe ; un lien peut regrouper plusieurs amendements identiques). Les scrutins portent le même identifiant de séance (`seance_ref`) que les comptes rendus.
 - Chaque paragraphe porte l'identifiant AMO de l'orateur (`id_acteur`, le même que `int_personnes`), son mandat du moment (`id_mandat`), sa qualité (rapporteur, ministre…), le type de prise de parole (`code_grammaire` : intervention, interruption, annonce de scrutin…) et le point de l'ordre du jour, relié au titre du texte en discussion et à son numéro.
-- Les didascalies (« Applaudissements sur les bancs du groupe EcoS », « Exclamations ») sont séparées du texte : ce sont les mots des rédacteurs du compte rendu, pas de l'orateur. Les numéros d'amendements cités sont gardés (`amendements`), pour relier un jour les débats aux scrutins.
+- Les didascalies (« Applaudissements sur les bancs du groupe EcoS », « Exclamations ») sont séparées du texte : ce sont les mots des rédacteurs du compte rendu, pas de l'orateur.
 - Orateurs sans fiche : `PA0` (interventions collectives, « Plusieurs députés du groupe RN »), identifiants négatifs (personnes extérieures entendues en séance). Anomalie de la source : François Bayrou comme Premier ministre apparaît sous un identifiant négatif (43 paragraphes) alors qu'il a la fiche `PA410`.
-- Le groupe d'un orateur doit être pris **à la date de la séance** (par `id_mandat` et les mandats AMO), pas dans `int_personnes`, qui donne le groupe le plus récent et rattache les ministres sénateurs à leur groupe du Sénat.
+- Le groupe d'un orateur est pris **à la date de la séance** (`int_an__cr_orateurs`, mandats de groupe d'AMO20), pas dans `int_personnes`, qui donne le groupe le plus récent et rattache les ministres sénateurs à leur groupe du Sénat. La présidence de séance (117 569 paragraphes au nom du député qui préside) est un rôle à part, jamais compté comme parole d'un groupe.
 
 ## Discours publics (vie-publique.fr, DILA) : métadonnées
 

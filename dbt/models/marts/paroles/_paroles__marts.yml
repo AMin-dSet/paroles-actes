@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: mart_an_paroles_votes_amendements
+    description: >
+      Pour chaque scrutin public sur un amendement relié à son débat, chaque
+      personne qui a pris la parole dans ce débat (présidence de séance exclue) :
+      rôle, groupe à la date de la séance, prises de parole, interruptions, mots, et
+      vote enregistré (null : pas de vote enregistré). Lien factuel, pas une
+      position : le sens d'une intervention (pour ou contre l'amendement) n'est pas
+      lu. Fiche : docs/methodologie/paroles_votes_amendements.md.
+    columns:
+      - name: vote
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention, non_votant]
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [gouvernement, commission, depute]
