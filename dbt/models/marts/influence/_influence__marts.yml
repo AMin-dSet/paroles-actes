@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: mart_youtube_invites_famille
+    description: >
+      Invités politiques détectés sur les chaînes de médias et de créateurs, par
+      famille politique : part des apparitions (vidéo × personne) de chaque
+      famille dans la chaîne. Indicateur expérimental, fiche
+      docs/methodologie/invites_youtube.md. Ne comparer que des parts à
+      l'intérieur d'une chaîne, et seulement si donnees_suffisantes.
+    columns:
+      - name: famille
+        description: >
+          Famille de l'invité : groupe parlementaire (ou parti pour les
+          non-inscrits et les personnes hors Parlement), rattaché au parti
+          principal du groupe par le seed familles_politiques.
+        data_tests: [not_null]
+      - name: part
+        description: Part des apparitions d'invités de la chaîne qui reviennent à cette famille.
+      - name: donnees_suffisantes
+        description: Au moins min_invites_chaine apparitions détectées dans la chaîne (20 par défaut).
