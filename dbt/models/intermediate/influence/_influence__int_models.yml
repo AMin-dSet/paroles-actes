@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: int_youtube__mentions
+    description: >
+      Une ligne par vidéo et personne citée dans le titre ou la description,
+      par son nom complet ou par un alias validé (même méthode que
+      int_presse__mentions). Les descriptions contiennent souvent des crédits
+      et des liens : comparer les chaînes sur dans_titre. Voir
+      docs/methodologie/mentions_personnes.md.
+    columns:
+      - name: personne_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_personnes')
+                field: personne_id
+      - name: mention_de_soi
+        description: >
+          La chaîne appartient à la personne citée (chaîne d'un élu qui se nomme
+          dans ses titres). À exclure pour mesurer qui parle de qui.

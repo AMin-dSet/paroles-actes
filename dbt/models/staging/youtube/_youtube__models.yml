@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_youtube__chaines
+    description: Dernier état connu de chaque chaîne suivie.
+    columns:
+      - name: chaine_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('chaines_youtube')
+                field: chaine_id
+
+  - name: stg_youtube__videos
+    description: >
+      Une ligne par vidéo : texte et statistiques de la dernière collecte (vues,
+      likes et commentaires augmentent avec le temps : toujours lire
+      date_collecte avec eux), dates de première et de dernière collecte.
+    columns:
+      - name: video_id
+        data_tests: [unique, not_null]
+      - name: chaine_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_youtube__chaines')
+                field: chaine_id
+      - name: format_court
+        description: >
+          Durée d'au plus 180 secondes. Approximation des Shorts : l'API ne les
+          signale pas, et une vidéo classique courte est comptée comme court.
+      - name: placement_produit
+        description: Case « inclut une communication commerciale » cochée par la chaîne (déclaratif).

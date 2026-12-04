@@ -37,7 +37,7 @@ Ces principes valent autant que le code. Toute contribution doit les respecter.
 | Références | NosDéputés.fr (Regards Citoyens), data.gouv.fr, Wikidata | à vérifier | à faire |
 | Presse | Flux RSS (titres, chapôs, URL) ; accès documentaire éventuel (Europresse via bibliothèque, Gallica) | métadonnées uniquement | à faire |
 | Médias | Propriété et financement à partir de sources publiques citées | selon source | à faire |
-| Influenceurs | Travaux Data For Good ([ObservatoirePratiqueInfluence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence)) ; API publiques (Bluesky, YouTube) | selon source | à faire |
+| Influence | Chaînes YouTube (API officielle) ; Bluesky ensuite. Méthode inspirée de l'[Observatoire des pratiques de l'influence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence) (Data For Good) | conditions des API | expérimental (YouTube) |
 
 Le détail de chaque source (URL, licence, fréquence de mise à jour, limites) sera tenu dans `docs/sources.md`.
 
