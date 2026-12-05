@@ -145,4 +145,5 @@ seeds:
           - accepted_values:
               arguments:
                 values: [economie, reforme, debat_parlementaire, decision_politique, vote,
-                         crise_internationale, mobilisation, polemique]
+                         crise_internationale, mobilisation, polemique, election,
+                         violences, catastrophe, decision_judiciaire]

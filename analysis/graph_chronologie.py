@@ -41,6 +41,8 @@ THEMES = [
     "numerique_ia", "medias", "immigration",
 ]  # fmt: skip
 DEBUT = date(2022, 7, 1)
+# event markers: minimum horizontal gap (px) before a marker shares a lane, lanes per row
+EV_MIN_GAP, EV_LANES, EV_LANE_H = 14, 4, 14
 
 
 def load(db: Path):
@@ -93,6 +95,7 @@ def build_html(rows, evenements) -> str:
         libelles[theme_id] = theme
     themes = [t for t in THEMES if t in libelles]
     ev_num = {e[0]: i + 1 for i, e in enumerate(evenements)}
+    m1_end = date(m1.year + m1.month // 12, m1.month % 12 + 1, 1)
 
     width, left, right, row_h, gap, top = 1100, 190, 20, 58, 14, 34
     plot_w = width - left - right
@@ -118,17 +121,23 @@ def build_html(rows, evenements) -> str:
             f"{html.escape(libelles[theme_id])}</text>"
             f'<line class="base" x1="{left}" x2="{left + plot_w}" y1="{y0 + row_h}" y2="{y0 + row_h}"/>'
         )
-        # events of this theme
+        # events of this theme, within the plotted months; close markers go on the
+        # next free lane so their numbers stay readable
+        lanes_x = [float("-inf")] * EV_LANES
         for e in evenements:
-            if theme_id not in (e[4] or "").split("|"):
+            if theme_id not in (e[4] or "").split("|") or not m0 <= e[2] < m1_end:
                 continue
             x = left + xpos(e[2]) * plot_w
+            free = [k for k in range(EV_LANES) if x - lanes_x[k] >= EV_MIN_GAP]
+            lane = free[0] if free else min(range(EV_LANES), key=lanes_x.__getitem__)
+            lanes_x[lane] = x
+            cy = y0 + 6 + lane * EV_LANE_H
             tip = json.dumps({"n": ev_num[e[0]], "l": e[1], "d": e[2].isoformat(), "r": e[7]})
             out.append(
                 f"<g class=\"ev\" data-tip='{html.escape(tip)}'>"
                 f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y0}" y2="{y0 + row_h}"/>'
-                f'<circle cx="{x:.1f}" cy="{y0 + 6}" r="7"/>'
-                f'<text x="{x:.1f}" y="{y0 + 9.5}" text-anchor="middle">{ev_num[e[0]]}</text></g>'
+                f'<circle cx="{x:.1f}" cy="{cy}" r="6.5"/>'
+                f'<text x="{x:.1f}" y="{cy + 3.5}" text-anchor="middle">{ev_num[e[0]]}</text></g>'
             )
         for source, nom, var in SOURCES:
             pts = series.get((theme_id, source), [])
@@ -181,7 +190,9 @@ def build_html(rows, evenements) -> str:
             if (u := reference_url(e[5], e[6]))
             else html.escape(e[7] or "")
         )
-        + f", {html.escape(e[8])})</span></li>"
+        + f", {html.escape(e[8])})</span>"
+        + ("" if m0 <= e[2] < m1_end else " <em class='ref'>(hors de la période du graphique)</em>")
+        + "</li>"
         for e in evenements
     )
     table_rows = "".join(

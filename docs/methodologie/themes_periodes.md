@@ -36,7 +36,7 @@ Les mouvements antérieurs à 2024 ne sont visibles que dans la séance et l'ex�
 
 ## 4. Chronologie des événements
 
-`dbt/seeds/evenements.csv` : 21 événements (dissolution, réforme des retraites de 2023, censure du gouvernement Barnier, chute du gouvernement Bayrou, « Bloquons tout », notations Fitch et S&P, guerres impliquant l'Iran, crise de l'énergie, mobilisation lycéenne et manifestation du 17 octobre 2026, mégabassines, centres de données, pétition contre CNews…).
+`dbt/seeds/evenements.csv` : 67 événements de février 2022 à novembre 2026 (élections et nominations à Matignon, invasion de l'Ukraine, 7 octobre, émeutes de 2023, loi immigration, Nouvelle-Calédonie, condamnations de Marine Le Pen et de Nicolas Sarkozy, taxe Zucman, budgets par 49.3, dissolution, réforme des retraites de 2023, censure du gouvernement Barnier, chute du gouvernement Bayrou, « Bloquons tout », notations Fitch et S&P, guerres impliquant l'Iran, crise de l'énergie, mobilisation lycéenne et manifestation du 17 octobre 2026, mégabassines, centres de données, pétition contre CNews…).
 
 Règle : **chaque date vient d'un document de nos sources**, jamais de mémoire : scrutin (date du vote), texte débattu (date de séance), discours de l'exécutif (date de prononciation), à défaut titre de vidéo d'information daté ; la colonne `datation` dit lequel, et quand la date est celle de la première trace et non de l'annonce (notations). Deux tests vérifient que chaque thème cité existe et que chaque référence pointe vers un document présent. Toutes les lignes sont « à valider » par une personne.
 
