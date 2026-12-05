@@ -99,7 +99,7 @@ make lint       # ruff
 make help       # liste des commandes
 ```
 
-Collecte planifiée (Windows, 7 h et 19 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_collecte.ps1`.
+Collecte planifiée (Windows, à l’ouverture de session puis toutes les 12 h, au plus une fois par 6 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_collecte.ps1`.
 
 Comptages Media Cloud (clé `MEDIACLOUD_API_KEY` dans `.env`, modèle `.env.example`) :
 
