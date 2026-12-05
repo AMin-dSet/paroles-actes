@@ -11,8 +11,8 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Fichier | `repository/{législature}/loi/scrutins/Scrutins.json.zip` (un JSON par scrutin) |
 | Licence | Licence Ouverte / Open Licence (Etalab) : réutilisation libre, mention de la source obligatoire |
 | Fréquence | mise à jour quotidienne pendant les sessions |
-| Couverture vérifiée | 17e législature : 10 175 scrutins, 1 500 065 votes nominatifs, du 2024-10-08 au 2026-11-26 (vérifié le 2026-11-29) |
-| Script | `ingestion/votes/an_scrutins.py` → tables `raw_an_scrutins`, `raw_an_votes` |
+| Couverture vérifiée | 16e législature : 4 106 scrutins du 2022-07-11 au 2024-06-07 ; 17e : 10 362 scrutins du 2024-10-08 au 2026-12-04 ; 2 122 880 votes nominatifs au total (vérifié le 2026-12-05). Les deux législatures sont chargées ensemble (`make ingest`) ; la cohésion et l'accord entre groupes portent sur une seule législature à la fois (variable dbt `legislature_votes`, 17 par défaut) |
+| Script | `ingestion/votes/an_scrutins.py` (option `--legislatures`, défaut 16,17) → tables `raw_an_scrutins`, `raw_an_votes` |
 | Modèles dbt | `stg_an__scrutins`, `stg_an__votes` |
 
 **À savoir**
@@ -50,7 +50,7 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Fichier | `repository/{législature}/vp/syceronbrut/syseron.xml.zip` (un XML par séance, format Syceron) |
 | Licence | Licence Ouverte / Open Licence (Etalab) |
 | Fréquence | quotidienne ; le compte rendu d'une séance récente est d'abord provisoire (`etat`), puis complet |
-| Couverture vérifiée | 17e législature : 688 séances du 2024-07-18 au 2026-12-03, 375 170 paragraphes, 742 orateurs, 119 millions de caractères (vérifié le 2026-12-04) |
+| Couverture vérifiée | 16e et 17e législatures (chargées ensemble, colonne `legislature`) : 1 295 séances de juin 2022 à décembre 2026, 713 610 paragraphes (vérifié le 2026-12-05) ; 17e seule : 688 séances, 375 170 paragraphes |
 | Script | `make debats` (`ingestion/debats/an_comptes_rendus.py`) → tables `raw_an_cr_seances`, `raw_an_cr_points`, `raw_an_cr_interventions`, `raw_an_cr_amendements` ; archive datée dans `data/raw/an_debats/` |
 | Modèles dbt | `stg_an__cr_seances`, `stg_an__cr_points`, `stg_an__cr_interventions`, `stg_an__cr_amendements`, `int_an__cr_orateurs` (rôle et groupe à la date), lien avec les scrutins : `int_an__scrutins_debats`, `mart_an_paroles_votes_amendements` ([fiche](methodologie/paroles_votes_amendements.md)) |
 

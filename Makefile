@@ -24,7 +24,7 @@ install: ## Install project and dev tools in .venv, enable pre-commit
 	$(PY) -m pip install -e ".[dev]"
 	$(PRECOMMIT) install
 
-ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
+ingest: ## Download AN open data (16th and 17th legislatures) into data/warehouse.duckdb
 	$(PY) ingestion/votes/an_scrutins.py
 
 debats: ## Download AN sitting reports (full text of the debates) into data/warehouse.duckdb
@@ -50,6 +50,7 @@ build: ## dbt seeds, models and tests
 
 figures: ## Figures (HTML in data/out): group agreement heatmaps
 	$(PY) analysis/graph_accord_groupes.py
+	$(PY) analysis/graph_chronologie.py
 
 explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)
 	$(PY) analysis/explore_warehouse.py

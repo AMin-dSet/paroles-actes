@@ -34,6 +34,7 @@ measures as (
 select
     m.scrutin_uid,
     t.date_scrutin,
+    sc.legislature,
     t.type_scrutin,
     m.groupe_ref,
     m.n_pour,
@@ -55,3 +56,4 @@ select
     m.n_exprimes >= {{ var('min_votants_groupe') }} as assez_de_votants
 from measures as m
 inner join {{ ref('int_an__scrutins_types') }} as t using (scrutin_uid)
+inner join {{ ref('stg_an__scrutins') }} as sc using (scrutin_uid)

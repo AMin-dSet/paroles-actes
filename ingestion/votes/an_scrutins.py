@@ -12,6 +12,8 @@ Licence: Licence Ouverte / Open Licence (Etalab).
 
 Usage:
   python ingestion/votes/an_scrutins.py
+  python ingestion/votes/an_scrutins.py                    # 16th and 17th legislatures
+  python ingestion/votes/an_scrutins.py --legislatures 17  # one legislature only
   python ingestion/votes/an_scrutins.py --force            # re-download
   python ingestion/votes/an_scrutins.py --zip path.zip     # use a local zip
   python ingestion/votes/an_scrutins.py --no-organes
@@ -228,20 +230,31 @@ def load_acteurs(zip_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--legislature", type=int, default=17)
-    ap.add_argument("--zip", type=Path, help="zip local de scrutins (sinon téléchargement)")
+    ap.add_argument(
+        "--legislatures",
+        default="16,17",
+        help="législatures chargées ensemble, séparées par des virgules (défaut : 16,17)",
+    )
+    ap.add_argument("--zip", type=Path, help="zip local de scrutins (une seule législature)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--no-organes", action="store_true")
     ap.add_argument("--db", type=Path, default=DB_PATH)
     args = ap.parse_args()
+    legislatures = [int(x) for x in args.legislatures.split(",")]
+    if args.zip and len(legislatures) > 1:
+        ap.error("--zip ne s'utilise qu'avec une seule législature (--legislatures 17)")
 
-    zip_path = args.zip or download(
-        SCRUTINS_URL.format(leg=args.legislature),
-        RAW_DIR / f"Scrutins_{args.legislature}.json.zip",
-        args.force,
-    )
-    df_scrutins, df_votes = load_scrutins(zip_path)
-    print(f"[ok] {len(df_scrutins)} scrutins, {len(df_votes)} votes nominatifs")
+    all_scrutins, all_votes = [], []
+    for leg in legislatures:
+        zip_path = args.zip or download(
+            SCRUTINS_URL.format(leg=leg), RAW_DIR / f"Scrutins_{leg}.json.zip", args.force
+        )
+        df_s, df_v = load_scrutins(zip_path)
+        print(f"[ok] législature {leg} : {len(df_s)} scrutins, {len(df_v)} votes nominatifs")
+        all_scrutins.append(df_s)
+        all_votes.append(df_v)
+    df_scrutins = pd.concat(all_scrutins, ignore_index=True)  # noqa: F841 (read by DuckDB)
+    df_votes = pd.concat(all_votes, ignore_index=True)  # noqa: F841
 
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(args.db))
@@ -250,24 +263,35 @@ def main() -> int:
 
     if not args.no_organes:
         try:
-            org_zip = download(
-                ORGANES_URL.format(leg=args.legislature),
-                RAW_DIR / f"AMO20_organes_{args.legislature}.json.zip",
-                args.force,
+            organes, organes_tous, acteurs, mandats = [], [], [], []
+            for leg in legislatures:
+                org_zip = download(
+                    ORGANES_URL.format(leg=leg),
+                    RAW_DIR / f"AMO20_organes_{leg}.json.zip",
+                    args.force,
+                )
+                organes.append(load_organes(org_zip, leg))
+                organes_tous.append(load_organes_tous(org_zip))
+                a, m = load_acteurs(org_zip)
+                acteurs.append(a)
+                mandats.append(m)
+            # A person, a mandate or an organe present in several AMO20 exports (one per
+            # legislature) is kept once; the latest export wins.
+            df_organes = pd.concat(organes).drop_duplicates("organe_ref", keep="last")  # noqa: F841
+            df_organes_tous = pd.concat(organes_tous).drop_duplicates(  # noqa: F841
+                "organe_ref", keep="last"
             )
-            df_organes = load_organes(org_zip, args.legislature)
+            df_acteurs = pd.concat(acteurs).drop_duplicates("acteur_ref", keep="last")
+            df_mandats = pd.concat(mandats).drop_duplicates("mandat_ref", keep="last")
             con.execute("CREATE OR REPLACE TABLE raw_an_organes AS SELECT * FROM df_organes")
-            print(f"[ok] {len(df_organes)} groupes politiques (organes)")
-            df_organes_tous = load_organes_tous(org_zip)
-            df_acteurs, df_mandats = load_acteurs(org_zip)
             con.execute(
                 "CREATE OR REPLACE TABLE raw_an_organes_tous AS SELECT * FROM df_organes_tous"
             )
             con.execute("CREATE OR REPLACE TABLE raw_an_acteurs AS SELECT * FROM df_acteurs")
             con.execute("CREATE OR REPLACE TABLE raw_an_mandats AS SELECT * FROM df_mandats")
             print(
-                f"[ok] {len(df_acteurs)} personnes, {len(df_mandats)} mandats, "
-                f"{len(df_organes_tous)} organes"
+                f"[ok] {len(df_organes)} groupes politiques, {len(df_acteurs)} personnes, "
+                f"{len(df_mandats)} mandats, {len(df_organes_tous)} organes"
             )
             # PO0 is not a group: roll calls without breakdown by group (see docs/sources.md)
             missing = con.execute(

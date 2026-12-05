@@ -12,7 +12,8 @@ models:
           - accepted_values:
               arguments:
                 values: [amendement, sous_amendement, article, ensemble, motion_censure,
-                         motion_procedure, partie_texte, confiance, declaration, procedure, autre]
+                         motion_procedure, partie_texte, credits_mission, confiance, declaration,
+                         procedure, autre]
 
   - name: int_an__positions_groupe
     description: >
