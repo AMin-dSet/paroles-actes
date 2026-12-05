@@ -147,3 +147,16 @@ seeds:
                 values: [economie, reforme, debat_parlementaire, decision_politique, vote,
                          crise_internationale, mobilisation, polemique, election,
                          violences, catastrophe, decision_judiciaire]
+
+  - name: familles_politiques
+    description: >
+      Étiquette politique (groupe parlementaire AN ou Sénat, ou parti pour les
+      non-inscrits et les personnes hors Parlement) → famille (parti principal
+      du groupe ; deux partis distincts ne sont jamais fusionnés). ordre : places
+      dans l'hémicycle pour les familles qui ont un groupe, puis partis sans
+      groupe par ordre alphabétique (aucun placement sur un axe gauche-droite).
+    columns:
+      - name: etiquette
+        data_tests: [unique, not_null]
+      - name: famille
+        data_tests: [not_null]
