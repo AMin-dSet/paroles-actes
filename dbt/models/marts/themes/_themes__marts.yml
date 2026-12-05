@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: mart_themes_mois
+    description: >
+      Attention à chaque thème, mois par mois et par source : part des documents
+      du mois qui mentionnent le thème. Comparer la forme et le calendrier des
+      courbes entre sources, pas leurs niveaux. Expérimental : fiche
+      docs/methodologie/themes_periodes.md.
+    columns:
+      - name: part
+        data_tests: [not_null]
+  - name: mart_themes_an_groupes_trimestre
+    description: >
+      Part des paragraphes de chaque groupe (à la date de la séance) qui
+      mentionnent chaque thème, par trimestre ; les ministres forment une ligne
+      « Gouvernement ». Expérimental.

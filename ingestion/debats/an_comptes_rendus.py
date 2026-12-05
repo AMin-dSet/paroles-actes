@@ -17,7 +17,8 @@ out because they are the reporters' words, not the speaker's.
 
 Source: https://data.assemblee-nationale.fr/travaux-parlementaires/debats
 Usage:
-  python ingestion/debats/an_comptes_rendus.py            # download today's archive if needed
+  python ingestion/debats/an_comptes_rendus.py            # 16th and 17th legislatures
+  python ingestion/debats/an_comptes_rendus.py --legislatures 17
   python ingestion/debats/an_comptes_rendus.py --zip path.zip
 """
 
@@ -26,6 +27,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import date, datetime
@@ -134,6 +136,7 @@ def parse_seance(xml_bytes: bytes) -> tuple[dict, list[dict], list[dict], list[d
         "date_seance": datetime.strptime(raw_date[:12], "%Y%m%d%H%M") if raw_date else None,
         "num_seance": child_text(meta, "numSeance"),
         "num_seance_jour": child_text(meta, "numSeanceJour"),
+        "legislature": child_text(meta, "legislature"),
         "session": child_text(meta, "session"),
         "etat": child_text(meta, "etat"),
         "version": child_text(meta, "version"),
@@ -188,28 +191,40 @@ def download(url: str, dest: Path) -> Path:
         print(f"[skip] {dest.name} déjà téléchargé aujourd'hui")
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[download] {url}")
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with requests.get(url, stream=True, timeout=300, headers={"User-Agent": USER_AGENT}) as r:
-        r.raise_for_status()
-        with open(tmp, "wb") as f:
-            for chunk in r.iter_content(chunk_size=1 << 20):
-                f.write(chunk)
+    for essai in range(1, 4):  # the server sometimes cuts long downloads
+        print(f"[download] {url} (essai {essai})")
+        try:
+            with requests.get(
+                url, stream=True, timeout=300, headers={"User-Agent": USER_AGENT}
+            ) as r:
+                r.raise_for_status()
+                with open(tmp, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=1 << 20):
+                        f.write(chunk)
+            break
+        except requests.RequestException as exc:
+            print(f"[warn] téléchargement interrompu : {exc}")
+            if essai == 3:
+                raise
+            time.sleep(10 * essai)
     tmp.replace(dest)
     return dest
 
 
-def load(zip_path: Path, db: Path) -> None:
+def load(zip_paths: list[Path], db: Path) -> None:
     seances, points, interventions, amendements = [], [], [], []
-    with zipfile.ZipFile(zip_path) as z:
-        names = [n for n in z.namelist() if n.endswith(".xml")]
-        print(f"[parse] {len(names)} comptes rendus dans {zip_path.name}")
-        for n in names:
-            s, p, i, a = parse_seance(z.read(n))
-            seances.append(s)
-            points += p
-            interventions += i
-            amendements += a
+    for zip_path in zip_paths:
+        with zipfile.ZipFile(zip_path) as z:
+            names = [n for n in z.namelist() if n.endswith(".xml")]
+            nom = f"{zip_path.parent.name}/{zip_path.name}"
+            print(f"[parse] {len(names)} comptes rendus dans {nom}")
+            for n in names:
+                s, p, i, a = parse_seance(z.read(n))
+                seances.append(s)
+                points += p
+                interventions += i
+                amendements += a
     con = duckdb.connect(str(db))
     for table, rows in (
         ("raw_an_cr_seances", seances),
@@ -219,7 +234,8 @@ def load(zip_path: Path, db: Path) -> None:
     ):
         df = pd.DataFrame(rows)  # noqa: F841 (read by DuckDB below)
         con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM df")
-        con.execute(f"COMMENT ON TABLE {table} IS 'source: {zip_path.name}'")
+        sources = ", ".join(f"{z.parent.name}/{z.name}" for z in zip_paths)
+        con.execute(f"COMMENT ON TABLE {table} IS 'source: {sources}'")
     con.close()
     print(
         f"[ok] {len(seances)} séances, {len(points)} titres, "
@@ -229,16 +245,24 @@ def load(zip_path: Path, db: Path) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--legislature", default="17")
-    ap.add_argument("--zip", type=Path, help="archive locale au lieu du téléchargement")
+    ap.add_argument("--legislatures", default="16,17", help="séparées par des virgules")
+    ap.add_argument("--zip", type=Path, help="archive locale (une seule législature)")
     ap.add_argument("--db", type=Path, default=DB_PATH)
     args = ap.parse_args()
-
-    zip_path = args.zip or download(
-        URL.format(leg=args.legislature),
-        RAW_DIR / args.legislature / f"syseron_{date.today():%Y-%m-%d}.xml.zip",
+    legislatures = args.legislatures.split(",")
+    if args.zip and len(legislatures) > 1:
+        ap.error("--zip ne s'utilise qu'avec une seule législature (--legislatures 17)")
+    zips = (
+        [args.zip]
+        if args.zip
+        else [
+            download(
+                URL.format(leg=leg), RAW_DIR / leg / f"syseron_{date.today():%Y-%m-%d}.xml.zip"
+            )
+            for leg in legislatures
+        ]
     )
-    load(zip_path, args.db)
+    load(zips, args.db)
     return 0
 
 
