@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: mart_positions__attention_mois
+    description: >
+      Attention à une famille de propositions, par mois et par source : part des
+      documents du mois qui correspondent à ses motifs.
+  - name: mart_positions__changements
+    description: >
+      Changements de position d'une personne sur une proposition, les deux côtés en
+      regard (date, source, fonction, groupe, référence, citation ou vote) avec les
+      événements de la chronologie entre les deux. Expérimental : codage à relire.
+    columns:
+      - name: type_changement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [revirement, inflechissement]

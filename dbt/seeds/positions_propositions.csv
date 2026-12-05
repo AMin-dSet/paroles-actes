@@ -1,0 +1,4 @@
+proposition_id,famille,libelle,themes,codebook,statut
+rf_temps_reel,reconnaissance_faciale,Identifier des personnes par reconnaissance faciale en temps réel dans l'espace public (forces de l'ordre),securite,codebooks/reconnaissance_faciale.md,à valider
+rf_a_posteriori,reconnaissance_faciale,Utiliser la reconnaissance faciale sur des images enregistrées pour identifier une personne après les faits,securite,codebooks/reconnaissance_faciale.md,à valider
+vsa_sans_identification,reconnaissance_faciale,"Analyser par algorithme les images de vidéoprotection sans identifier les personnes (mouvements de foule, objets abandonnés, vols)",securite,codebooks/reconnaissance_faciale.md,à valider
