@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest presse flux youtube chaines build lint format test figures explore clean help
+.PHONY: all install ingest debats discours presse flux youtube chaines build lint format test figures explore clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -26,6 +26,12 @@ install: ## Install project and dev tools in .venv, enable pre-commit
 
 ingest: ## Download AN open data into data/raw and data/warehouse.duckdb
 	$(PY) ingestion/votes/an_scrutins.py
+
+debats: ## Download AN sitting reports (full text of the debates) into data/warehouse.duckdb
+	$(PY) ingestion/debats/an_comptes_rendus.py
+
+discours: ## Download the metadata of vie-publique.fr public speeches (DILA)
+	$(PY) ingestion/discours/dila_discours.py
 
 presse: ## Collect media RSS feeds (run at least daily: feeds only keep their last items)
 	$(PY) ingestion/presse/rss.py

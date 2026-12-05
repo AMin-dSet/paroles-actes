@@ -33,7 +33,8 @@ Ces principes valent autant que le code. Toute contribution doit les respecter.
 |---|---|---|---|
 | Votes (Assemblée) | [Open data AN](https://data.assemblee-nationale.fr) : scrutins, députés, groupes | Licence Ouverte (Etalab) | expérimental |
 | Votes (Sénat) | Open data du Sénat | à vérifier | à faire |
-| Débats | Comptes rendus des séances (open data AN) | Licence Ouverte (Etalab) | à faire |
+| Débats | Comptes rendus des séances (open data AN), texte intégral | Licence Ouverte (Etalab) | chargé (17e législature) |
+| Discours de l'exécutif | Métadonnées des discours publics de vie-publique.fr (DILA) ; textes non collectés | Licence Ouverte v2.0 | chargé (métadonnées) |
 | Références | NosDéputés.fr (Regards Citoyens), data.gouv.fr, Wikidata | à vérifier | à faire |
 | Presse | Flux RSS (titres, chapôs, URL) ; accès documentaire éventuel (Europresse via bibliothèque, Gallica) | métadonnées uniquement | à faire |
 | Médias | Propriété et financement à partir de sources publiques citées | selon source | à faire |

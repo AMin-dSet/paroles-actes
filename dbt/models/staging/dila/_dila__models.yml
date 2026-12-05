@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: stg_dila__discours
+    columns:
+      - name: discours_id
+        data_tests: [unique, not_null]
+  - name: stg_dila__intervenants
+    description: Intervenants des documents, avec un nom normalisé et l'indicateur journaliste.

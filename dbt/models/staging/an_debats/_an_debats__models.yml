@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_an__cr_seances
+    columns:
+      - name: compte_rendu_uid
+        data_tests: [unique, not_null]
+  - name: stg_an__cr_points
+    description: Texte en discussion pour chaque point de l'ordre du jour d'une séance.
+  - name: stg_an__cr_interventions
+    description: >
+      Un paragraphe de compte rendu par ligne : orateur (personne_id), texte sans
+      didascalies, didascalies à part, titre du texte en discussion. Les paragraphes
+      sans texte (annonces de scrutin vides) sont exclus.
+    columns:
+      - name: personne_id
+        description: Identifiant AMO de l'orateur ; null pour les interventions collectives et les personnes extérieures.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_personnes')
+                field: personne_id
+              config:
+                severity: warn
+  - name: stg_an__cr_amendements
+    description: >
+      Amendements discutés dans chaque séance, d'après le sommaire du compte rendu,
+      avec l'ordre du paragraphe où commence leur discussion (ordre_debut).
+    columns:
+      - name: ordre_debut
+        description: Null si le paragraphe pointé par le sommaire est introuvable.

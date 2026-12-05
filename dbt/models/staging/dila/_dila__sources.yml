@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: dila
+    description: >
+      Métadonnées de la collection des discours publics de vie-publique.fr (DILA),
+      chargées par ingestion/discours/dila_discours.py. Métadonnées seulement : les
+      textes ne sont pas collectés. Licence Ouverte v2.0. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_dila_discours
+        description: Un document par ligne (discours, interview, conférence de presse, communiqué).
+      - name: raw_dila_intervenants
+        description: Un intervenant d'un document par ligne.
