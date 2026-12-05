@@ -10,6 +10,8 @@ with base as (
         -- Censure motions only record 'pour' votes (not voting = against):
         -- cohesion and agreement are meaningless there, see indicator sheet.
         and p.type_scrutin <> 'motion_censure'
+        -- one legislature at a time: groups of different legislatures never vote together
+        and p.legislature = {{ var('legislature_votes', 17) }}
 )
 
 select
