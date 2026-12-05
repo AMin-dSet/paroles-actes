@@ -1,0 +1,24 @@
+theme_id,libelle,motif,exclusion,commentaire
+retraites,Retraites,\bretraites?\b|\bage (legal )?de depart\b|\b6[24] ans\b|\bregimes? speciaux\b,\bmaisons? de retraite\b|\bretraite (militaire|anticipee pour)\b,pensions et âge de départ ; « retraités » compris
+dette_finances,Dette et finances publiques,\bdette (publique|de la france|souveraine)\b|\bdeficits? (public|publics|budgetaire)\b|\bagences? de notation\b|\bnotations? (de la france|souveraine)\b|\bfitch\b|\bmoody.?s\b|\bstandard (and|&) poor|\btriple a\b|\bcharge de la dette\b|\bspread\b,,"inclut les notations (Fitch, Moody's, S&P)"
+budget,Budget et fiscalité,\bprojet de loi de finances\b|\bplf(ss)?\b|\bloi de finances\b|\bbudget (de l.etat|de la securite sociale|2025|2026|2027)\b|\btaxe zucman\b|\bimpots?\b|\bfiscalite\b,,discussion budgétaire annuelle
+energie,Énergie et carburants,\bprix de l.energie\b|\bcrise energetique\b|\bfactures? d.(electricite|energie|gaz)\b|\bprix de l.electricite\b|\bprix du gaz\b|\bprix (du|des) carburants?\b|\bprix a la pompe\b|\bnucleaire civil\b|\bcentrales? nucleaires?\b|\bbouclier tarifaire\b|\barenh\b|\bapprovisionnement energetique\b|\bsouverainete energetique\b,,"prix, factures et approvisionnement (v0.2 : « électricité » et « carburant » seuls retirés, trop souvent hors sujet)"
+ukraine_russie,Guerre en Ukraine,\bukrain|\bzelensk|\bkiev\b|\bkyiv\b|\bdonbass\b|\bguerre en europe\b,,
+iran,Iran,\biran(ien|iens|ienne|iennes)?\b|\bteheran\b|\bkhamenei\b|\bmollahs?\b,,
+proche_orient,Israël et Palestine,\bgaza\b|\bisrael(ien|iens|ienne|iennes)?\b|\bpalestin|\bhamas\b|\bnetanyahou\b|\bcisjordanie\b|\bhezbollah\b,,
+immigration,Immigration et asile,\bimmigr|\bmigrants?\b|\bmigratoires?\b|\boqtf\b|\bdroit d.asile\b|\bdemandeurs? d.asile\b|\btitres? de sejour\b|\bregularisations?\b|\bpacte asile\b,,
+securite,Sécurité et délinquance,\binsecurite\b|\bdelinquan|\bnarcotrafi|\bviolences urbaines\b|\brefus d.obtemperer\b|\bemeutes?\b|\bpolice municipale\b,\binsecurite (alimentaire|juridique|sanitaire|economique|sociale)\b,
+justice,Justice,\bjustice\b|\bmagistrats?\b|\bprisons?\b|\bsurpopulation carcerale\b|\bpeines?\b,\bjustice (sociale|fiscale|climatique|environnementale)\b|\bmesure de justice\b|\b(souci|question|exigence) de justice\b|\ben toute justice\b|\brendre justice\b,au sens de l'institution judiciaire
+education,Éducation et jeunesse,\blyceens?\b|\blycees?\b|\beducation nationale\b|\benseignants?\b|\bprofesseurs?\b|\becoles?\b|\bcolleges?\b|\bparcoursup\b|\betudiants?\b,\becole (de guerre|nationale d.administration|polytechnique)\b,inclut la mobilisation lycéenne
+sante,Santé et hôpital,\bhopita(l|ux)\b|\bsoignants?\b|\bdeserts? medicaux\b|\bmedecins?\b|\burgences\b|\bassurance maladie\b,,
+fin_de_vie,Fin de vie,\baide a mourir\b|\bfin de vie\b|\beuthanasie\b|\bsuicide assiste\b|\bsoins palliatifs\b,,
+pouvoir_achat,Pouvoir d'achat et salaires,\bpouvoir d.achat\b|\bsalaires?\b|\bsmic\b|\binflation\b|\bvie chere\b|\bprix (alimentaires|des courses)\b,,
+logement,Logement,\blogements?\b|\bloyers?\b|\bhlm\b|\blocataires?\b|\bsans-abri\b|\bmal-logement\b,,
+agriculture,Agriculture,\bagricult|\bpaysans?\b|\bmercosur\b|\beleveurs?\b|\bloi duplomb\b,,
+eau_megabassines,Eau et mégabassines,\bmega-?bassines?\b|\bbassines\b|\bretenues? d.eau\b|\bsainte-soline\b|\birrigation\b|\bpartage de l.eau\b,,
+climat_ecologie,Climat et écologie,\bclimat|\brechauffement\b|\btransition ecologique\b|\bbiodiversite\b|\bzfe\b|\bzones? a faibles emissions\b|\bneutralite carbone\b,,
+numerique_ia,Numérique et IA,\bdata ?cent|\bcentres? de donnees\b|\bintelligence artificielle\b|\breseaux sociaux\b|\bplateformes numeriques\b,,inclut les datacenters
+medias,Médias et audiovisuel,\bcnews\b|\barcom\b|\baudiovisuel public\b|\bbollore\b|\bpluralisme\b|\bfrance televisions\b|\bradio france\b|\bc8\b,"\b(a|sur|avec) (cnews|france televisions|radio france|c8)( et [^|]{0,40})? le [0-9]",les titres de la DILA citant le média d'une interview (« à CNews le 7 mars ») sont exclus
+institutions,Institutions et crise politique,\bdissolution\b|\bmotions? de censure\b|\b49[ .-]?3\b|\bvote de confiance\b|\bdestitution\b|\breferendum\b|\bdemission du gouvernement\b,,« 49.3 » et « 49-3 » compris
+laicite_islamisme,Laïcité et islamisme,\blaicite\b|\bislamis|\bseparatisme\b|\bfreres musulmans\b|\bvoile\b|\babaya\b,,
+outre_mer,Outre-mer,\bnouvelle-caledonie\b|\bkanaks?\b|\bmayotte\b|\bguadeloupe\b|\bmartinique\b|\bguyane\b|\bla reunion\b|\boutre-mer\b,,

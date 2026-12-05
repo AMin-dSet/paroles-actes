@@ -115,3 +115,34 @@ seeds:
           - accepted_values:
               arguments:
                 values: [ok, suspendu]
+
+  - name: themes
+    description: >
+      Thèmes suivis dans toutes les sources : motif (expression régulière sur le
+      texte normalisé : minuscules, sans accents) et motif d'exclusion facultatif.
+      Mêmes règles pour toutes les sources et tous les acteurs. Validation par
+      échantillon : docs/methodologie/themes_periodes.md.
+    columns:
+      - name: theme_id
+        data_tests: [unique, not_null]
+      - name: motif
+        data_tests: [not_null]
+
+  - name: evenements
+    description: >
+      Chronologie des grands débats publics. Chaque date vient d'un document de
+      nos sources (scrutin, texte débattu, discours de l'exécutif, à défaut vidéo
+      d'information datée), jamais de mémoire ; la colonne datation dit comment.
+      Statut « à valider » tant qu'une personne ne l'a pas relue. Voir
+      docs/methodologie/themes_periodes.md.
+    columns:
+      - name: evenement_id
+        data_tests: [unique, not_null]
+      - name: date_debut
+        data_tests: [not_null]
+      - name: type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [economie, reforme, debat_parlementaire, decision_politique, vote,
+                         crise_internationale, mobilisation, polemique]
