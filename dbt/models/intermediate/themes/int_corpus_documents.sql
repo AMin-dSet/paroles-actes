@@ -7,6 +7,8 @@
 --                 descriptors indexed by vie-publique.fr)
 --   youtube     : a video title
 --   presse      : a press article (title and publisher summary, RSS since 2026-12)
+--   bluesky     : a public post of a followed account (person or party), with, for a
+--                 deputy, their AN group on that day
 -- texte_norm is normalised once here (normaliser_texte).
 {{ config(materialized='table') }}
 
@@ -79,6 +81,32 @@ presse as (
     where coalesce(date_publication, premiere_collecte) >= date '2026-12-01'
 ),
 
+groupes_an as (
+    select m.acteur_ref as personne_id, m.organe_ref as groupe_ref, m.date_debut, m.date_fin
+    from {{ ref('stg_an__mandats') }} as m
+    inner join {{ ref('int_an__groupes') }} as g on m.organe_ref = g.groupe_ref
+    where m.type_organe = 'GP'
+),
+
+bluesky as (
+    select
+        'bluesky' as source,
+        b.uri as document_id,
+        b.jour,
+        b.personne_id,
+        case when b.type_acteur = 'parti' then 'parti' else 'compte' end as role,
+        a.groupe_ref,
+        g.groupe_label,
+        b.texte
+    from {{ ref('stg_bluesky__posts') }} as b
+    left join groupes_an as a
+        on b.personne_id = a.personne_id
+        and b.jour >= a.date_debut
+        and (a.date_fin is null or b.jour <= a.date_fin)
+    left join {{ ref('int_an__groupes') }} as g on a.groupe_ref = g.groupe_ref
+    qualify row_number() over (partition by b.uri order by a.date_debut desc) = 1
+),
+
 tous as (
     select * from an_seance
     union all select * from an_textes
@@ -86,6 +114,7 @@ tous as (
     union all select * from dila
     union all select * from youtube
     union all select * from presse
+    union all select * from bluesky
 )
 
 select

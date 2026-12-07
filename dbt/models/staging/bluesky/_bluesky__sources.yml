@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: bluesky
+    description: >
+      Posts publics des comptes Bluesky suivis (seed comptes_bluesky), lus sur
+      l'AppView publique (public.api.bsky.app) par ingestion/reseaux/bluesky.py.
+      Un seul instantané par compte, réécrit à chaque collecte : un post supprimé
+      par son auteur disparaît à la collecte suivante. Voir docs/sources.md et
+      docs/methodologie/corpus/comptes_bluesky.md.
+    schema: main
+    tables:
+      - name: raw_bluesky_posts
+        description: Un post écrit par un compte suivi (réponses comprises, republications exclues).
+      - name: raw_bluesky_collectes
+        description: >
+          Une ligne par compte et par collecte : profil (pseudo, nom, abonnés, date
+          de création du compte), nombre de posts collectés, erreur. Aucun contenu.

@@ -31,6 +31,7 @@ Lecture : les sources n'ont ni la même nature ni la même taille (un paragraphe
 | Exécutif (DILA, depuis juin 2022) | juin 2022 → décembre 2026 | 9 393 |
 | YouTube (chaînes suivies) | juin 2024 → décembre 2026 | 102 880 |
 | Presse RSS | depuis le 1er décembre 2026 | 3 760 |
+| Bluesky (120 comptes de parlementaires et de partis, pilote) | surtout 2025 → décembre 2026 | 63 386 posts |
 
 Les mouvements antérieurs à 2024 ne sont visibles que dans la séance et l'exécutif ; la presse sur la durée passera par les comptages Media Cloud. L'archive de la 16e législature contient une séance datée de février 2021 (anomalie de la source), sans effet sur les mois couverts.
 
@@ -54,6 +55,7 @@ Exemple de correction apportée par les données : Fitch a abaissé la note de l
 - Les listes de mots sont des choix : elles portent le vocabulaire de certains camps plus que d'autres (« submersion migratoire » contre « exilés », par exemple). Le suivi des expressions propres à chaque groupe (fenêtre d'Overton) est l'étape suivante.
 - La taille des sources varie dans le temps (sessions parlementaires, rythme de publication des chaînes) : la part corrige le volume, pas la composition.
 - YouTube : corpus de chaînes choisi (voir [corpus/chaines_youtube.md](corpus/chaines_youtube.md)) ; la courbe décrit ces chaînes, pas « YouTube ».
+- Bluesky : comptes très majoritairement de gauche et écologistes, aucun compte RN (voir [corpus/comptes_bluesky.md](corpus/comptes_bluesky.md)) ; la courbe décrit l'agenda de ces comptes, pas celui de la classe politique. Les posts importés d'autres réseaux gardent leur date d'origine (`importe_probable`).
 - Calcul lent (environ 8 minutes) : chaque document est confronté aux 23 motifs. À optimiser par un préfiltre.
 
 ## 7. Lecture recommandée

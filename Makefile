@@ -45,6 +45,12 @@ youtube: ## Collect public metadata of the YouTube channels of dbt/seeds/chaines
 chaines: ## Candidate YouTube channels from Wikidata, checked with the API (data/out)
 	$(PY) ingestion/influence/decouvrir_chaines.py
 
+bluesky: ## Collect the public posts of the Bluesky accounts of dbt/seeds/comptes_bluesky.csv
+	$(PY) ingestion/reseaux/bluesky.py
+
+comptes-bluesky: ## Candidate Bluesky accounts from Wikidata, checked with the public API (data/out)
+	$(PY) ingestion/reseaux/decouvrir_comptes_bluesky.py
+
 build: ## dbt seeds, models and tests
 	$(DBT) build
 

@@ -160,3 +160,31 @@ seeds:
         data_tests: [unique, not_null]
       - name: famille
         data_tests: [not_null]
+
+  - name: comptes_bluesky
+    description: >
+      Comptes Bluesky suivis, identifiés par leur DID (stable ; le pseudo peut
+      changer). Pilote : parlementaires (Assemblée, Sénat, Parlement européen) et
+      partis dont le compte est renseigné dans Wikidata (P12361) et a au moins un
+      post. verification : valide (vérifié par Bluesky), domaine (pseudo sur un
+      nom de domaine), aucune (à contrôler). statut_collecte : ok (collecté),
+      suspendu, retire (à la demande ou erreur d'identification : ses posts sont
+      supprimés de nos fichiers). Voir docs/methodologie/corpus/comptes_bluesky.md.
+    columns:
+      - name: did
+        data_tests: [unique, not_null]
+      - name: type_acteur
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [personnalite, parti]
+      - name: verification
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [valide, domaine, aucune]
+      - name: statut_collecte
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ok, suspendu, retire]
