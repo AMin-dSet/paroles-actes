@@ -1,0 +1,5 @@
+proposition_id,motif,contexte
+rf_temps_reel,\breconnaissance (faciale|biometrique)\b|\bidentification biometrique\b,
+rf_a_posteriori,\breconnaissance (faciale|biometrique)\b|\bidentification biometrique\b,
+vsa_sans_identification,\bvideo(surveillance|protection) (algorithmique|intelligente|augmentee)\b|\bvideo(protection)? assistee\b|\bcameras (augmentees|intelligentes|algorithmiques)\b|\bsurveillance intelligente\b|\bvsa\b,
+vsa_sans_identification,\btraitements? algorithmiques?\b,\bvideo|\bimages?\b|\bcameras?\b

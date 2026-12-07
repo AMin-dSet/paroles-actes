@@ -93,7 +93,7 @@ make ingest     # télécharge les scrutins de la 17e législature (~10 000 scru
 make build      # dbt : seeds, modèles staging, tests de données
 make presse     # collecte des flux RSS des médias (titres, résumés, liens)
 make flux       # vérifie les sites candidats : signaux juridiques et flux RSS (rapport dans data/out)
-make figures    # figure HTML de l'accord entre groupes (data/out/accord_groupes.html)
+make figures    # figures HTML dans data/out : accord entre groupes, chronologie des thèmes, invités YouTube, évolution des positions
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
 make lint       # ruff
 make help       # liste des commandes

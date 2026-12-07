@@ -28,7 +28,7 @@ Qui est cité, dans quels médias, et à quelle fréquence ? C'est une mesure de
 - **Précision** : sur 40 mentions tirées au hasard, aucun faux positif constaté (relecture par Claude, à refaire par une personne).
 - **Rappel** : avec le nom complet seul, entre 10 et 50 % des titres citant une personnalité connue étaient manqués (9 titres sur 18 pour Bardella, 21 sur 45 pour Mélenchon). Avec les alias (version 0.2), tous les titres contenant « Bardella » ou « Mélenchon » sont détectés. Les responsables sans alias (homonymes, noms courants) restent sous-estimés quand ils sont cités par leur seul nom.
 - Effet de la liste : David Lisnard, ajouté en version 0.2, est d'emblée le deuxième plus cité (84 articles sur 3 jours). Une personne absente de la liste est invisible.
-- Homonymes : deux personnes de la liste avec le même nom complet seraient confondues. Un test dbt (`unique` sur `nom_recherche`, en avertissement) les signale ; il n'y en a aucune à ce jour. Un homonyme extérieur à la liste (personne non politique) reste possible.
+- Homonymes : deux personnes de la liste avec le même nom complet seraient confondues. Un test dbt (`unique` sur `nom_recherche`, en avertissement) les signale ; au 2026-12-05, il signale deux doublons qui sont la même personne sous deux identifiants de l’Assemblée (Marie-Pierre de La Gontrie, Stéphane Séjourné), pas des homonymes. Un homonyme extérieur à la liste (personne non politique) reste possible.
 
 ## Validation YouTube (2026-12-03, 8 838 vidéos de 10 chaînes depuis le 2024-06-09)
 

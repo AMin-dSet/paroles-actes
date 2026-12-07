@@ -48,10 +48,11 @@ chaines: ## Candidate YouTube channels from Wikidata, checked with the API (data
 build: ## dbt seeds, models and tests
 	$(DBT) build
 
-figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube guests
+figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube guests, positions
 	$(PY) analysis/graph_accord_groupes.py
 	$(PY) analysis/graph_chronologie.py
 	$(PY) analysis/graph_invites.py
+	$(PY) analysis/graph_positions.py
 
 explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)
 	$(PY) analysis/explore_warehouse.py

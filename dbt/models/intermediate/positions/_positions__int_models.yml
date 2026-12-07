@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: int_positions__paroles
+    description: >
+      Prises de position codées, sur leur paragraphe de séance : jour, personne, rôle
+      et groupe ce jour-là, fonction (titre gouvernemental d'après vie-publique.fr,
+      sinon siège et groupe à l'Assemblée).
+    columns:
+      - name: position_id
+        data_tests: [unique, not_null]
+      - name: personne_id
+        data_tests: [not_null]
+      - name: jour
+        data_tests: [not_null]
+  - name: int_positions__votes
+    description: >
+      Votes des députés sur les scrutins rattachés à une proposition, traduits en
+      position selon le seed positions_scrutins.
+    columns:
+      - name: position_id
+        data_tests: [unique, not_null]
+  - name: int_positions
+    description: Toutes les positions (paroles et votes) d'une personne sur une proposition.
+    columns:
+      - name: position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, sous_conditions, ambigu, abstention]
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [parole, vote]
+      - name: personne
+        data_tests: [not_null]
+  - name: int_positions__candidats
+    description: >
+      Documents de toutes les sources qui correspondent au motif d'une proposition :
+      la file des passages à lire et à coder. deja_code dit si le document l'est.
