@@ -4,13 +4,14 @@ models:
   - name: int_corpus_documents
     description: >
       Tous les documents datés de toutes les sources sous une même forme (source,
-      jour, mois, trimestre, orateur et groupe pour la séance, texte normalisé).
+      jour, mois, trimestre, orateur et groupe pour la séance et pour les posts
+      Bluesky des députés, texte normalisé).
       Base commune des mesures par thème et par terme.
     columns:
       - name: source
         data_tests:
           - accepted_values:
               arguments:
-                values: [an_seance, an_textes, an_scrutins, dila, youtube, presse]
+                values: [an_seance, an_textes, an_scrutins, dila, youtube, presse, bluesky]
   - name: int_documents_themes
     description: Thèmes (seed themes) mentionnés par chaque document, mêmes règles pour toutes les sources.

@@ -161,96 +161,30 @@ seeds:
       - name: famille
         data_tests: [not_null]
 
-  - name: positions_propositions
+  - name: comptes_bluesky
     description: >
-      Propositions précises suivies par le module « évolution des positions » : ce
-      qu'on approuve quand on est « pour ». Une famille regroupe des propositions
-      proches que le débat public confond (reconnaissance faciale en temps réel,
-      a posteriori, vidéosurveillance algorithmique sans identification). Périmètre
-      et règles de codage dans le codebook ; motifs de détection dans
-      positions_motifs. Voir
-      docs/methodologie/evolution_positions.md.
+      Comptes Bluesky suivis, identifiés par leur DID (stable ; le pseudo peut
+      changer). Pilote : parlementaires (Assemblée, Sénat, Parlement européen) et
+      partis dont le compte est renseigné dans Wikidata (P12361) et a au moins un
+      post. verification : valide (vérifié par Bluesky), domaine (pseudo sur un
+      nom de domaine), aucune (à contrôler). statut_collecte : ok (collecté),
+      suspendu, retire (à la demande ou erreur d'identification : ses posts sont
+      supprimés de nos fichiers). Voir docs/methodologie/corpus/comptes_bluesky.md.
     columns:
-      - name: proposition_id
+      - name: did
         data_tests: [unique, not_null]
-      - name: famille
-        data_tests: [not_null]
-
-  - name: positions_motifs
-    description: >
-      Motifs de détection des passages à coder, sur le texte normalisé (minuscules,
-      sans accents). Un document correspond quand le motif y figure et, si contexte
-      est renseigné, quand le contexte figure aussi dans le même document (paragraphe
-      de séance, titre) : une co-occurrence plutôt qu'une proximité, beaucoup moins
-      coûteuse à calculer.
-    columns:
-      - name: proposition_id
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('positions_propositions')
-                field: proposition_id
-      - name: motif
-        data_tests: [not_null]
-
-  - name: positions_paroles
-    description: >
-      Prises de position codées à la main (ou par l'assistant, à relire) : une ligne
-      par énoncé, avec la citation exacte et courte. orateur et date sont recopiés
-      pour la relecture ; un test vérifie qu'ils correspondent à la source et que la
-      citation y figure mot pour mot (espaces insécables normalisés).
-    columns:
-      - name: position_id
-        data_tests: [unique, not_null]
-      - name: proposition_id
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('positions_propositions')
-                field: proposition_id
-      - name: reference_type
+      - name: type_acteur
         data_tests:
           - accepted_values:
               arguments:
-                values: [an_intervention]
-      - name: position
+                values: [personnalite, parti]
+      - name: verification
         data_tests:
           - accepted_values:
               arguments:
-                values: [pour, contre, sous_conditions, ambigu]
-      - name: citation
-        data_tests: [not_null]
-
-  - name: positions_scrutins
-    description: >
-      Scrutins rattachés à une proposition, avec la position que donne chaque sens
-      de vote. position_si_contre vide quand voter contre ne dit rien de la
-      proposition (amendement qui ne fait que rappeler une interdiction).
-    columns:
-      - name: scrutin_uid
-        data_tests:
-          - unique
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('stg_an__scrutins')
-                field: scrutin_uid
-      - name: proposition_id
-        data_tests:
-          - not_null
-          - relationships:
-              arguments:
-                to: ref('positions_propositions')
-                field: proposition_id
-      - name: position_si_pour
+                values: [valide, domaine, aucune]
+      - name: statut_collecte
         data_tests:
           - accepted_values:
               arguments:
-                values: [pour, contre]
-      - name: position_si_contre
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: [pour, contre]
+                values: [ok, suspendu, retire]

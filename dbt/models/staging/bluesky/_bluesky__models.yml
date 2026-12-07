@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_bluesky__posts
+    description: >
+      Posts publics des comptes suivis (dernier instantané). importe_probable :
+      post indexé plus de 7 jours après sa date (archive importée d'un autre
+      réseau, par exemple) ; sa date est celle de l'énoncé, pas de sa publication
+      sur Bluesky.
+    columns:
+      - name: uri
+        data_tests: [unique, not_null]
+      - name: did
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('comptes_bluesky')
+                field: did
+      - name: jour
+        data_tests: [not_null]
+  - name: stg_bluesky__comptes
+    description: Comptes suivis, avec le profil lu à la dernière collecte.
+    columns:
+      - name: did
+        data_tests: [unique, not_null]
