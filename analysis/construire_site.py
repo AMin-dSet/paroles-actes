@@ -267,6 +267,13 @@ class Lecture:
                   and mois >= date '{DEBUT}' and mois < date_trunc('month', current_date)
                 order by mois"""
         )
+        # executive: members who speak of the theme, against the average headcount
+        self.executif = self.par_theme(
+            f"""select theme_id, mois::date, n_membres_theme, effectif_moyen
+                from mart_themes_executif_mois
+                where mois >= date '{DEBUT}' and mois < date_trunc('month', current_date)
+                order by mois"""
+        )
         # people: kept when they speak of the theme or are named about it in the press
         self.acteurs = self.par_theme(
             """select theme_id, type_acteur, acteur_id, periode, n_documents_theme, n_documents,
@@ -353,6 +360,16 @@ def donnees_index(lu: Lecture) -> dict:
     }
 
 
+def ajouter_membres(dila: list[list], executif: Sequence[tuple]) -> None:
+    """Append to each executive month the members who spoke of the theme and the
+    average headcount (one decimal), when that month has both measures."""
+    par_mois = {mois: (n, effectif) for mois, n, effectif in executif}
+    for ligne in dila:
+        if ligne[0] in par_mois:
+            n, effectif = par_mois[ligne[0]]
+            ligne += [n, round(effectif, 1)]
+
+
 def donnees_theme(lu: Lecture, theme: tuple) -> dict:
     theme_id, libelle, motif, exclusion, commentaire = theme
     regex = re.compile(motif)
@@ -360,6 +377,7 @@ def donnees_theme(lu: Lecture, theme: tuple) -> dict:
     chrono: dict[str, list] = {s: [] for s in SOURCES}
     for source, mois, n, total in lu.chrono[theme_id]:
         chrono[source].append([mois, n, total])
+    ajouter_membres(chrono["dila"], lu.executif[theme_id])
 
     par_semaine = len(lu.jours_presse) > 0 and (
         (lu.jours_presse[-1][0] - lu.jours_presse[0][0]).days + 1 > MAX_JOURS
