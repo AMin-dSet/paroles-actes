@@ -78,6 +78,7 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - Rapprochement avec `int_personnes` par le nom complet normalisé, journalistes exclus : 4 456 intervenants sur 4 700 depuis juin 2024.
 - **Doublons avec la séance** : 586 documents (6 % depuis juin 2022) sont des prises de parole en séance publique de l'Assemblée, déjà dans les comptes rendus. `int_dila__doublons_seance` les repère (titre ou circonstance nommant l'Assemblée, hors auditions, intervenant présent en séance ce jour-là) et `int_corpus_documents` les retire de la source exécutif. Voir [themes_periodes.md](methodologie/themes_periodes.md).
 - **Membres du gouvernement** : les mandats « Gouvernement » d'AMO20 démarrent quelques jours après la nomination, s'arrêtent pendant les gouvernements démissionnaires et oublient quelques ministres (Sabrina Agresti-Roubache, Isabelle Lonvis-Rome) ; `int_executif__membres` les complète par les ministres de vie-publique.fr.
+- **Fonction de l'orateur dans le titre** (« Déclaration de Mme X, ministre de l'agriculture…, sur … ») : retirée du texte comparé aux motifs (`int_corpus_documents`), sinon un document compte dans le thème du portefeuille de son auteur. Voir [themes_periodes.md](methodologie/themes_periodes.md).
 - **Titres tronqués** par la source vers 250 caractères (2 489 documents depuis juin 2022 ; toujours le cas dans le fichier du 19 décembre 2026) ; la spécification de la DILA n'annonce aucune limite. Résumé (`resume`) presque jamais rempli (9 documents).
 
 ## Presse : flux RSS des médias

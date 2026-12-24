@@ -5,7 +5,9 @@
 --   an_scrutins : a public vote (title and legislative file)
 --   dila        : an executive speech, interview or communiqué (title, themes,
 --                 descriptors indexed by vie-publique.fr), except the speeches in a
---                 sitting of the Assemblée (int_dila__doublons_seance)
+--                 sitting of the Assemblée (int_dila__doublons_seance). The speakers'
+--                 functions are taken out of the title: "Déclaration de Mme X,
+--                 ministre de l'agriculture, sur la Russie" is not about agriculture
 --   youtube     : a video title
 --   presse      : a press article (title and publisher summary, RSS since 2026-12)
 --   bluesky     : a public post of a followed account (person or party), with, for a
@@ -49,18 +51,42 @@ an_scrutins as (
     from {{ ref('stg_an__scrutins') }}
 ),
 
+fonctions_dila as (
+    -- speakers' functions, normalised, longest first (a short one may sit inside a
+    -- longer one); very short ones ("Ministre") are left: removing them could cut words
+    select discours_id, list(fonction order by length(fonction) desc) as fonctions
+    from (
+        select distinct discours_id, {{ normaliser_texte('qualite') }} as fonction
+        from {{ ref('stg_dila__intervenants') }}
+        where length(qualite) > 8
+    )
+    group by discours_id
+),
+
 dila as (
     select
         'dila' as source,
-        discours_id as document_id,
-        date_prononciation as jour,
+        d.discours_id as document_id,
+        d.date_prononciation as jour,
         null, null, null, null,
-        concat_ws(' | ', titre, array_to_string(thematiques, ' | '),
-            array_to_string(descripteurs, ' | ')) as texte
-    from {{ ref('stg_dila__discours') }}
-    where date_prononciation >= date '2022-06-01'
+        concat_ws(' | ',
+            -- then any function left in a shorter or differently punctuated form
+            -- (", ministre chargé des transports, à RTL…"), up to the next segment
+            regexp_replace(
+                list_reduce(
+                    list_prepend({{ normaliser_texte('d.titre') }}, coalesce(f.fonctions, [])),
+                    (titre, fonction) -> replace(titre, fonction, '')
+                ),
+                '(, | et )(ministres?|secretaire d.etat|garde des sceaux|porte-parole du gouvernement|premiere? ministre|haute?-commissaire)\b[^,|]*(, (charge|chargee|aupres|delegue|deleguee|des|de la|du|de l.|d.|et)\b[^,|]*)*',
+                ',', 'g'
+            ),
+            array_to_string(d.thematiques, ' | '),
+            array_to_string(d.descripteurs, ' | ')) as texte
+    from {{ ref('stg_dila__discours') }} as d
+    left join fonctions_dila as f using (discours_id)
+    where d.date_prononciation >= date '2022-06-01'
         -- speeches in a sitting of the Assemblée are already in an_seance
-        and discours_id not in (select discours_id from {{ ref('int_dila__doublons_seance') }})
+        and d.discours_id not in (select discours_id from {{ ref('int_dila__doublons_seance') }})
 ),
 
 youtube as (

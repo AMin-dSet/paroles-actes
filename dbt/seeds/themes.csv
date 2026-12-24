@@ -14,9 +14,9 @@ sante,Santé et hôpital,\bhopita(l|ux)\b|\bsoignants?\b|\bdeserts? medicaux\b|\
 fin_de_vie,Fin de vie,\baide a mourir\b|\bfin de vie\b|\beuthanasie\b|\bsuicide assiste\b|\bsoins palliatifs\b,,
 pouvoir_achat,Pouvoir d'achat et salaires,\bpouvoir d.achat\b|\bsalaires?\b|\bsmic\b|\binflation\b|\bvie chere\b|\bprix (alimentaires|des courses)\b,,
 logement,Logement,\blogements?\b|\bloyers?\b|\bhlm\b|\blocataires?\b|\bsans-abri\b|\bmal-logement\b,,
-agriculture,Agriculture,\bagricult|\bpaysans?\b|\bmercosur\b|\beleveurs?\b|\bloi duplomb\b,,
+agriculture,Agriculture,\bagricult|\bpaysans?\b|\bmercosur\b|\beleveurs?\b|\bloi duplomb\b|\bagricoles?\b|\bagro-?alimentaires?\b|\belevages?\b,,« agricole » / « agroalimentaire » / « élevage » depuis la version 0.5
 eau_megabassines,Eau et mégabassines,\bmega-?bassines?\b|\bbassines\b|\bretenues? d.eau\b|\bsainte-soline\b|\birrigation\b|\bpartage de l.eau\b,,
-climat_ecologie,Climat et écologie,\bclimat|\brechauffement\b|\btransition ecologique\b|\bbiodiversite\b|\bzfe\b|\bzones? a faibles emissions\b|\bneutralite carbone\b,,
+climat_ecologie,Climat et écologie,\bclimat|\brechauffement\b|\btransition ecologique\b|\bbiodiversite\b|\bzfe\b|\bzones? a faibles emissions\b|\bneutralite carbone\b|\bdecarbon(ation|er|ee|ees|e)\b|\b(protection|politique|droit|code) de l.environnement\b,,« décarbonation » et « protection / politique / droit / code de l'environnement » depuis la version 0.5
 numerique_ia,Numérique et IA,\bdata ?cent|\bcentres? de donnees\b|\bintelligence artificielle\b|\breseaux sociaux\b|\bplateformes numeriques\b,,inclut les datacenters
 medias,Médias et audiovisuel,\bcnews\b|\barcom\b|\baudiovisuel public\b|\bbollore\b|\bpluralisme\b|\bfrance televisions\b|\bradio france\b|\bc8\b,"\b(a|sur|avec) (cnews|france televisions|radio france|c8)( et [^|]{0,40})? le [0-9]",les titres de la DILA citant le média d'une interview (« à CNews le 7 mars ») sont exclus
 institutions,Institutions et crise politique,\bdissolution\b|\bmotions? de censure\b|\b49[ .-]?3\b|\bvote de confiance\b|\bdestitution\b|\breferendum\b|\bdemission du gouvernement\b,,« 49.3 » et « 49-3 » compris
