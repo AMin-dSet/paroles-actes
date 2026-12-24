@@ -19,7 +19,7 @@ Source: https://data.assemblee-nationale.fr/travaux-parlementaires/debats
 Usage:
   python ingestion/debats/an_comptes_rendus.py            # 16th and 17th legislatures
   python ingestion/debats/an_comptes_rendus.py --legislatures 17
-  python ingestion/debats/an_comptes_rendus.py --zip path.zip
+  python ingestion/debats/an_comptes_rendus.py --zip 16.zip --zip 17.zip   # local archives
 """
 
 from __future__ import annotations
@@ -246,22 +246,15 @@ def load(zip_paths: list[Path], db: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--legislatures", default="16,17", help="séparées par des virgules")
-    ap.add_argument("--zip", type=Path, help="archive locale (une seule législature)")
+    ap.add_argument(
+        "--zip", type=Path, action="append", help="archive locale, une par législature à charger"
+    )
     ap.add_argument("--db", type=Path, default=DB_PATH)
     args = ap.parse_args()
-    legislatures = args.legislatures.split(",")
-    if args.zip and len(legislatures) > 1:
-        ap.error("--zip ne s'utilise qu'avec une seule législature (--legislatures 17)")
-    zips = (
-        [args.zip]
-        if args.zip
-        else [
-            download(
-                URL.format(leg=leg), RAW_DIR / leg / f"syseron_{date.today():%Y-%m-%d}.xml.zip"
-            )
-            for leg in legislatures
-        ]
-    )
+    zips = args.zip or [
+        download(URL.format(leg=leg), RAW_DIR / leg / f"syseron_{date.today():%Y-%m-%d}.xml.zip")
+        for leg in args.legislatures.split(",")
+    ]
     load(zips, args.db)
     return 0
 

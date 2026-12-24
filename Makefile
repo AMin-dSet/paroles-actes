@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest debats discours presse flux youtube chaines build lint format test figures site explore graphe clean help
+.PHONY: all install ingest debats discours presse flux youtube chaines maj build lint format test figures site explore graphe clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -50,6 +50,9 @@ bluesky: ## Collect the public posts of the Bluesky accounts of dbt/seeds/compte
 
 comptes-bluesky: ## Candidate Bluesky accounts from Wikidata, checked with the public API (data/out)
 	$(PY) ingestion/reseaux/decouvrir_comptes_bluesky.py
+
+maj: ## Update every source that has something new, then dbt and the website (same as the scheduled task)
+	$(PY) ingestion/mise_a_jour.py
 
 build: ## dbt seeds, models and tests
 	$(DBT) build
