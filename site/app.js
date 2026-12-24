@@ -252,6 +252,7 @@
         }
         const nom = ix.sources[p].split(",")[0].split(" (")[0];
         lignes.push(d ? `${nom} : ${pct(d[1] / d[2])} (${nombre(d[1])} sur ${nombre(d[2])})` : `${nom} : pas de données`);
+        if (d && d.length > 3) lignes.push(`  ${pluriel(d[3], "membre")} de l'exécutif en parle${d[3] > 1 ? "nt" : ""}, sur ${nombre(Math.round(d[4]))} en fonction (moyenne du mois)`);
       });
       montrer(e, lignes);
     });
@@ -493,6 +494,8 @@
     const vue = d.dataset.tableau;
     const lignes = vue === "chrono"
       ? PANNEAUX.flatMap((p) => th.chrono[p].map((t) => [ix.sources[p], moisLong(t[0]), t[1], t[2]]))
+        .concat(th.chrono.dila.filter((t) => t.length > 3)
+          .map((t) => ["Exécutif, membres qui en parlent (sur l'effectif moyen en fonction)", moisLong(t[0]), t[3], t[4]]))
       : (vue === "personnes" ? lignesPersonnes() : vue === "groupes" ? ix.familles : Object.keys(ix.medias))
         .flatMap((i) => (acteur(vue, i)?.temps || []).map((t) => [VUES[vue].nom(i), nomPas(vue, t[0]), t[1], t[2]]));
     d.querySelector("div").replaceChildren(h("table", { class: "brut" },

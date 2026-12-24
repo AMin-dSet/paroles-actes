@@ -10,6 +10,19 @@ models:
     columns:
       - name: part
         data_tests: [not_null]
+  - name: mart_themes_executif_mois
+    description: >
+      Combien de membres de l'exécutif parlent de chaque thème, mois par mois :
+      membres ayant au moins un document du mois qui cite le thème, rapportés à
+      l'effectif moyen en fonction ce mois-là (jours en fonction / jours, pour ne pas
+      compter deux gouvernements à la fois). Mesure l'étendue plutôt que le volume ;
+      complète la part des documents de mart_themes_mois (source dila). Expérimental :
+      fiche docs/methodologie/themes_periodes.md.
+    columns:
+      - name: part
+        data_tests: [not_null]
+      - name: effectif_moyen
+        data_tests: [not_null]
   - name: mart_themes_an_groupes_trimestre
     description: >
       Part des paragraphes de chaque groupe (à la date de la séance) qui

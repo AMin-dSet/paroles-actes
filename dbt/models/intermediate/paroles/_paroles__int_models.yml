@@ -12,6 +12,37 @@ models:
     columns:
       - name: discours_id
         data_tests: [unique, not_null]
+  - name: int_executif__membres
+    description: >
+      Membres de l'exécutif et leurs périodes en fonction, pour compter combien
+      parlent d'un thème. Mandats « Gouvernement » de l'Assemblée (AMO20), prolongés
+      à la fin d'un gouvernement jusqu'à l'entrée du suivant (35 jours au plus :
+      ministres démissionnaires) ; ministres de vie-publique.fr qu'aucun mandat ne
+      couvre (AMO20 en oublie), de leur première à leur dernière prise de parole
+      comme ministre ; le Président de la République. Anciens ministres et
+      responsables étrangers exclus.
+    columns:
+      - name: membre_id
+        data_tests: [not_null]
+      - name: origine
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [an, dila, president]
+  - name: int_executif__documents
+    description: >
+      Membres de l'exécutif derrière chaque document exécutif du corpus (sans les
+      prises de parole en séance) : orateurs membres ce jour-là, ou, pour un
+      communiqué sans orateur, le titulaire de l'institution qui l'a publié
+      (Présidence → le Président ; Premier ministre et ses services → le Premier
+      ministre ; Affaires étrangères → le ministre). Les comptes rendus du Conseil
+      des ministres ne sont attribués à personne : seuls les ministres nommés comptent.
+    columns:
+      - name: attribution
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [orateur, institution]
   - name: int_dila__discours_personnes
     description: >
       Documents de la collection des discours publics reliés à int_personnes par

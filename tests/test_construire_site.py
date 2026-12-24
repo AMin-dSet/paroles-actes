@@ -3,7 +3,15 @@
 import re
 from datetime import date
 
-from construire_site import ecrire, extrait, normaliser, reduire_termes, rubrique, semaines
+from construire_site import (
+    ajouter_membres,
+    ecrire,
+    extrait,
+    normaliser,
+    reduire_termes,
+    rubrique,
+    semaines,
+)
 from graph_positions import reference_url
 
 
@@ -88,3 +96,9 @@ def test_reference_url_of_a_sitting():
 
 def test_reference_url_without_reference():
     assert reference_url("an_texte", None) is None
+
+
+def test_ajouter_membres_only_where_both_measures_exist():
+    dila = [[date(2024, 1, 1), 18, 129], [date(2024, 2, 1), 36, 178]]
+    ajouter_membres(dila, [(date(2024, 2, 1), 10, 31.54), (date(2024, 3, 1), 4, 40.0)])
+    assert dila == [[date(2024, 1, 1), 18, 129], [date(2024, 2, 1), 36, 178, 10, 31.5]]
