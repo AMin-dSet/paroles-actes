@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lois : Paroles &amp; Actes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="barre-int">
+    <span class="marque">Paroles &amp; Actes</span>
+    <nav class="onglets" aria-label="Pages">
+      <a href="index.html">Thèmes</a>
+      <a href="lois.html" aria-current="page">Lois</a>
+    </nav>
+  </div>
+</header>
+
+<figure class="bandeau">
+  <img src="images/pericles-1280.webp" srcset="images/pericles-1280.webp 1280w, images/pericles-2560.webp 2560w"
+    sizes="100vw" width="2560" height="1665" fetchpriority="high"
+    alt="Tableau : debout sur une estrade, le bras tendu, Périclès parle aux Athéniens rassemblés au pied de l'Acropole.">
+  <figcaption>Philipp Foltz, <cite>L'Oraison funèbre de Périclès</cite>, 1852 (détail)</figcaption>
+</figure>
+
+<main id="page">
+  <div id="vue-liste" hidden>
+    <div class="tete cartel">
+      <h1>Les lois</h1>
+      <span class="badge">expérimental</span>
+      <p id="chapo-liste" class="chapo"></p>
+      <label class="recherche-loi">Chercher une loi
+        <input id="recherche-loi" form="filtres" type="search" autocomplete="off" placeholder="titre-restaurant, retraites, 2026-1238…">
+      </label>
+    </div>
+    <section id="vue-mois" aria-label="Lois par mois">
+      <h2>Combien de lois chaque mois ?</h2>
+      <p class="lede">Lois promulguées, par mois. Cliquer sur un mois pour aller à ses lois.</p>
+      <div id="par-mois" class="carte"></div>
+    </section>
+    <section id="vue-lois" aria-label="Liste des lois">
+      <form id="filtres" class="filtres" role="search">
+        <label>Origine
+          <select id="filtre-origine">
+            <option value="">Toutes, sauf accords internationaux</option>
+            <option value="projet">Projets du Gouvernement</option>
+            <option value="proposition">Propositions de parlementaires</option>
+            <option value="accord">Accords internationaux</option>
+          </select>
+        </label>
+        <label>Dernier vote de l'Assemblée
+          <select id="filtre-mode">
+            <option value="">Tous</option>
+            <option value="scrutin">Scrutin public</option>
+            <option value="main_levee">Main levée</option>
+            <option value="article_49_3">Article 49.3, sans vote</option>
+          </select>
+        </label>
+      </form>
+      <p id="compte" class="aide" role="status"></p>
+      <div id="liste"></div>
+      <button id="plus" type="button" class="bouton" hidden>Afficher les lois plus anciennes</button>
+    </section>
+  </div>
+
+  <article id="vue-loi" hidden></article>
+
+  <section id="methode">
+    <h2>Comment lire ces chiffres</h2>
+    <ul class="methode">
+      <li><strong>Trois façons d'adopter un texte.</strong> Le scrutin public enregistre le vote de
+        chaque député. À main levée, seul le résultat est noté : personne ne sait qui a voté quoi.
+        Avec l'article 49, alinéa 3, le texte est adopté sans vote si aucune motion de censure ne
+        passe.</li>
+      <li><strong>Votants.</strong> Beaucoup de scrutins ont lieu en petit comité. La part des votants
+        est toujours rapportée à l'effectif du groupe ce jour-là. Un député absent n'a pas pris
+        position : son absence peut avoir de nombreuses raisons.</li>
+      <li><strong>Position d'un groupe.</strong> Celle qui réunit le plus de voix parmi ses votants.
+        « Partagé » en cas d'égalité. Les non-inscrits (NI) ne forment pas un groupe : ils n'ont
+        pas de position commune.</li>
+      <li><strong>Cohésion.</strong> Part des votants du groupe qui ont pris sa position
+        majoritaire, abstentions comprises. 100 % : tous ont voté pareil. Non calculée sous
+        3 votants.</li>
+      <li><strong>Exposé des motifs.</strong> C'est le texte des auteurs de la loi, écrit pour la
+        défendre et avant toute modification. Ce n'est ni un résumé neutre, ni la loi votée.</li>
+      <li><strong>Sénat.</strong> Ses étapes sont indiquées, mais pas le détail de ses votes, que
+        ce site ne collecte pas.</li>
+    </ul>
+    <p id="pied" class="pied"></p>
+  </section>
+</main>
+<div id="bulle" role="tooltip" hidden></div>
+<script src="lois.js"></script>
+<script src="donnees/lois/index.js"></script>
+</body>
+</html>

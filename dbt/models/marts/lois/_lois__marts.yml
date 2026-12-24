@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: mart_lois
+    description: >
+      Lois promulguées depuis juillet 2022 et mode de leur dernière adoption par
+      l'Assemblée : scrutin public, main levée (aucun décompte conservé) ou article 49,
+      alinéa 3 (sans vote). Fiche docs/methodologie/lois.md.
+    columns:
+      - name: numero
+        data_tests: [unique, not_null]
+      - name: origine
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [projet, proposition]
+      - name: mode_adoption
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [scrutin, main_levee, article_49_3]
+  - name: mart_lois_scrutins
+    description: Scrutins publics de l'Assemblée sur chaque loi.
+    columns:
+      - name: scrutin_uid
+        data_tests: [unique, not_null]
+  - name: mart_lois_votes_groupes
+    description: >
+      Vote de chaque groupe à chacun de ces scrutins : pour, contre, abstention, effectif
+      du jour, position majoritaire et part des votants qui l'ont suivie.
+    columns:
+      - name: groupe_abrege
+        data_tests: [not_null]
+      - name: nb_membres
+        data_tests: [not_null]

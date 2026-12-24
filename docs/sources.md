@@ -82,6 +82,21 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Fonction de l'orateur dans le titre** (« Déclaration de Mme X, ministre de l'agriculture…, sur … ») : retirée du texte comparé aux motifs (`int_corpus_documents`), sinon un document compte dans le thème du portefeuille de son auteur. Voir [themes_periodes.md](methodologie/themes_periodes.md).
 - **Titres tronqués** par la source vers 250 caractères (2 489 documents depuis juin 2022 ; toujours le cas dans le fichier du 19 décembre 2026) ; la spécification de la DILA n'annonce aucune limite. Décision du 2026-12-24 : on fait sans les titres complets, les descripteurs compensent en partie. Résumé (`resume`) presque jamais rempli (9 documents).
 
+## Lois : dossiers législatifs et Journal officiel
+
+| Champ | Valeur |
+|---|---|
+| Producteurs | Assemblée nationale (dossiers législatifs) ; DILA (dossiers de Légifrance « DOLE », Journal officiel « JORF ») |
+| Pages | https://data.assemblee-nationale.fr/travaux-parlementaires/dossiers-legislatifs ; https://echanges.dila.gouv.fr/OPENDATA/ |
+| Licences | Licence Ouverte (Assemblée) ; Licence Ouverte v2.0 (DILA) |
+| Couverture vérifiée | 6 284 dossiers dont 306 lois ; 1 258 lois dans DOLE (vérifié le 2026-12-24) |
+| Scripts | `make lois` : `ingestion/lois/an_dossiers.py` → `raw_an_dossiers`, `raw_an_dossiers_actes` ; `ingestion/lois/lois_publiees.py` → `raw_lois_dole`, `raw_lois_jo` |
+| Modèles dbt | `stg_lois__*`, `int_lois*`, `mart_lois*` |
+
+- **DOLE** : une archive complète (19 Mo) puis des archives quotidiennes, conservées dans `data/raw/lois/dole/`. Une loi y entre un jour ou plus après sa publication, d'abord comme projet ou proposition.
+- **JORF** : les archives quotidiennes des 10 derniers jours sont lues une fois et ne sont pas conservées ; seules les lois le sont (`data/raw/lois/jo/`). Elles contiennent aussi d'anciennes lois modifiées depuis, écartées par `int_lois`.
+- **Résultats du Sénat** : l'Assemblée écrit souvent « modifié » pour une adoption sans modification ; corrigé dans `int_lois__etapes`. Méthode : [lois.md](methodologie/lois.md).
+
 ## Presse : flux RSS des médias
 
 - **Liste des médias** : `dbt/seeds/medias.csv` (70 médias au 2026-12-03 : nationaux, régionaux, radios, chaînes, presse d'opinion de tous bords, sites indépendants). Pour chacun : statut de collecte, réserve de fouille de textes et signal qui la porte, nom dans la base de propriété [mdiplo/Medias_francais](https://github.com/mdiplo/Medias_francais) (ODC-By), identifiant Media Cloud.
@@ -131,6 +146,13 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Modèles dbt** : `stg_youtube__chaines`, `stg_youtube__videos` (dernier état connu), `int_youtube__mentions` (personnalités citées, voir [mentions_personnes.md](methodologie/mentions_personnes.md)).
 - **Inspiration** : le collecteur YouTube de l'[Observatoire des pratiques de l'influence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence) (Data For Good et Paye ton influence, licence MIT) : même parcours par la playlist « uploads » et mêmes tables chaînes / vidéos. Aucun code ni donnée n'en est repris ; ce projet porte sur les partenariats commerciaux, pas sur la politique.
 - **Conditions** : [conditions des services d'API YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service) (pas de republication de données périmées, suppression des données sur demande), à relire avant toute publication.
+
+## Image de la page « Lois »
+
+- **Œuvre** : Philipp Foltz (mort en 1877), *L'Oraison funèbre de Périclès* (*Perikles hält die Leichenrede*), 1852. Domaine public : l'auteur est mort depuis plus de 70 ans.
+- **Reproduction** : [Standard Ebooks](https://standardebooks.org/artworks/philipp-foltz/pericles-funeral-oration), 2 583 × 2 100, qui la rattache à une reproduction imprimée en 1899. Récupérée le 2026-12-24. Aussi sur [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Discurso_funebre_pericles.PNG), en plus petit, avec la mention « Public domain ».
+- **Fichiers** : `site/images/pericles-1280.webp` et `pericles-2560.webp`, les 80 % supérieurs du tableau, sans autre retouche.
+- **Ce que la scène montre** : un discours de Périclès aux Athéniens, imaginé au XIXe siècle. C'est une illustration, pas un document sur le vote des lois à Athènes.
 
 ## Sources prévues (non encore ingérées)
 

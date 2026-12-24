@@ -35,6 +35,7 @@ from pathlib import Path
 
 import duckdb
 import yaml  # installed with dbt
+from construire_lois import construire_lois
 from graph_positions import reference_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -466,20 +467,24 @@ def donnees_theme(lu: Lecture, theme: tuple) -> dict:
     }
 
 
+def copier_page(out: Path) -> None:
+    """Copy the pages, their scripts, styles and images: everything but the data."""
+    shutil.copytree(SITE_SRC, out, dirs_exist_ok=True)
+
+
 def construire(db: Path, out: Path) -> None:
     lu = Lecture(db)
     lu.charger()
-    out.mkdir(parents=True, exist_ok=True)
-    for nom in ("index.html", "style.css", "app.js"):
-        shutil.copyfile(SITE_SRC / nom, out / nom)
+    copier_page(out)
     ecrire(out / "donnees" / "index.js", "index", donnees_index(lu))
     tailles = [
         ecrire(out / "donnees" / f"{t[0]}.js", "theme", donnees_theme(lu, t)) for t in lu.themes
     ]
+    n_lois, taille_lois = construire_lois(lu.con, out / "donnees" / "lois", ecrire)
     lu.con.close()
     print(
         f"[ok] site : {len(tailles)} thèmes, {sum(tailles) / 1e6:.1f} Mo "
-        f"(le plus lourd : {max(tailles) / 1e3:.0f} ko)"
+        f"(le plus lourd : {max(tailles) / 1e3:.0f} ko) ; {n_lois} lois, {taille_lois / 1e6:.1f} Mo"
     )
 
 

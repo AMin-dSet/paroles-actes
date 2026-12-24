@@ -4,9 +4,11 @@
      - presse  : RSS feeds, unless collected less than 6 hours ago;
      - dila    : speeches of the executive (vie-publique.fr);
      - debats  : reports of the Assemblée's sittings (17th legislature);
-     - votes   : roll calls, people and mandates of the Assemblée (17th legislature).
-   For the last three, the server is asked when the file was last published (headers
-   only) and nothing is downloaded when that publication is already loaded.
+     - votes   : roll calls, people and mandates of the Assemblée (17th legislature);
+     - dossiers: legislative files of the Assemblée (17th legislature);
+     - lois    : laws of the Journal officiel and files of Légifrance.
+   Except for the press, the server is asked first what was last published, and nothing
+   is downloaded when that publication is already loaded.
 2. If anything was loaded, `dbt build` runs once for all sources.
 3. If the build succeeded, the website is written again (data/out/site).
 
@@ -24,7 +26,7 @@ are complete at each publication, so earlier ones downloaded by this script
 commands are left alone.
 
 Usage:
-  python ingestion/mise_a_jour.py [--forcer presse,dila,debats,votes] [--sources ...]
+  python ingestion/mise_a_jour.py [--forcer votes,lois] [--sources presse,dila]
 """
 
 from __future__ import annotations
@@ -42,11 +44,13 @@ from typing import TextIO
 import requests
 
 ICI = Path(__file__).resolve().parent
-for dossier in ("common", "debats", "discours", "votes"):
+for dossier in ("common", "debats", "discours", "lois", "votes"):
     sys.path.insert(0, str(ICI / dossier))
 import an_comptes_rendus  # noqa: E402
+import an_dossiers  # noqa: E402
 import an_scrutins  # noqa: E402
 import dila_discours  # noqa: E402
+import lois_publiees  # noqa: E402
 from planifie import DBT, LOG_DIR, PYTHON, ROOT, base_reservee, run  # noqa: E402
 
 ETAT = LOG_DIR / "mise_a_jour.json"
@@ -98,9 +102,14 @@ class Source:
     preparer: Callable[[str], list[str]]
     # called once the version is loaded
     ranger: Callable[[str], list[Path]] = field(default=lambda version: [])
+    # how to know the latest version, when not the dates of the urls
+    derniere: Callable[[], str] | None = None
 
     def version(self, chargee: str | None, maintenant: datetime) -> str | None:
         """Version to load now, or None when there is nothing new."""
+        if self.derniere:
+            en_ligne = self.derniere()
+            return None if en_ligne == chargee else en_ligne
         if not self.urls:
             attente = timedelta(hours=MIN_HEURES_PRESSE)
             if chargee and maintenant - datetime.fromisoformat(chargee) < attente:
@@ -145,6 +154,11 @@ def preparer_votes(version: str) -> list[str]:
     return ["ingestion/votes/an_scrutins.py"]
 
 
+def preparer_dossiers(version: str) -> list[str]:
+    an_scrutins.download(an_dossiers.URL.format(leg=LEG), an_dossiers.fichier(LEG), force=True)
+    return ["ingestion/lois/an_dossiers.py"]
+
+
 SOURCES = (
     Source("presse", (), lambda version: ["ingestion/presse/rss.py"]),
     Source(
@@ -163,6 +177,13 @@ SOURCES = (
         "votes",
         (an_scrutins.SCRUTINS_URL.format(leg=LEG), an_scrutins.ORGANES_URL.format(leg=LEG)),
         preparer_votes,
+    ),
+    Source("dossiers", (an_dossiers.URL.format(leg=LEG),), preparer_dossiers),
+    Source(
+        "lois",
+        (),
+        lambda version: ["ingestion/lois/lois_publiees.py"],
+        derniere=lois_publiees.derniere_archive,
     ),
 )
 
