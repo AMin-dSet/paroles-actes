@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest debats discours presse flux youtube chaines build lint format test figures explore clean help
+.PHONY: all install ingest debats discours presse flux youtube chaines build lint format test figures explore graphe clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -53,6 +53,7 @@ comptes-bluesky: ## Candidate Bluesky accounts from Wikidata, checked with the p
 
 build: ## dbt seeds, models and tests
 	$(DBT) build
+	-$(PY) scripts/graphify_dbt.py
 
 figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube guests, positions
 	$(PY) analysis/graph_accord_groupes.py
@@ -62,6 +63,10 @@ figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube gue
 
 explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)
 	$(PY) analysis/explore_warehouse.py
+
+graphe: ## Refresh the graphify code graph, dbt lineage included (no LLM)
+	$(DBT) parse
+	$(PY) scripts/graphify_dbt.py
 
 lint: ## ruff lint + format check
 	$(RUFF) check .
