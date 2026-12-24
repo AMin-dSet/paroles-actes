@@ -82,6 +82,14 @@ def test_unreachable_server_does_not_stop_the_other_sources(lancer, monkeypatch)
     assert "ConnectionError" in log.getvalue()
 
 
+def test_laws_are_loaded_when_a_new_archive_appears(monkeypatch):
+    lois = next(s for s in maj.SOURCES if s.nom == "lois")
+    monkeypatch.setattr(lois, "derniere", lambda: "DOLE_2 JORF_2")
+    maintenant = datetime(2026, 12, 24)
+    assert lois.version("DOLE_1 JORF_2", maintenant) == "DOLE_2 JORF_2"
+    assert lois.version("DOLE_2 JORF_2", maintenant) is None
+
+
 def test_press_waits_six_hours():
     presse = next(s for s in maj.SOURCES if s.nom == "presse")
     midi = datetime(2026, 12, 6, 12, 0)

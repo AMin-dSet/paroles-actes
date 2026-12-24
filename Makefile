@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest debats discours presse flux youtube chaines maj build lint format test figures site explore graphe clean help
+.PHONY: all install ingest debats discours presse flux youtube chaines lois maj build lint format test figures site explore graphe clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -51,6 +51,10 @@ bluesky: ## Collect the public posts of the Bluesky accounts of dbt/seeds/compte
 comptes-bluesky: ## Candidate Bluesky accounts from Wikidata, checked with the public API (data/out)
 	$(PY) ingestion/reseaux/decouvrir_comptes_bluesky.py
 
+lois: ## Legislative files of the Assemblée, laws of Légifrance and of the Journal officiel
+	$(PY) ingestion/lois/an_dossiers.py --force
+	$(PY) ingestion/lois/lois_publiees.py
+
 maj: ## Update every source that has something new, then dbt and the website (same as the scheduled task)
 	$(PY) ingestion/mise_a_jour.py
 
@@ -64,7 +68,7 @@ figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube gue
 	$(PY) analysis/graph_invites.py
 	$(PY) analysis/graph_positions.py
 
-site: ## Local website: compare outlets, groups and people on a theme (data/out/site/index.html)
+site: ## Local website: themes (outlets, groups, people) and laws (data/out/site/index.html)
 	$(PY) analysis/construire_site.py --ouvrir
 
 explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)

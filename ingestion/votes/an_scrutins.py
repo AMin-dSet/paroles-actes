@@ -3,6 +3,7 @@
 Creates three raw tables in data/warehouse.duckdb:
   - raw_an_scrutins : one row per roll call (date, title, result, counts)
   - raw_an_votes    : one row per individual vote (actor x roll call x position)
+  - raw_an_scrutins_groupes : size of each group on the day of each roll call
   - raw_an_organes  : parliamentary group labels (optional, see --no-organes)
   - raw_an_organes_tous, raw_an_acteurs, raw_an_mandats : every organe, person
     (deputies, senators, ministers of the legislature) and mandate of AMO20
@@ -134,8 +135,22 @@ def parse_scrutin(payload: dict):
     return scrutin_row, vote_rows
 
 
+def parse_groupes(payload: dict) -> list[dict]:
+    """Number of members of each group on the day of the roll call."""
+    s = payload.get("scrutin", payload)
+    organe = (s.get("ventilationVotes") or {}).get("organe") or {}
+    return [
+        {
+            "scrutin_uid": s.get("uid"),
+            "groupe_ref": g.get("organeRef"),
+            "nb_membres": to_int(g.get("nombreMembresGroupe")),
+        }
+        for g in as_list((organe.get("groupes") or {}).get("groupe"))
+    ]
+
+
 def load_scrutins(zip_path: Path):
-    scrutins, votes = [], []
+    scrutins, votes, groupes = [], [], []
     with zipfile.ZipFile(zip_path) as z:
         names = [n for n in z.namelist() if n.lower().endswith(".json")]
         print(f"[parse] {len(names)} fichiers JSON dans {zip_path.name}")
@@ -145,7 +160,8 @@ def load_scrutins(zip_path: Path):
             s_row, v_rows = parse_scrutin(payload)
             scrutins.append(s_row)
             votes.extend(v_rows)
-    return pd.DataFrame(scrutins), pd.DataFrame(votes)
+            groupes += parse_groupes(payload)
+    return pd.DataFrame(scrutins), pd.DataFrame(votes), pd.DataFrame(groupes)
 
 
 def load_organes(zip_path: Path, legislature: int) -> pd.DataFrame:
@@ -244,22 +260,25 @@ def main() -> int:
     if args.zip and len(legislatures) > 1:
         ap.error("--zip ne s'utilise qu'avec une seule législature (--legislatures 17)")
 
-    all_scrutins, all_votes = [], []
+    all_scrutins, all_votes, all_groupes = [], [], []
     for leg in legislatures:
         zip_path = args.zip or download(
             SCRUTINS_URL.format(leg=leg), RAW_DIR / f"Scrutins_{leg}.json.zip", args.force
         )
-        df_s, df_v = load_scrutins(zip_path)
+        df_s, df_v, df_g = load_scrutins(zip_path)
         print(f"[ok] législature {leg} : {len(df_s)} scrutins, {len(df_v)} votes nominatifs")
         all_scrutins.append(df_s)
         all_votes.append(df_v)
+        all_groupes.append(df_g)
     df_scrutins = pd.concat(all_scrutins, ignore_index=True)  # noqa: F841 (read by DuckDB)
     df_votes = pd.concat(all_votes, ignore_index=True)  # noqa: F841
+    df_groupes = pd.concat(all_groupes, ignore_index=True)  # noqa: F841
 
     args.db.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(str(args.db))
     con.execute("CREATE OR REPLACE TABLE raw_an_scrutins AS SELECT * FROM df_scrutins")
     con.execute("CREATE OR REPLACE TABLE raw_an_votes AS SELECT * FROM df_votes")
+    con.execute("CREATE OR REPLACE TABLE raw_an_scrutins_groupes AS SELECT * FROM df_groupes")
 
     if not args.no_organes:
         try:

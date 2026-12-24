@@ -566,7 +566,7 @@
   $("choix-theme").addEventListener("change", (e) => charger(e.target.value));
   $("choix-leg").addEventListener("change", (e) => { etat.leg = e.target.value; ecrireAdresse(); dessiner(); });
   // section links scroll without replacing the state kept in the address
-  document.querySelector("nav").addEventListener("click", (e) => {
+  document.querySelector("nav.sections").addEventListener("click", (e) => {
     const cible = e.target.closest("a")?.getAttribute("href");
     if (!cible) return;
     e.preventDefault();

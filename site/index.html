@@ -10,16 +10,20 @@
 <header class="barre">
   <div class="barre-int">
     <span class="marque">Paroles &amp; Actes</span>
-    <label class="filtre filtre-theme">Thème
+    <nav class="onglets" aria-label="Pages">
+      <a href="index.html" aria-current="page">Thèmes</a>
+      <a href="lois.html">Lois</a>
+    </nav>
+    <label class="filtre filtre-theme"><span class="invisible">Thème</span>
       <select id="choix-theme"></select>
     </label>
-    <label class="filtre">Assemblée
+    <label class="filtre"><span class="invisible">Législature de l'Assemblée</span>
       <select id="choix-leg">
         <option value="leg17">17e législature, depuis juillet 2024</option>
         <option value="leg16">16e législature, 2022 à 2024</option>
       </select>
     </label>
-    <nav aria-label="Sections">
+    <nav class="sections" aria-label="Sections">
       <a href="#temps">Dans le temps</a>
       <a href="#medias">Médias</a>
       <a href="#groupes">Groupes</a>

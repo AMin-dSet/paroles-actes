@@ -6,6 +6,7 @@
   --filet: #e7e7e7; --axe: #c2c2c2; --accent: #257de0; --neutre: #9a9a9a;
   --fond-choisi: #eef5fd;
   --c0: #f0f0f0; --c1: #b6d5f8; --c2: #6aabf1; --c3: #2370cd; --c4: #0e3d7e;
+  --pour: #257de0; --contre: #f47230; --abstention: #a3a3a3; --sans-vote: #ececec;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -14,6 +15,7 @@
     --filet: #303030; --axe: #474747; --accent: #338ced; --neutre: #7a7a7a;
     --fond-choisi: #17263a;
     --c0: #262626; --c1: #0f4a96; --c2: #2370cd; --c3: #519ced; --c4: #b6d5f8;
+    --pour: #338ced; --contre: #e76624; --abstention: #858585; --sans-vote: #2e2e2e;
   }
 }
 * { box-sizing: border-box; }
@@ -29,14 +31,20 @@ a:hover { text-decoration-color: currentColor; }
 .barre-int { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex;
   align-items: center; gap: 10px 20px; flex-wrap: wrap; }
 .marque { font-weight: 650; white-space: nowrap; }
+/* read aloud, not shown */
+.invisible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .filtre { display: flex; align-items: center; gap: 8px; color: var(--encre2); font-size: 13px; min-width: 0; }
 select, input, button { font: inherit; color: var(--encre); background: var(--surface);
   border: 1px solid var(--axe); border-radius: 6px; padding: 5px 8px; }
 select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .filtre-theme select { font-size: 16px; font-weight: 600; border-color: var(--encre); }
-nav { margin-left: auto; display: flex; gap: 16px; font-size: 13px; }
+nav { display: flex; gap: 16px; }
 nav a { text-decoration: none; color: var(--encre2); white-space: nowrap; }
 nav a:hover { color: var(--encre); }
+.sections { margin-left: auto; font-size: 13px; }
+.onglets { font-size: 15px; gap: 18px; }
+.onglets a { padding: 4px 0; border-bottom: 2px solid transparent; }
+.onglets a[aria-current] { color: var(--encre); font-weight: 600; border-color: var(--encre); }
 
 main { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; transition: opacity .15s; }
 main.attente { opacity: .45; }
@@ -152,11 +160,92 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
   box-shadow: 0 2px 10px rgba(0, 0, 0, .14); max-width: 320px; }
 #bulle b { font-weight: 650; } #bulle div { color: var(--encre2); }
 
+/* laws: list */
+.bouton { cursor: pointer; margin-top: 14px; }
+.bouton:hover { border-color: var(--encre); }
+.bouton[aria-pressed="true"] { border-color: var(--accent); background: var(--fond-choisi); font-weight: 600; }
+.filtres { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 12px; align-items: end; }
+.filtres label { display: grid; gap: 3px; font-size: 13px; color: var(--encre2); min-width: 0; }
+.filtres input[type="search"] { width: 270px; max-width: 100%; }
+.filtres .case { display: flex; align-items: center; gap: 7px; color: var(--encre); padding-bottom: 6px; }
+#par-mois svg { display: block; width: 100%; }
+.mois { fill: var(--accent); }
+.zone { fill: transparent; cursor: pointer; }
+.zone:hover { fill: var(--encre); fill-opacity: .07; }
+.mois-lois { margin-top: 28px; }
+.mois-lois h3 { margin: 0 0 8px; }
+.lois { list-style: none; margin: 0; padding: 4px 20px; }
+.lois li { display: grid; grid-template-columns: 62px minmax(0, 1fr) 250px; gap: 4px 20px; padding: 12px 0;
+  border-top: 1px solid var(--filet); align-items: start; }
+.lois li:first-child { border-top: 0; }
+.lois time { color: var(--encre2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.lois small { display: block; color: var(--encre2); font-size: 13px; margin-top: 2px; }
+.titre-loi { font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; text-decoration: none; }
+.titre-loi:hover { text-decoration: underline; }
+.vote-resume { padding-top: 6px; }
+
+/* votes: for / abstention / against / did not vote */
+.barre-vote { display: flex; gap: 2px; height: 10px; width: 100%; }
+.barre-vote i { flex: 0 1 0; min-width: 2px; border-radius: 1px; }
+.barre-vote i:first-child { border-radius: 4px 1px 1px 4px; } .barre-vote i:last-child { border-radius: 1px 4px 4px 1px; }
+.barre-vote i:only-child { border-radius: 4px; }
+.b-p { background: var(--pour); } .b-c { background: var(--contre); }
+.b-a { background: var(--abstention); } .b-v { background: var(--sans-vote); }
+.position { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.position::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sans-vote);
+  box-shadow: inset 0 0 0 1px var(--axe); }
+.pos-p::before { background: var(--pour); box-shadow: none; } .pos-c::before { background: var(--contre); box-shadow: none; }
+.pos-a::before { background: var(--abstention); box-shadow: none; }
+.pos-x::before { background: linear-gradient(90deg, var(--pour) 50%, var(--contre) 50%); box-shadow: none; }
+
+/* laws: one law */
+#vue-loi h1 { font-size: 30px; }
+.retour { margin: 0 0 18px; font-size: 14px; }
+.retour a { text-decoration: none; } .retour a::before { content: "← "; } .retour a:hover { text-decoration: underline; }
+.liens { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; margin: 12px 0 0; }
+.resultat { font-size: 21px; margin: 0 0 10px; letter-spacing: -.005em; }
+.resultat + .barre-vote { height: 16px; margin-bottom: 12px; }
+#vote .aide { margin-bottom: 6px; }
+.votes-groupes { margin-top: 18px; }
+.votes-groupes tbody th { font-size: 14px; font-weight: 600; color: var(--encre); padding: 5px 16px 5px 0; vertical-align: middle; }
+.votes-groupes tbody th small { display: block; font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--encre2); }
+.votes-groupes td { height: 32px; } .votes-groupes .large { width: 40%; } .votes-groupes thead .nb { text-align: right; }
+.votes-groupes tbody tr:hover .barre-vote { filter: brightness(1.06); }
+.choix-vote { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; } .choix-vote .bouton { margin: 0; }
+.donnees > .libre { max-height: none; overflow: visible; }
+.defile { max-height: 420px; overflow: auto; }
+.deputes td:nth-child(n+3) { text-align: left; }
+.deputes { width: 100%; }
+.parcours { list-style: none; margin: 0; padding: 8px 20px; }
+.parcours li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 20px; padding: 9px 0; border-top: 1px solid var(--filet); }
+.parcours li:first-child { border-top: 0; }
+.parcours time { color: var(--encre2); } .parcours span { display: block; color: var(--encre2); }
+.expose { margin: 0; max-width: 78ch; } .expose p { margin: 0 0 10px; } .expose p:last-child { margin: 0; }
+.scrutins { padding: 4px 20px; }
+.scrutins details { border-top: 1px solid var(--filet); } .scrutins details:first-child { border-top: 0; }
+.scrutins summary { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 20px; padding: 10px 0; cursor: pointer; list-style: none; font-size: 14px; }
+.scrutins summary::-webkit-details-marker { display: none; }
+.scrutins summary:hover .sc-titre { text-decoration: underline; text-decoration-color: var(--axe); text-underline-offset: 2px; }
+.scrutins small { display: block; color: var(--encre2); font-size: 12.5px; }
+.sc-issue { text-align: right; } .sc-issue b { font-weight: 600; }
+.scrutins details > div { padding: 0 0 16px; }
+
 @media (max-width: 900px) {
-  nav { display: none; }
+  .sections { display: none; }
   .evenements { columns: 1; }
 }
 @media (max-width: 720px) {
+  .lois li { grid-template-columns: 1fr; } .lois { padding: 4px 12px; }
+  .parcours li { grid-template-columns: 1fr; } .parcours { padding: 8px 12px; }
+  .scrutins summary { grid-template-columns: 1fr; gap: 4px; } .sc-issue { text-align: left; }
+  .sc-issue b, .sc-issue small { display: inline; margin-right: 8px; }
+  #vue-loi h1 { font-size: 25px; }
+  .votes-groupes .large { grid-column: 1 / -1; order: 3; width: auto; } .votes-groupes tr { gap: 0 10px; }
+  .votes-groupes td.nb { text-align: left; font-size: 13px; color: var(--encre2); }
+  .votes-groupes td.nb:last-child::before { content: "cohésion "; }
+  .votes-groupes td:nth-child(2) { justify-self: end; }
+  .votes-groupes tbody th { padding: 4px 0; }
   .barre-int, main { padding-left: 16px; padding-right: 16px; }
   .marque { display: none; }
   .filtre { width: 100%; } .filtre select { flex: 1; }

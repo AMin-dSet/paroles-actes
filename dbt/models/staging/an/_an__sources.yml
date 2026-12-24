@@ -11,6 +11,8 @@ sources:
         description: Un scrutin public par ligne.
       - name: raw_an_votes
         description: Un vote nominatif par ligne (député x scrutin).
+      - name: raw_an_scrutins_groupes
+        description: Effectif de chaque groupe le jour de chaque scrutin.
       - name: raw_an_organes
         description: >
           Groupes politiques de l'Assemblée (export AMO20), y compris les groupes
