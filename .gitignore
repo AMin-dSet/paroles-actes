@@ -53,6 +53,9 @@ project.md, section 6)
 *.pdf
 *.torrent
 
+# --- graphify (graphe de connaissance du code, régénérable : graphify update .) ---
+graphify-out/
+
 # --- Éditeurs / OS ---
 .vscode/*
 !.vscode/settings.json

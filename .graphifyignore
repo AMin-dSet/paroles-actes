@@ -1,0 +1,16 @@
+# Fichiers que graphify n'indexe pas, en plus du .gitignore (qu'il respecte déjà :
+# data/, dbt/target/, .venv/, project.md... restent hors du graphe).
+
+# Configuration de l'assistant et de l'éditeur : pas du code du projet
+.claude/
+CLAUDE.md
+.vscode/
+
+# Sortie de graphify lui-même
+graphify-out/
+
+# YAML dbt et d'outillage : graphify n'en garde que les clés (name, description,
+# data_tests...), sans les valeurs ni les noms de modèles. C'est du bruit pour les
+# recherches ; le lignage dbt se lit avec `dbt ls --select +modele+`.
+dbt/**/*.yml
+.pre-commit-config.yaml
