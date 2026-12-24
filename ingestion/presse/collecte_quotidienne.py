@@ -9,7 +9,9 @@ The task starts at logon and every 12 hours after (scripts/planifier_collecte.ps
 pythonw.exe: no window). A run within --min-heures (6 by default) of the last
 successful collection is skipped, so that several logons in a day do not
 collect several times; --forcer collects anyway. The time of the last successful
-collection is kept in data/logs/derniere_collecte.txt.
+collection is kept in data/logs/derniere_collecte.txt. The DILA collection
+(ingestion/discours/collecte_dila.py) starts at the same moments: the two take
+turns on the warehouse (ingestion/common/planifie.py).
 
 Usage:
   python ingestion/presse/collecte_quotidienne.py [--min-heures 6] [--forcer]
@@ -18,18 +20,13 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
-import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-LOG_DIR = ROOT / "data" / "logs"
-BIN = ROOT / ".venv" / ("Scripts" if sys.platform == "win32" else "bin")
-PYTHON = BIN / ("python.exe" if sys.platform == "win32" else "python")
-DBT = BIN / ("dbt.exe" if sys.platform == "win32" else "dbt")
-NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+from planifie import LOG_DIR, PYTHON, ROOT, base_reservee, dbt_build, run  # noqa: E402
+
 ETAT = LOG_DIR / "derniere_collecte.txt"
 
 
@@ -44,21 +41,6 @@ def derniere_collecte(etat: Path = ETAT) -> datetime | None:
 def doit_collecter(derniere: datetime | None, maintenant: datetime, min_heures: float) -> bool:
     """Collect unless the last successful collection is less than min_heures old."""
     return derniere is None or maintenant - derniere >= timedelta(hours=min_heures)
-
-
-def run(cmd: list[str], cwd: Path, log) -> int:
-    log.write(f"\n$ {' '.join(cmd)}  (dans {cwd})\n")
-    log.flush()
-    proc = subprocess.run(
-        cmd,
-        cwd=cwd,
-        stdout=log,
-        stderr=subprocess.STDOUT,
-        env={**os.environ, "PYTHONIOENCODING": "utf-8", "NO_COLOR": "1"},
-        creationflags=NO_WINDOW,
-    )
-    log.write(f"-> code {proc.returncode}\n")
-    return proc.returncode
 
 
 def main() -> int:
@@ -77,21 +59,15 @@ def main() -> int:
             )
             return 0
         log.write(f"\n===== {now:%Y-%m-%d %H:%M:%S} collecte =====\n")
-        code_rss = run([str(PYTHON), "ingestion/presse/rss.py"], ROOT, log)
-        if code_rss == 0:
-            ETAT.write_text(now.isoformat(timespec="seconds"), encoding="utf-8")
-        code_dbt = run(
-            [
-                str(DBT),
-                "--no-version-check",
-                "--no-use-colors",
-                "build",
-                "-s",
-                "stg_presse__articles+",
-            ],
-            ROOT / "dbt",
-            log,
-        )
+        try:
+            with base_reservee(log):
+                code_rss = run([str(PYTHON), "ingestion/presse/rss.py"], ROOT, log)
+                if code_rss == 0:
+                    ETAT.write_text(now.isoformat(timespec="seconds"), encoding="utf-8")
+                code_dbt = dbt_build(["stg_presse__articles+"], log)
+        except TimeoutError as e:
+            log.write(f"échec : {e}\n")
+            return 1
         log.write(f"===== fin {datetime.now():%H:%M:%S} =====\n")
     return 1 if code_rss or code_dbt else 0
 
