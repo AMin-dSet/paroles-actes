@@ -99,9 +99,12 @@ make comptes-bluesky  # comptes candidats depuis Wikidata, vérifiés sur l'API 
 make figures    # figures HTML dans data/out : accord entre groupes, chronologie des thèmes, invités YouTube, évolution des positions
 make site       # site local : comparer médias, groupes et personnalités sur un thème (data/out/site/index.html)
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
+make graphe     # graphe du code pour l'assistant (graphify), dépendances dbt comprises
 make lint       # ruff
 make help       # liste des commandes
 ```
+
+Graphe du code (facultatif, pour les assistants de code) : `uv tool install "graphifyy[sql]==0.9.133"`, puis `make graphe`. Tout reste en local, sans LLM. Sous Windows, `winget install BurntSushi.ripgrep.MSVC` permet à `graphify callers` de revérifier ses résultats.
 
 Collecte planifiée (Windows, à l’ouverture de session puis toutes les 12 h, au plus une fois par 6 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_collecte.ps1`.
 
