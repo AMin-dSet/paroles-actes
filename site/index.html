@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paroles & Actes : un thème, plusieurs voix</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="barre-int">
+    <span class="marque">Paroles &amp; Actes</span>
+    <label class="filtre filtre-theme">Thème
+      <select id="choix-theme"></select>
+    </label>
+    <label class="filtre">Assemblée
+      <select id="choix-leg">
+        <option value="leg17">17e législature, depuis juillet 2024</option>
+        <option value="leg16">16e législature, 2022 à 2024</option>
+      </select>
+    </label>
+    <nav aria-label="Sections">
+      <a href="#temps">Dans le temps</a>
+      <a href="#medias">Médias</a>
+      <a href="#groupes">Groupes</a>
+      <a href="#personnes">Personnalités</a>
+    </nav>
+  </div>
+</header>
+
+<main id="page" aria-live="off">
+  <div class="tete">
+    <h1 id="titre"></h1>
+    <span class="badge">expérimental</span>
+    <p id="resume" class="chapo"></p>
+  </div>
+
+  <section id="temps">
+    <h2>Quand en parle-t-on ?</h2>
+    <p class="lede">Part des documents de chaque mois qui mentionnent le thème. Chaque source a sa
+      propre échelle : comparer le moment des pics, pas leur hauteur.</p>
+    <div id="chrono" class="carte"></div>
+    <ol id="evenements" class="evenements"></ol>
+    <details class="donnees" data-tableau="chrono"><summary>Voir les données</summary><div></div></details>
+  </section>
+
+  <section id="medias">
+    <h2>Quelle place dans chaque média ?</h2>
+    <p class="lede" id="lede-medias"></p>
+    <div id="table-medias" class="carte"></div>
+    <details class="donnees" data-tableau="medias"><summary>Voir les données dans le temps</summary><div></div></details>
+    <h3>Face à face</h3>
+    <p class="aide" id="aide-medias"></p>
+    <div id="face-medias" class="face"></div>
+  </section>
+
+  <section id="groupes">
+    <h2>Quelle place dans chaque groupe à l'Assemblée ?</h2>
+    <p class="lede" id="lede-groupes"></p>
+    <div id="table-groupes" class="carte"></div>
+    <details class="donnees" data-tableau="groupes"><summary>Voir les données dans le temps</summary><div></div></details>
+    <h3>Face à face</h3>
+    <p class="aide" id="aide-groupes"></p>
+    <div id="face-groupes" class="face"></div>
+  </section>
+
+  <section id="personnes">
+    <h2>Et les personnalités ?</h2>
+    <p class="lede" id="lede-personnes"></p>
+    <form id="recherche" class="recherche">
+      <label for="nom">Ajouter une personne</label>
+      <input id="nom" list="noms" autocomplete="off" placeholder="Nom">
+      <datalist id="noms"></datalist>
+      <button>Ajouter</button>
+      <span id="recherche-info" role="status"></span>
+    </form>
+    <div id="table-personnes" class="carte"></div>
+    <details class="donnees" data-tableau="personnes"><summary>Voir les données dans le temps</summary><div></div></details>
+    <h3>Face à face</h3>
+    <p class="aide" id="aide-personnes"></p>
+    <div id="face-personnes" class="face"></div>
+  </section>
+
+  <section id="methode">
+    <h2>Comment lire ces chiffres</h2>
+    <ul class="methode">
+      <li><strong>Mentionner n'est pas traiter.</strong> Un thème est repéré par une liste de mots, la
+        même pour tous. Un texte qui évoque le sujet en passant compte autant qu'un texte qui lui est consacré.</li>
+      <li><strong>Aucune mesure ne dit « pour » ou « contre ».</strong> Les mots distinctifs montrent ce
+        qu'un acteur dit plus souvent que les autres sur ce thème, parfois en citant un adversaire.</li>
+      <li><strong>La presse se lit sur un texte de même longueur</strong> : le titre et les
+        <span data-seuil="longueur_resume_comparable"></span> premiers caractères du résumé. Certains flux donnent
+        l'article entier, d'autres une phrase.</li>
+      <li><strong>Le trait horizontal est la marge d'erreur</strong> (intervalle à 95 %). Deux traits qui se
+        chevauchent largement ne permettent pas de conclure à une différence.</li>
+      <li><strong>Les listes ne sont pas des classements.</strong> Les médias sont rangés par type puis par
+        ordre alphabétique, les groupes selon leur place dans l'hémicycle.</li>
+      <li><strong>Des médias manquent</strong> : Le Figaro, Le Parisien, franceinfo, Les Échos et d'autres refusent
+        la collecte automatique. Les personnalités sans siège à l'Assemblée n'ont pas de passages en séance.</li>
+    </ul>
+    <details class="donnees"><summary>Mots qui repèrent ce thème</summary>
+      <p id="motif-note"></p><pre id="motif"></pre></details>
+    <p class="pied" id="pied"></p>
+  </section>
+</main>
+
+<div id="bulle" role="tooltip" hidden></div>
+<script src="app.js"></script>
+<script src="donnees/index.js"></script>
+</body>
+</html>

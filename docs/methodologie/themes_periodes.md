@@ -62,6 +62,8 @@ Exemple de correction apportée par les données : Fitch a abaissé la note de l
 
 « Le thème X a occupé jusqu'à N % des interventions en séance au mois M, contre P % dans les documents de l'exécutif », avec la période et la source ; ne jamais résumer une période entière par un total.
 
+Pour comparer les acteurs entre eux sur un thème (médias, groupes, personnes), voir [comparaison_acteurs.md](comparaison_acteurs.md).
+
 ## 8. Effets de publication et rétroaction
 
 - Risque de lire un pic comme « l'Assemblée a réagi à … » : la coïncidence n'est pas la causalité ; l'agenda parlementaire est aussi fixé par le gouvernement et les niches des groupes.

@@ -51,7 +51,8 @@ paroles-actes/
 │   ├── presse/
 │   ├── influence/
 │   └── common/        # http, reprises, logs, stockage brut
-├── analysis/          # figures (HTML) produites à partir des marts dbt
+├── analysis/          # figures (HTML) et données du site, produites à partir des marts dbt
+├── site/              # page du site local (HTML, CSS, JS sans dépendance)
 ├── dbt/               # transformations SQL : staging -> intermediate -> marts
 │   ├── models/
 │   └── seeds/         # référentiels : groupes, médias, thèmes, cadres
@@ -96,6 +97,7 @@ make flux       # vérifie les sites candidats : signaux juridiques et flux RSS 
 make bluesky    # posts publics des comptes Bluesky suivis (dbt/seeds/comptes_bluesky.csv)
 make comptes-bluesky  # comptes candidats depuis Wikidata, vérifiés sur l'API publique (data/out)
 make figures    # figures HTML dans data/out : accord entre groupes, chronologie des thèmes, invités YouTube, évolution des positions
+make site       # site local : comparer médias, groupes et personnalités sur un thème (data/out/site/index.html)
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
 make lint       # ruff
 make help       # liste des commandes

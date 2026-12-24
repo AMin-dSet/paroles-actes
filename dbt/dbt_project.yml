@@ -18,6 +18,21 @@ vars:
   # of an expression is flagged couverture_suffisante = false (too few stories,
   # or the media is poorly covered by Media Cloud).
   min_articles_semaine: 100
+  # Comparison of actors on a theme (docs/methodologie/comparaison_acteurs.md), same
+  # thresholds for every actor:
+  # characters of a press summary kept to compare outlets (median summary: about 250)
+  longueur_resume_comparable: 200
+  # below this many documents over the period, an actor's share is flagged
+  min_documents_acteur: 100
+  # distinctive vocabulary: articles of the outlet (or speech paragraphs of the family or
+  # person) on the theme, documents using the term, and z score (2.58 = 99 % threshold of
+  # a single comparison)
+  min_articles_vocabulaire: 10
+  min_passages_vocabulaire: 30
+  min_documents_terme: 3
+  # speeches only: documents using the term, all actors together
+  min_documents_terme_seance: 10
+  min_score_vocabulaire: 2.58
 
 models:
   paroles_actes:

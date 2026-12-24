@@ -1,0 +1,12 @@
+famille,motif,commentaire
+PCF et ultramarins (GDR),\bgdr|communiste|démocrate|républicaine?s?\b,Gauche démocrate et républicaine
+LFI,\blfi\b|insoumise?s?\b|\bnfp\b|nouveau front populaire,La France insoumise - Nouveau Front populaire
+Écologistes,écologistes?\b,Écologiste et social
+PS,socialistes?\b,Socialistes et apparentés
+LIOT,\bliot\b|^libertés$|indépendants?\b,"Libertés, indépendants, outre-mer et territoires (« outre-mer » et « territoires » gardés : ce sont aussi leurs sujets)"
+MoDem,\bmodem\b|démocrates?\b,Les Démocrates
+Renaissance,\brenaissance\b|ensemble pour,Ensemble pour la République
+Horizons,\bhorizons\b|indépendants?\b,Horizons et indépendants
+LR,^droite$|républicaine?s?\b,Droite républicaine / Les Républicains
+UDR,\budr\b|^droites$|union des droites,Union des droites pour la République
+RN,\brassemblement\b|^national$,Rassemblement national

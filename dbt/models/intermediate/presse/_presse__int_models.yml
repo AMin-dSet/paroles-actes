@@ -37,3 +37,17 @@ models:
               arguments:
                 to: ref('int_personnes')
                 field: personne_id
+  - name: int_personnes__familles
+    description: Famille politique de chaque personne (dernier groupe, sinon parti ; « non classé » si inconnue).
+    columns:
+      - name: personne_id
+        data_tests: [unique, not_null]
+  - name: int_presse__articles_themes
+    description: >
+      Thèmes de chaque article sur un texte comparable entre médias : titre et 200
+      premiers caractères du résumé (les résumés vont de 0 à 6 500 caractères selon
+      le flux).
+  - name: int_presse__citations_themes
+    description: >
+      Personnes nommées dans les articles de chaque thème, sur le même texte
+      comparable. Être nommé ne dit rien du ton ni de qui parle.
