@@ -1,10 +1,9 @@
-"""Shared by the scheduled collections (press, DILA): run a step into a log, and take
-turns on the warehouse.
+"""For the scheduled update: run a step into a log, one update at a time.
 
-DuckDB accepts one writer at a time and both tasks start at logon: the second one
-waits for the first (`base_reservee`) instead of failing on the locked file. The lock
-is held on data/logs/collecte.lock by the operating system, which releases it if the
-process dies. Commands run by hand (make build...) do not take it.
+DuckDB accepts one writer at a time: an update started while another runs (scheduled
+task and command by hand) waits for it (`base_reservee`) instead of failing on the
+locked file. The lock is held on data/logs/mise_a_jour.lock by the operating system,
+which releases it if the process dies. Other commands (make build...) do not take it.
 """
 
 from __future__ import annotations
@@ -24,8 +23,8 @@ BIN = ROOT / ".venv" / ("Scripts" if sys.platform == "win32" else "bin")
 PYTHON = BIN / ("python.exe" if sys.platform == "win32" else "python")
 DBT = BIN / ("dbt.exe" if sys.platform == "win32" else "dbt")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-VERROU = LOG_DIR / "collecte.lock"
-ATTENTE_MAX = 60 * 60  # seconds; a collection takes 8 to 16 minutes, mostly dbt
+VERROU = LOG_DIR / "mise_a_jour.lock"
+ATTENTE_MAX = 60 * 60  # seconds
 
 
 def run(cmd: list[str], cwd: Path, log: TextIO) -> int:
@@ -42,12 +41,6 @@ def run(cmd: list[str], cwd: Path, log: TextIO) -> int:
     log.write(f"-> code {proc.returncode}\n")
     log.flush()
     return proc.returncode
-
-
-def dbt_build(selection: list[str], log: TextIO) -> int:
-    """dbt build of the selected models and everything the selection asks for."""
-    cmd = [str(DBT), "--no-version-check", "--no-use-colors", "build", "-s", *selection]
-    return run(cmd, ROOT / "dbt", log)
 
 
 def _verrouiller(f: TextIO) -> bool:
@@ -71,9 +64,9 @@ def _verrouiller(f: TextIO) -> bool:
 def base_reservee(
     log: TextIO, verrou: Path = VERROU, attente_max: float = ATTENTE_MAX, pause: float = 10
 ) -> Iterator[None]:
-    """Hold the warehouse for this collection, after waiting for the other one.
+    """Hold the warehouse for this update, after waiting for the other one.
 
-    Raises TimeoutError when the other collection still runs after attente_max seconds.
+    Raises TimeoutError when the other update still runs after attente_max seconds.
     """
     verrou.parent.mkdir(parents=True, exist_ok=True)
     debut = time.monotonic()
@@ -81,9 +74,11 @@ def base_reservee(
         annonce = False
         while not _verrouiller(f):
             if time.monotonic() - debut >= attente_max:
-                raise TimeoutError(f"base occupée par l'autre collecte depuis {attente_max:g} s")
+                raise TimeoutError(
+                    f"base occupée par une autre mise à jour depuis {attente_max:g} s"
+                )
             if not annonce:
-                log.write("base occupée par l'autre collecte : attente\n")
+                log.write("base occupée par une autre mise à jour : attente\n")
                 log.flush()
                 annonce = True
             time.sleep(pause)
