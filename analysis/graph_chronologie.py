@@ -33,7 +33,7 @@ OUT_PATH = ROOT / "data" / "out" / "chronologie_themes.html"
 # validated all-pairs in both modes).
 SOURCES = [
     ("an_seance", "Assemblée (séance)", "--s1"),
-    ("dila", "Exécutif (vie-publique)", "--s2"),
+    ("dila", "Exécutif hors séance (vie-publique)", "--s2"),
     ("youtube", "YouTube", "--s3"),
 ]
 THEMES = [
@@ -232,7 +232,7 @@ details {{ margin-top:16px; }}
 </style></head><body><main><div class="card">
 <h1>Les grands thèmes dans le temps<span class="badge">expérimental</span></h1>
 <p class="lede">Part mensuelle des documents qui mentionnent chaque thème, dans trois sources :
-interventions en séance à l'Assemblée, discours et interviews de l'exécutif (vie-publique.fr),
+interventions en séance à l'Assemblée, discours et interviews de l'exécutif hors séance de l'Assemblée (vie-publique.fr),
 titres des vidéos YouTube suivies. Chaque courbe est rapportée à son propre maximum : on compare
 <strong>le calendrier des pics</strong>, pas les niveaux. De {m0:%m/%Y} à {m1:%m/%Y}.</p>
 <div class="legend">{legende}<span class="key"><svg width="16" height="16" aria-hidden="true">

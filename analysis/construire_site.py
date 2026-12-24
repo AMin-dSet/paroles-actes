@@ -46,7 +46,7 @@ OUT_DIR = ROOT / "data" / "out" / "site"
 # Curves of the chronology: same sources as analysis/graph_chronologie.py.
 SOURCES = {
     "an_seance": "Assemblée nationale, interventions en séance",
-    "dila": "Exécutif, discours et interviews (vie-publique.fr)",
+    "dila": "Exécutif, discours et interviews hors séance de l'Assemblée (vie-publique.fr)",
     "youtube": "YouTube, titres des chaînes suivies",
 }
 DEBUT = date(2022, 7, 1)

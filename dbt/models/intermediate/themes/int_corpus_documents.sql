@@ -4,7 +4,8 @@
 --   an_textes   : a text under discussion in a sitting (agenda title)
 --   an_scrutins : a public vote (title and legislative file)
 --   dila        : an executive speech, interview or communiqué (title, themes,
---                 descriptors indexed by vie-publique.fr)
+--                 descriptors indexed by vie-publique.fr), except the speeches in a
+--                 sitting of the Assemblée (int_dila__doublons_seance)
 --   youtube     : a video title
 --   presse      : a press article (title and publisher summary, RSS since 2026-12)
 --   bluesky     : a public post of a followed account (person or party), with, for a
@@ -58,6 +59,8 @@ dila as (
             array_to_string(descripteurs, ' | ')) as texte
     from {{ ref('stg_dila__discours') }}
     where date_prononciation >= date '2022-06-01'
+        -- speeches in a sitting of the Assemblée are already in an_seance
+        and discours_id not in (select discours_id from {{ ref('int_dila__doublons_seance') }})
 ),
 
 youtube as (

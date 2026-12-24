@@ -1,6 +1,17 @@
 version: 2
 
 models:
+  - name: int_dila__doublons_seance
+    description: >
+      Documents de la collection des discours publics qui sont des prises de parole
+      en séance publique de l'Assemblée, donc déjà dans les comptes rendus : le titre
+      ou la circonstance nomme l'Assemblée nationale (y compris un titre coupé par la
+      source sur « à l'Assembl… »), ce n'est pas une audition en commission, et l'un
+      des intervenants a des paragraphes en séance ce jour-là. Retirés de la source
+      dila d'int_corpus_documents. Les discours au Sénat et les auditions restent.
+    columns:
+      - name: discours_id
+        data_tests: [unique, not_null]
   - name: int_dila__discours_personnes
     description: >
       Documents de la collection des discours publics reliés à int_personnes par

@@ -76,6 +76,8 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Asymétrie** : depuis avril 2022, la collection ne suit plus que l'exécutif (Président, gouvernement, Premier ministre, Affaires étrangères). Les partis (21 777 documents de 1979 à 2022) et les syndicats ne sont plus couverts. Utile pour la parole du gouvernement (1 473 interviews dans les médias depuis juin 2024), pas pour comparer les camps.
 - Clé : le numéro de page vie-publique tiré de l'URL (toujours présent et unique). Le champ `id` de la DILA manque pour 211 documents et 104 identifiants sont partagés par deux documents.
 - Rapprochement avec `int_personnes` par le nom complet normalisé, journalistes exclus : 4 456 intervenants sur 4 700 depuis juin 2024.
+- **Doublons avec la séance** : 586 documents (6 % depuis juin 2022) sont des prises de parole en séance publique de l'Assemblée, déjà dans les comptes rendus. `int_dila__doublons_seance` les repère (titre ou circonstance nommant l'Assemblée, hors auditions, intervenant présent en séance ce jour-là) et `int_corpus_documents` les retire de la source exécutif. Voir [themes_periodes.md](methodologie/themes_periodes.md).
+- **Titres tronqués** par la source vers 250 caractères (2 489 documents depuis juin 2022 ; toujours le cas dans le fichier du 19 décembre 2026) ; la spécification de la DILA n'annonce aucune limite. Résumé (`resume`) presque jamais rempli (9 documents).
 
 ## Presse : flux RSS des médias
 
