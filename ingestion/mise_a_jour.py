@@ -6,7 +6,8 @@
      - debats  : reports of the Assemblée's sittings (17th legislature);
      - votes   : roll calls, people and mandates of the Assemblée (17th legislature);
      - dossiers: legislative files of the Assemblée (17th legislature);
-     - lois    : laws of the Journal officiel and files of Légifrance.
+     - lois    : laws of the Journal officiel and files of Légifrance;
+     - resumes : summaries of laws written by vie-publique.fr (RSS feed).
    Except for the press, the server is asked first what was last published, and nothing
    is downloaded when that publication is already loaded.
 2. If anything was loaded, `dbt build` runs once for all sources.
@@ -51,6 +52,7 @@ import an_dossiers  # noqa: E402
 import an_scrutins  # noqa: E402
 import dila_discours  # noqa: E402
 import lois_publiees  # noqa: E402
+import resumes_vie_publique  # noqa: E402
 from planifie import DBT, LOG_DIR, PYTHON, ROOT, base_reservee, run  # noqa: E402
 
 ETAT = LOG_DIR / "mise_a_jour.json"
@@ -184,6 +186,12 @@ SOURCES = (
         (),
         lambda version: ["ingestion/lois/lois_publiees.py"],
         derniere=lois_publiees.derniere_archive,
+    ),
+    Source(
+        "resumes",
+        (),
+        lambda version: ["ingestion/lois/resumes_vie_publique.py"],
+        derniere=resumes_vie_publique.derniere_version,
     ),
 )
 

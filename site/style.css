@@ -201,6 +201,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .titre-loi { font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
   overflow: hidden; text-decoration: none; }
 .titre-loi:hover { text-decoration: underline; }
+.resume-loi { margin: 4px 0 0; font-size: 14px; line-height: 1.45; }
 .vote-resume { padding-top: 6px; }
 
 /* votes: for / abstention / against / did not vote */
@@ -219,6 +220,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 
 /* laws: one law */
 #vue-loi h1 { font-size: 30px; }
+.source { margin: 8px 0 0; font-size: 13px; color: var(--encre2); }
+.faits { margin: 16px 0 0; font-size: 14px; max-width: 78ch; }
 .retour { margin: 0 0 12px; font-size: 14px; }
 .retour a { text-decoration: none; } .retour a::before { content: "← "; } .retour a:hover { text-decoration: underline; }
 .liens { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; margin: 12px 0 0; }

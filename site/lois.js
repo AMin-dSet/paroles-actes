@@ -84,7 +84,7 @@
       .filter(Boolean).map(([k, t]) => h("span", {}, h("i", { class: k }), t)));
 
   // ---------- list ----------
-  const champs = (l) => ({ numero: l[0], titre: l[1], date: l[2], accord: l[3], origine: l[4], mode: l[5], pour: l[6], contre: l[7], abst: l[8], objet: l[9] });
+  const champs = (l) => ({ numero: l[0], titre: l[1], date: l[2], accord: l[3], origine: l[4], mode: l[5], pour: l[6], contre: l[7], abst: l[8], objet: l[9], resume: l[10] });
   function filtrees() {
     const mots = sansAccent($("recherche-loi").value).split(/\s+/).filter(Boolean);
     const origine = $("filtre-origine").value;
@@ -94,7 +94,7 @@
       if (origine === "accord" ? !l.accord : origine && (l.accord || l.origine !== origine)) return false;
       // a search looks everywhere: agreements are only left out of the plain list
       if (!origine && l.accord && !mots.length) return false;
-      const texte = sansAccent(`${l.numero} ${l.titre} ${l.objet} ${dateLongue(l.date)}`);
+      const texte = sansAccent(`${l.numero} ${l.titre} ${l.objet} ${l.resume || ""} ${dateLongue(l.date)}`);
       return mots.every((m) => texte.includes(m));
     });
   }
@@ -159,6 +159,7 @@
       : h("div", { class: "vote-resume" }, h("small", {}, l.mode === "main_levee" ? "Adoptée à main levée" : "Adoptée sans vote (49.3)"));
     return h("li", {}, h("time", { datetime: l.date }, dateCourte(l.date)),
       h("div", {}, h("a", { href: adresseLoi(l.numero), class: "titre-loi" }, l.titre),
+        l.resume ? h("p", { class: "resume-loi" }, l.resume) : null,
         h("small", {}, `n° ${l.numero}, ${l.accord ? "accord international" : l.origine === "projet" ? "projet du Gouvernement" : "proposition de parlementaires"}`)),
       vote);
   }
@@ -345,10 +346,24 @@
     return mois < 24 ? `${mois} mois` : `${nf.format(Math.round(mois / 6) / 2)} ans`;
   }
 
+  // The statement of the authors: folded under a line when a summary already says what the
+  // law does, open otherwise
+  function sectionMotifs(loi, replie) {
+    const dossier = lien(loi.urls.an, "dossier de l'Assemblée");
+    if (!loi.expose.length && replie) return null;
+    const titre = h("h2", {}, "Pourquoi cette loi, selon ses auteurs");
+    if (!loi.expose.length) return h("section", { id: "motifs" }, titre, h("p", { class: "lede" }, "L'exposé des motifs n'est pas dans les données ouvertes de Légifrance pour cette loi. Il se lit dans le ", dossier, "."));
+    const expose = [h("blockquote", { class: "expose carte" }, loi.expose.map((p) => h("p", {}, p))),
+      loi.expose_coupe ? h("p", { class: "aide" }, "La suite se lit dans le ", dossier, ".") : null];
+    return h("section", { id: "motifs" }, titre,
+      h("p", { class: "lede" }, `Début de l'exposé des motifs, écrit par ${loi.origine === "projet" ? "le Gouvernement" : "les auteurs de la proposition"} pour défendre le texte déposé. La loi votée peut en différer.`),
+      replie ? h("details", { class: "donnees" }, h("summary", {}, "Lire l'exposé des motifs"), h("div", { class: "libre" }, expose)) : expose);
+  }
+
   function dessinerLoi(loi) {
     document.title = `${loi.titre} : Paroles & Actes`;
     const auteurs = loi.auteurs.map(([nom, g]) => (g ? `${nom} (${g})` : nom));
-    const signataires = auteurs.length > 3 ? `${auteurs.slice(0, 2).join(", ")} et ${auteurs.length - 2} autres` : auteurs.join(", ").replace(/, ([^,]*)$/, " et $1");
+    const signataires = auteurs.length > 3 ? `${auteurs.slice(0, 2).join(", ")} et ${auteurs.length - 2} autres` : [auteurs.slice(0, -1).join(", "), auteurs.at(-1)].filter(Boolean).join(" et ");
     const origine = loi.origine === "projet" ? "Projet de loi du Gouvernement" : `Proposition de loi${auteurs.length ? ` de ${signataires}` : " de parlementaires"}`;
     const final = loi.scrutins.find((x) => x[0] === loi.final);
     const adoption = loi.mode === "scrutin" && final
@@ -356,10 +371,16 @@
       : loi.mode === "main_levee" ? `adoptée par l'Assemblée à main levée le ${dateLongue(loi.decision)}`
         : `considérée comme adoptée sans vote par l'Assemblée le ${dateLongue(loi.decision)} (article 49.3)`;
     const u = loi.urls;
+    const faits = `Loi n° ${loi.numero} du ${dateLongue(loi.date)}. ${origine}, ${adoption}.`;
+    const resume = loi.resume && { texte: loi.resume[0], url: loi.resume[1], date: loi.resume[2], avant: loi.resume[3] };
     $("vue-loi").replaceChildren(
       h("div", { class: "tete cartel" }, h("p", { class: "retour" }, h("a", { href: "#" }, "Toutes les lois")), h("h1", {}, loi.titre), h("span", { class: "badge" }, "expérimental"),
-        h("p", { class: "chapo" }, `Loi n° ${loi.numero} du ${dateLongue(loi.date)}. ${origine}, ${adoption}.`),
-        h("p", { class: "liens" }, [["Texte de la loi (Légifrance)", u.legifrance], ["Dossier de l'Assemblée", u.an], ["Dossier du Sénat", u.senat], ["Explication de vie-publique.fr", u.vie_publique]]
+        resume
+          ? [h("p", { class: "chapo" }, resume.texte),
+            h("p", { class: "source" }, `Résumé de vie-publique.fr${resume.date ? `, ${dateLongue(resume.date)}` : ""}${resume.avant ? ", écrit avant la promulgation" : ""}. `, lien(resume.url, "Lire leur explication complète")),
+            h("p", { class: "faits" }, faits)]
+          : h("p", { class: "chapo" }, faits),
+        h("p", { class: "liens" }, [["Texte de la loi (Légifrance)", u.legifrance], ["Dossier de l'Assemblée", u.an], ["Dossier du Sénat", u.senat], ["Explication de vie-publique.fr", resume ? null : u.vie_publique]]
           .filter(([, url]) => hote(url)).map(([t, url]) => lien(url, t))),
         ...loi.evenements.map(([nom, , themes]) => h("p", { class: "aide" }, `Dans la chronologie du site : ${nom}. `,
           h("a", { href: `index.html#theme=${encodeURIComponent(themes[0])}` }, "Voir le thème"), "."))),
@@ -370,12 +391,7 @@
           const [quoi, detail] = phraseEtape(e, loi);
           return h("li", {}, h("time", { datetime: e[0] }, dateLongue(e[0])), h("div", {}, h("strong", {}, quoi), detail ? h("span", {}, detail) : null));
         }))),
-      h("section", { id: "motifs" }, h("h2", {}, "Pourquoi cette loi, selon ses auteurs"),
-        ...(loi.expose.length
-          ? [h("p", { class: "lede" }, `Début de l'exposé des motifs, écrit par ${loi.origine === "projet" ? "le Gouvernement" : "les auteurs de la proposition"} pour défendre le texte déposé. La loi votée peut en différer.`),
-            h("blockquote", { class: "expose carte" }, loi.expose.map((p) => h("p", {}, p))),
-            loi.expose_coupe ? h("p", { class: "aide" }, "La suite se lit dans le ", lien(u.an, "dossier de l'Assemblée"), ".") : null]
-          : [h("p", { class: "lede" }, "L'exposé des motifs n'est pas dans les données ouvertes de Légifrance pour cette loi. Il se lit dans le ", lien(u.an, "dossier de l'Assemblée"), ".")])),
+      sectionMotifs(loi, Boolean(resume)) || "",
       sectionScrutins(loi) || "",
     );
   }
@@ -411,7 +427,7 @@
       const n = (f) => ix.lois.filter(f).length;
       $("chapo-liste").textContent = `${nombre(ix.lois.length)} lois promulguées depuis juillet 2022, et ce que l'Assemblée en a voté : `
         + `${n((l) => l[5] === "scrutin")} par scrutin public, ${n((l) => l[5] === "main_levee")} à main levée, ${n((l) => l[5] === "article_49_3")} sans vote, par l'article 49.3.`;
-      $("pied").textContent = `Page générée le ${dateLongue(ix.genere)}, scrutins jusqu'au ${dateLongue(ix.dernier_scrutin)}. Sources : Assemblée nationale (open data, Licence Ouverte), DILA (Journal officiel et dossiers législatifs de Légifrance, Licence Ouverte 2.0). Méthode : docs/methodologie/lois.md.`;
+      $("pied").textContent = `Page générée le ${dateLongue(ix.genere)}, scrutins jusqu'au ${dateLongue(ix.dernier_scrutin)}. Sources : Assemblée nationale (open data, Licence Ouverte), DILA (Journal officiel, dossiers législatifs de Légifrance et résumés de vie-publique.fr, Licence Ouverte 2.0). Méthode : docs/methodologie/lois.md.`;
       naviguer();
     },
     loi(d) {

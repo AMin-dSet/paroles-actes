@@ -70,7 +70,8 @@ def construire_lois(
                   l.mode_adoption, l.date_decision, l.chambre_decision, l.scrutin_final,
                   s.nb_pour, s.nb_contre, s.nb_abstentions, l.n_scrutins, l.n_amendements,
                   l.url_legifrance, l.url_dossier_an, l.url_dossier_senat,
-                  l.expose_motifs, cast(l.liens as varchar), l.titre_dossier
+                  l.expose_motifs, cast(l.liens as varchar), l.titre_dossier,
+                  l.resume, l.resume_url, l.resume_date, l.resume_avant_promulgation
            from mart_lois l left join mart_lois_scrutins s on s.scrutin_uid = l.scrutin_final
            order by l.date_loi desc, cast(split_part(l.numero, '-', 2) as integer) desc"""
     )
@@ -153,9 +154,9 @@ def construire_lois(
             "genere": date.today(),
             "dernier_scrutin": q("select max(date_scrutin) from stg_an__scrutins")[0][0],
             # number, title, date, international agreement, origin, adoption, for, against,
-            # abstentions, words to search
+            # abstentions, words to search, summary
             "lois": [
-                [x[0], x[1], x[3], int(x[5]), x[6], x[9], x[13], x[14], x[15], mots(x)]
+                [x[0], x[1], x[3], int(x[5]), x[6], x[9], x[13], x[14], x[15], mots(x), x[24]]
                 for x in lois
             ],
         },
@@ -206,6 +207,8 @@ def construire_lois(
                     "senat": x[20],
                     **liens_utiles(x[22]),
                 },
+                # summary of vie-publique.fr: text, address, date, written before the law passed
+                "resume": list(x[24:28]) if x[24] else None,
                 "etapes": etapes[numero],
                 "evenements": [
                     [nom, jour, (t or "").split("|")] for nom, jour, t in evenements[numero]

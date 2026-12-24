@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Statut | **expérimental** |
-| Version | 0.1 |
-| Modèles dbt | `mart_lois`, `mart_lois_scrutins`, `mart_lois_votes_groupes` (avec `int_lois`, `int_lois__etapes`, `int_lois__scrutins`) |
+| Version | 0.2 |
+| Modèles dbt | `mart_lois`, `mart_lois_scrutins`, `mart_lois_votes_groupes` (avec `int_lois`, `int_lois__etapes`, `int_lois__scrutins`, `int_lois__resumes`) |
 | Page | onglet « Lois » du site (`site/lois.html`, données : `analysis/construire_lois.py`) |
 | Dernière mise à jour | 2026-12-24 |
 
@@ -14,7 +14,7 @@ Pour chaque loi promulguée depuis juillet 2022 : d'où vient-elle, par quelles 
 
 ## 2. Quelles lois
 
-Toutes les lois promulguées depuis le 1er juillet 2022 (début de la 16e législature à peu près, comme le reste du site) : 312 au 24 décembre 2026, dont 82 qui approuvent un accord international. Trois sources officielles se complètent :
+Toutes les lois promulguées depuis le 1er juillet 2022 (début de la 16e législature à peu près, comme le reste du site) : 312 au 24 décembre 2026, dont 83 qui approuvent un accord international. Trois sources officielles se complètent :
 
 | Source | Apport | Limite |
 |---|---|---|
@@ -26,6 +26,15 @@ Toutes les lois promulguées depuis le 1er juillet 2022 (début de la 16e légis
 
 **Titre affiché.** Titre officiel sans « visant à » ; ce n'est pas un nom d'usage. Les noms d'usage de la chronologie du site (« Loi Duplomb ») servent à la recherche.
 
+**Résumé.** Deux ou trois phrases écrites par vie-publique.fr (DILA), reprises mot pour mot, avec leur date et le lien vers l'explication complète. 217 lois en ont un, dont 206 des 229 hors accords internationaux (90 %) ; vie-publique.fr laisse de côté des textes surtout techniques (ratifications d'ordonnances, prorogations). Le résumé est trouvé par la première règle qui s'applique (`int_lois__resumes`) :
+
+| Règle | Lois | Contrôle |
+|---|---|---|
+| Légifrance renvoie à la page du résumé | 147 | la date écrite dans le titre du résumé est celle de la loi (test `assert_lois_resumes_de_la_bonne_loi`) |
+| même date, et au moins 70 % des mots du titre officiel | 70 | les 70 paires de titres relues le 2026-12-24 : aucune erreur |
+
+Un projet garde son numéro sur vie-publique.fr quand il devient une loi, et son résumé est alors réécrit. Si le site ne connaît encore que l'ancien, la page l'indique (« écrit avant la promulgation »). Au 24 décembre 2026, aucun n'est dans ce cas.
+
 ## 3. Comment l'Assemblée a adopté la loi
 
 Dernière décision de l'Assemblée (ou du Congrès, pour une révision de la Constitution) :
@@ -33,7 +42,7 @@ Dernière décision de l'Assemblée (ou du Congrès, pour une révision de la Co
 | Mode | Lois | Sens |
 |---|---|---|
 | Scrutin public | 222 | vote de chaque député enregistré |
-| Main levée | 81, dont 60 accords internationaux | résultat seul : aucun décompte n'existe |
+| Main levée | 81, dont 61 accords internationaux | résultat seul : aucun décompte n'existe |
 | Article 49, alinéa 3 | 9 | adoptée sans vote |
 
 Une adoption à main levée ne dit rien de l'ampleur du soutien : ne pas la lire comme une unanimité.
@@ -60,11 +69,12 @@ Contrôle : la somme des groupes égale le total officiel, à 2 voix près, pour
 - **Sénat** : étapes et résultats seulement, pas les votes des sénateurs.
 - **Lois promulguées seulement** : un texte rejeté ou en cours d'examen n'apparaît pas. La page ne dit donc rien des propositions qui échouent.
 - **Un vote sur l'ensemble** ne dit pas ce qu'un groupe pense de chaque mesure ; les scrutins sur les amendements, listés en dessous, sont un complément partiel, car la plupart des amendements sont votés à main levée.
-- **Exposé des motifs** : écrit par les auteurs pour défendre leur texte, avant toute modification. Il est cité tel quel, sans résumé, et manque pour 98 lois hors accords internationaux.
-- Aucune analyse du contenu des lois n'est faite ici.
+- **Exposé des motifs** : écrit par les auteurs pour défendre leur texte, avant toute modification. Il est cité tel quel, replié sous une ligne quand la loi a un résumé, et manque pour 97 lois hors accords internationaux. 12 lois n'ont ni l'un ni l'autre.
+- **Résumés** : le choix des mots et des mesures citées est celui de vie-publique.fr, site d'information de l'État. Aucune analyse du contenu des lois n'est faite ici.
 
 ## 7. Historique
 
 | Version | Date | Changement |
 |---|---|---|
+| 0.2 | 2026-12-24 | Résumés de vie-publique.fr. Une loi de 2024 au titre mal lu est reconnue comme accord international (82 → 83). |
 | 0.1 | 2026-12-24 | Première version : 312 lois, parcours, votes des groupes et des députés. |

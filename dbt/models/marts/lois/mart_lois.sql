@@ -75,6 +75,10 @@ select
     l.url_dossier_an,
     l.url_dossier_senat,
     l.titre_dossier,
+    r.resume,
+    r.url as resume_url,
+    r.date_maj as resume_date,
+    r.avant_promulgation as resume_avant_promulgation,
     l.expose_motifs,
     l.liens
 from {{ ref('int_lois') }} as l
@@ -82,3 +86,4 @@ left join decisions as d using (numero)
 left join ensembles as e on l.numero = e.numero and d.date_etape = e.date_scrutin
 left join comptes as c on l.numero = c.numero
 left join depots as p on l.numero = p.numero
+left join {{ ref('int_lois__resumes') }} as r on l.numero = r.numero

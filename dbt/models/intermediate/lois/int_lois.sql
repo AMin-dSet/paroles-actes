@@ -78,9 +78,9 @@ titres as (
         case x.rang when 1 then 'promulgation' when 2 then 'legifrance' when 3 then 'travaux' end
             as lien_dossier,
         -- what follows the number and the date: "visant à …", "relative à …", "de finances …"
-        trim(coalesce(
-            regexp_replace(coalesce(j.titre, o.titre), '^.*?n° ?\d{4}-\d+ du \d{1,2}(er)? \S+ \d{4}\s*', '', 'i'),
-            d.loi_titre
+        trim(regexp_replace(
+            coalesce(j.titre, o.titre, d.loi_titre),
+            '^.*?n° ?\d{4}-\d+ du \d{1,2}(er)? \S+ \d{4}\s*', '', 'i'
         )) as objet,
         coalesce(j.titre, o.titre) as titre_source,
         o.expose_motifs,
