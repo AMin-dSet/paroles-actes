@@ -1,14 +1,18 @@
 etiquette,famille,ordre,source
 GDR,PCF et ultramarins (GDR),1,groupe AN Gauche démocrate et républicaine
+GDR-NUPES,PCF et ultramarins (GDR),1,groupe AN 16e législature (devient GDR)
 CRCPO,PCF et ultramarins (GDR),1,groupe Sénat Communiste républicain citoyen et écologiste - Kanaky
 Parti communiste français,PCF et ultramarins (GDR),1,parti du groupe GDR
 LFI-NFP,LFI,2,groupe AN La France insoumise - NFP
+LFI-NUPES,LFI,2,groupe AN 16e législature (devient LFI-NFP)
 La France insoumise,LFI,2,parti du groupe LFI-NFP
 La France Insoumise,LFI,2,parti du groupe LFI-NFP (graphie AMO)
 ECOS,Écologistes,3,groupe AN Écologiste et social
+ECOLO,Écologistes,3,groupe AN 16e législature (devient ECOS)
 GESTP,Écologistes,3,groupe Sénat Écologiste - Solidarité et Territoires
 Les Écologistes,Écologistes,3,parti des groupes ECOS et GEST
 SOC,PS,4,groupe AN Socialistes et apparentés
+SOC-A,PS,4,groupe AN 16e législature à partir d'octobre 2023 (devient SOC)
 SOCPO,PS,4,groupe Sénat Socialiste
 Parti socialiste,PS,4,parti des groupes SOC
 LIOT,LIOT,5,groupe AN Libertés indépendants outre-mer et territoires
@@ -16,12 +20,14 @@ RDSEP,RDSE (Sénat),6,groupe Sénat Rassemblement démocratique et social europ�
 UCPOL,Union centriste (Sénat),7,groupe Sénat Union centriste
 DEM,MoDem,8,groupe AN Les Démocrates
 EPR,Renaissance,9,groupe AN Ensemble pour la République
+RE,Renaissance,9,groupe AN 16e législature (devient EPR)
 LREMP,Renaissance,9,groupe Sénat RDPI (code AMO LREMP)
 Renaissance,Renaissance,9,parti du groupe EPR
 HOR,Horizons,10,groupe AN Horizons et indépendants
 RTLIP,Horizons,10,groupe Sénat Les Indépendants - République et Territoires (rattachement Horizons dans AMO)
 Horizons,Horizons,10,parti du groupe HOR
 DR,LR,11,groupe AN Droite républicaine
+LR,LR,11,groupe AN 16e législature (devient DR)
 UMPPO,LR,11,groupe Sénat Les Républicains
 Les Républicains,LR,11,parti des groupes DR et LR
 UDR,UDR,12,groupe AN Union des droites pour la République

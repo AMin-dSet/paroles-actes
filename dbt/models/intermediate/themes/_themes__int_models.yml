@@ -15,3 +15,22 @@ models:
                 values: [an_seance, an_textes, an_scrutins, dila, youtube, presse, bluesky]
   - name: int_documents_themes
     description: Thèmes (seed themes) mentionnés par chaque document, mêmes règles pour toutes les sources.
+  - name: int_evenements
+    description: >
+      Événements du seed, avec le document vers lequel pointe leur lien « source »
+      (lien_type, lien_ref). Un texte débattu (an_texte) renvoie au compte rendu de
+      la première séance du jour où il était à l'ordre du jour ; les autres
+      références sont leur propre lien.
+  - name: int_acteurs__documents
+    description: >
+      Auteur de chaque document comparable entre acteurs : média (articles), famille
+      politique (paragraphes du groupe ce jour-là, ministres à part), personne.
+  - name: int_acteurs__documents_themes
+    description: Les mêmes lignes, limitées aux documents qui mentionnent chaque thème.
+  - name: int_documents_termes
+    description: >
+      Mots et expressions de chaque document qui mentionne au moins un thème (une ligne
+      par document et terme), sans les mots du seed mots_vides ni les termes rares.
+    columns:
+      - name: terme
+        data_tests: [not_null]

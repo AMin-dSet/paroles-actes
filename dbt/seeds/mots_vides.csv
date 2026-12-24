@@ -1,0 +1,874 @@
+mot,categorie
+le,article et déterminant
+la,article et déterminant
+les,article et déterminant
+l,article et déterminant
+un,article et déterminant
+une,article et déterminant
+des,article et déterminant
+de,article et déterminant
+du,article et déterminant
+d,article et déterminant
+au,article et déterminant
+aux,article et déterminant
+ce,article et déterminant
+cet,article et déterminant
+cette,article et déterminant
+ces,article et déterminant
+mon,article et déterminant
+ma,article et déterminant
+mes,article et déterminant
+ton,article et déterminant
+ta,article et déterminant
+tes,article et déterminant
+son,article et déterminant
+sa,article et déterminant
+ses,article et déterminant
+notre,article et déterminant
+nos,article et déterminant
+votre,article et déterminant
+vos,article et déterminant
+leur,article et déterminant
+leurs,article et déterminant
+quel,article et déterminant
+quelle,article et déterminant
+quels,article et déterminant
+quelles,article et déterminant
+chaque,article et déterminant
+plusieurs,article et déterminant
+certains,article et déterminant
+certaines,article et déterminant
+certain,article et déterminant
+certaine,article et déterminant
+aucun,article et déterminant
+aucune,article et déterminant
+nul,article et déterminant
+nulle,article et déterminant
+tel,article et déterminant
+telle,article et déterminant
+tels,article et déterminant
+telles,article et déterminant
+quelque,article et déterminant
+quelques,article et déterminant
+tout,article et déterminant
+toute,article et déterminant
+tous,article et déterminant
+toutes,article et déterminant
+autre,article et déterminant
+autres,article et déterminant
+même,article et déterminant
+mêmes,article et déterminant
+divers,article et déterminant
+diverses,article et déterminant
+je,pronom
+j,pronom
+me,pronom
+m,pronom
+moi,pronom
+tu,pronom
+te,pronom
+t,pronom
+toi,pronom
+il,pronom
+elle,pronom
+on,pronom
+se,pronom
+s,pronom
+soi,pronom
+nous,pronom
+vous,pronom
+ils,pronom
+elles,pronom
+eux,pronom
+lui,pronom
+en,pronom
+y,pronom
+qui,pronom
+que,pronom
+qu,pronom
+quoi,pronom
+dont,pronom
+où,pronom
+celui,pronom
+celle,pronom
+ceux,pronom
+celles,pronom
+ceci,pronom
+cela,pronom
+ça,pronom
+c,pronom
+rien,pronom
+personne,pronom
+quiconque,pronom
+chacun,pronom
+chacune,pronom
+autrui,pronom
+lequel,pronom
+laquelle,pronom
+lesquels,pronom
+lesquelles,pronom
+duquel,pronom
+auquel,pronom
+auxquels,pronom
+auxquelles,pronom
+desquels,pronom
+desquelles,pronom
+quelqu,pronom
+à,préposition et conjonction
+a,préposition et conjonction
+dans,préposition et conjonction
+par,préposition et conjonction
+pour,préposition et conjonction
+sur,préposition et conjonction
+sous,préposition et conjonction
+avec,préposition et conjonction
+sans,préposition et conjonction
+entre,préposition et conjonction
+vers,préposition et conjonction
+chez,préposition et conjonction
+contre,préposition et conjonction
+depuis,préposition et conjonction
+pendant,préposition et conjonction
+avant,préposition et conjonction
+après,préposition et conjonction
+jusque,préposition et conjonction
+jusqu,préposition et conjonction
+dès,préposition et conjonction
+hors,préposition et conjonction
+selon,préposition et conjonction
+malgré,préposition et conjonction
+envers,préposition et conjonction
+parmi,préposition et conjonction
+et,préposition et conjonction
+ou,préposition et conjonction
+ni,préposition et conjonction
+mais,préposition et conjonction
+or,préposition et conjonction
+donc,préposition et conjonction
+car,préposition et conjonction
+si,préposition et conjonction
+comme,préposition et conjonction
+quand,préposition et conjonction
+lorsque,préposition et conjonction
+lorsqu,préposition et conjonction
+puisque,préposition et conjonction
+puisqu,préposition et conjonction
+parce,préposition et conjonction
+quoique,préposition et conjonction
+quoiqu,préposition et conjonction
+afin,préposition et conjonction
+tandis,préposition et conjonction
+alors,préposition et conjonction
+ainsi,préposition et conjonction
+concernant,préposition et conjonction
+face,préposition et conjonction
+lors,préposition et conjonction
+via,préposition et conjonction
+voire,préposition et conjonction
+ne,adverbe
+n,adverbe
+pas,adverbe
+plus,adverbe
+moins,adverbe
+très,adverbe
+trop,adverbe
+peu,adverbe
+beaucoup,adverbe
+bien,adverbe
+mal,adverbe
+aussi,adverbe
+encore,adverbe
+déjà,adverbe
+toujours,adverbe
+jamais,adverbe
+souvent,adverbe
+parfois,adverbe
+ici,adverbe
+là,adverbe
+là-bas,adverbe
+ailleurs,adverbe
+hier,adverbe
+aujourd,adverbe
+hui,adverbe
+demain,adverbe
+maintenant,adverbe
+ensuite,adverbe
+enfin,adverbe
+puis,adverbe
+surtout,adverbe
+seulement,adverbe
+notamment,adverbe
+vraiment,adverbe
+tellement,adverbe
+assez,adverbe
+tant,adverbe
+autant,adverbe
+non,adverbe
+oui,adverbe
+certes,adverbe
+cependant,adverbe
+pourtant,adverbe
+toutefois,adverbe
+néanmoins,adverbe
+également,adverbe
+simplement,adverbe
+effectivement,adverbe
+évidemment,adverbe
+absolument,adverbe
+précisément,adverbe
+finalement,adverbe
+justement,adverbe
+particulièrement,adverbe
+totalement,adverbe
+largement,adverbe
+réellement,adverbe
+clairement,adverbe
+bientôt,adverbe
+tard,adverbe
+tôt,adverbe
+presque,adverbe
+environ,adverbe
+plutôt,adverbe
+désormais,adverbe
+aussitôt,adverbe
+combien,adverbe
+comment,adverbe
+pourquoi,adverbe
+quasiment,adverbe
+actuellement,adverbe
+malheureusement,adverbe
+naturellement,adverbe
+probablement,adverbe
+véritablement,adverbe
+uniquement,adverbe
+exactement,adverbe
+complètement,adverbe
+tout-à-fait,adverbe
+être,auxiliaire et verbe courant
+est,auxiliaire et verbe courant
+sont,auxiliaire et verbe courant
+suis,auxiliaire et verbe courant
+es,auxiliaire et verbe courant
+sommes,auxiliaire et verbe courant
+êtes,auxiliaire et verbe courant
+était,auxiliaire et verbe courant
+étaient,auxiliaire et verbe courant
+étais,auxiliaire et verbe courant
+étions,auxiliaire et verbe courant
+sera,auxiliaire et verbe courant
+seront,auxiliaire et verbe courant
+serait,auxiliaire et verbe courant
+seraient,auxiliaire et verbe courant
+soit,auxiliaire et verbe courant
+soient,auxiliaire et verbe courant
+fut,auxiliaire et verbe courant
+furent,auxiliaire et verbe courant
+été,auxiliaire et verbe courant
+étant,auxiliaire et verbe courant
+avoir,auxiliaire et verbe courant
+ai,auxiliaire et verbe courant
+as,auxiliaire et verbe courant
+avons,auxiliaire et verbe courant
+avez,auxiliaire et verbe courant
+ont,auxiliaire et verbe courant
+avait,auxiliaire et verbe courant
+avaient,auxiliaire et verbe courant
+avais,auxiliaire et verbe courant
+avions,auxiliaire et verbe courant
+aura,auxiliaire et verbe courant
+auront,auxiliaire et verbe courant
+aurait,auxiliaire et verbe courant
+auraient,auxiliaire et verbe courant
+ait,auxiliaire et verbe courant
+aient,auxiliaire et verbe courant
+eu,auxiliaire et verbe courant
+eue,auxiliaire et verbe courant
+eus,auxiliaire et verbe courant
+ayant,auxiliaire et verbe courant
+aurez,auxiliaire et verbe courant
+aurons,auxiliaire et verbe courant
+serez,auxiliaire et verbe courant
+serons,auxiliaire et verbe courant
+faire,auxiliaire et verbe courant
+fait,auxiliaire et verbe courant
+faites,auxiliaire et verbe courant
+font,auxiliaire et verbe courant
+faisons,auxiliaire et verbe courant
+faisait,auxiliaire et verbe courant
+fera,auxiliaire et verbe courant
+feront,auxiliaire et verbe courant
+ferait,auxiliaire et verbe courant
+fasse,auxiliaire et verbe courant
+faits,auxiliaire et verbe courant
+faite,auxiliaire et verbe courant
+faisant,auxiliaire et verbe courant
+aller,auxiliaire et verbe courant
+va,auxiliaire et verbe courant
+vont,auxiliaire et verbe courant
+vais,auxiliaire et verbe courant
+allons,auxiliaire et verbe courant
+allez,auxiliaire et verbe courant
+allait,auxiliaire et verbe courant
+ira,auxiliaire et verbe courant
+iront,auxiliaire et verbe courant
+aille,auxiliaire et verbe courant
+peut,auxiliaire et verbe courant
+peuvent,auxiliaire et verbe courant
+peux,auxiliaire et verbe courant
+pouvons,auxiliaire et verbe courant
+pouvez,auxiliaire et verbe courant
+pouvait,auxiliaire et verbe courant
+pourrait,auxiliaire et verbe courant
+pourraient,auxiliaire et verbe courant
+pourra,auxiliaire et verbe courant
+pourront,auxiliaire et verbe courant
+pu,auxiliaire et verbe courant
+puisse,auxiliaire et verbe courant
+puissent,auxiliaire et verbe courant
+devoir,auxiliaire et verbe courant
+doit,auxiliaire et verbe courant
+doivent,auxiliaire et verbe courant
+dois,auxiliaire et verbe courant
+devons,auxiliaire et verbe courant
+devez,auxiliaire et verbe courant
+devait,auxiliaire et verbe courant
+devrait,auxiliaire et verbe courant
+devraient,auxiliaire et verbe courant
+devra,auxiliaire et verbe courant
+dû,auxiliaire et verbe courant
+vouloir,auxiliaire et verbe courant
+veut,auxiliaire et verbe courant
+veulent,auxiliaire et verbe courant
+veux,auxiliaire et verbe courant
+voulons,auxiliaire et verbe courant
+voulez,auxiliaire et verbe courant
+voulait,auxiliaire et verbe courant
+voudrais,auxiliaire et verbe courant
+voudrait,auxiliaire et verbe courant
+savoir,auxiliaire et verbe courant
+sait,auxiliaire et verbe courant
+savent,auxiliaire et verbe courant
+sais,auxiliaire et verbe courant
+savons,auxiliaire et verbe courant
+savez,auxiliaire et verbe courant
+dire,auxiliaire et verbe courant
+dit,auxiliaire et verbe courant
+disent,auxiliaire et verbe courant
+dis,auxiliaire et verbe courant
+disons,auxiliaire et verbe courant
+dites,auxiliaire et verbe courant
+disait,auxiliaire et verbe courant
+disant,auxiliaire et verbe courant
+falloir,auxiliaire et verbe courant
+faut,auxiliaire et verbe courant
+faudra,auxiliaire et verbe courant
+faudrait,auxiliaire et verbe courant
+fallait,auxiliaire et verbe courant
+voir,auxiliaire et verbe courant
+vois,auxiliaire et verbe courant
+voit,auxiliaire et verbe courant
+voient,auxiliaire et verbe courant
+voyons,auxiliaire et verbe courant
+voyez,auxiliaire et verbe courant
+vu,auxiliaire et verbe courant
+mettre,auxiliaire et verbe courant
+met,auxiliaire et verbe courant
+mettent,auxiliaire et verbe courant
+mis,auxiliaire et verbe courant
+mettons,auxiliaire et verbe courant
+mettez,auxiliaire et verbe courant
+prendre,auxiliaire et verbe courant
+prend,auxiliaire et verbe courant
+prennent,auxiliaire et verbe courant
+pris,auxiliaire et verbe courant
+prenez,auxiliaire et verbe courant
+prenons,auxiliaire et verbe courant
+venir,auxiliaire et verbe courant
+vient,auxiliaire et verbe courant
+viennent,auxiliaire et verbe courant
+venu,auxiliaire et verbe courant
+venons,auxiliaire et verbe courant
+donner,auxiliaire et verbe courant
+donne,auxiliaire et verbe courant
+donné,auxiliaire et verbe courant
+donnent,auxiliaire et verbe courant
+croire,auxiliaire et verbe courant
+crois,auxiliaire et verbe courant
+croit,auxiliaire et verbe courant
+croyez,auxiliaire et verbe courant
+penser,auxiliaire et verbe courant
+pense,auxiliaire et verbe courant
+pensez,auxiliaire et verbe courant
+pensent,auxiliaire et verbe courant
+trouver,auxiliaire et verbe courant
+trouve,auxiliaire et verbe courant
+trouvent,auxiliaire et verbe courant
+trouvez,auxiliaire et verbe courant
+parler,auxiliaire et verbe courant
+parle,auxiliaire et verbe courant
+parlez,auxiliaire et verbe courant
+parlent,auxiliaire et verbe courant
+parlons,auxiliaire et verbe courant
+passer,auxiliaire et verbe courant
+passe,auxiliaire et verbe courant
+passé,auxiliaire et verbe courant
+rester,auxiliaire et verbe courant
+reste,auxiliaire et verbe courant
+restent,auxiliaire et verbe courant
+demander,auxiliaire et verbe courant
+demande,auxiliaire et verbe courant
+demandent,auxiliaire et verbe courant
+demandez,auxiliaire et verbe courant
+demandé,auxiliaire et verbe courant
+tenir,auxiliaire et verbe courant
+tient,auxiliaire et verbe courant
+tiens,auxiliaire et verbe courant
+tenez,auxiliaire et verbe courant
+permettre,auxiliaire et verbe courant
+permet,auxiliaire et verbe courant
+permettent,auxiliaire et verbe courant
+permettra,auxiliaire et verbe courant
+permis,auxiliaire et verbe courant
+rappeler,auxiliaire et verbe courant
+rappelle,auxiliaire et verbe courant
+rappelez,auxiliaire et verbe courant
+rappelé,auxiliaire et verbe courant
+souhaiter,auxiliaire et verbe courant
+souhaite,auxiliaire et verbe courant
+souhaitons,auxiliaire et verbe courant
+souhaitez,auxiliaire et verbe courant
+évoqué,auxiliaire et verbe courant
+évoquer,auxiliaire et verbe courant
+agit,auxiliaire et verbe courant
+agissait,auxiliaire et verbe courant
+entendre,auxiliaire et verbe courant
+entends,auxiliaire et verbe courant
+entendu,auxiliaire et verbe courant
+comprendre,auxiliaire et verbe courant
+comprends,auxiliaire et verbe courant
+compris,auxiliaire et verbe courant
+regarder,auxiliaire et verbe courant
+regardez,auxiliaire et verbe courant
+venez,auxiliaire et verbe courant
+arrive,auxiliaire et verbe courant
+arriver,auxiliaire et verbe courant
+semble,auxiliaire et verbe courant
+montre,auxiliaire et verbe courant
+montrent,auxiliaire et verbe courant
+existe,auxiliaire et verbe courant
+existent,auxiliaire et verbe courant
+monsieur,formule de séance
+madame,formule de séance
+mesdames,formule de séance
+messieurs,formule de séance
+mme,formule de séance
+mm,formule de séance
+chers,formule de séance
+cher,formule de séance
+chère,formule de séance
+chères,formule de séance
+collègue,formule de séance
+collègues,formule de séance
+ministre,formule de séance
+ministres,formule de séance
+président,formule de séance
+présidente,formule de séance
+vice-président,formule de séance
+vice-présidente,formule de séance
+rapporteur,formule de séance
+rapporteure,formule de séance
+rapporteurs,formule de séance
+rapporteuse,formule de séance
+député,formule de séance
+députée,formule de séance
+députés,formule de séance
+députées,formule de séance
+orateur,formule de séance
+amendement,formule de séance
+amendements,formule de séance
+sous-amendement,formule de séance
+sous-amendements,formule de séance
+alinéa,formule de séance
+alinéas,formule de séance
+article,formule de séance
+articles,formule de séance
+commission,formule de séance
+commissions,formule de séance
+avis,formule de séance
+défavorable,formule de séance
+favorable,formule de séance
+scrutin,formule de séance
+vote,formule de séance
+voter,formule de séance
+votons,formule de séance
+votez,formule de séance
+voté,formule de séance
+votera,formule de séance
+voterons,formule de séance
+voteront,formule de séance
+votes,formule de séance
+groupe,formule de séance
+groupes,formule de séance
+texte,formule de séance
+textes,formule de séance
+proposition,formule de séance
+propositions,formule de séance
+projet,formule de séance
+projets,formule de séance
+loi,formule de séance
+lois,formule de séance
+séance,formule de séance
+hémicycle,formule de séance
+assemblée,formule de séance
+parole,formule de séance
+discussion,formule de séance
+débat,formule de séance
+débats,formule de séance
+examen,formule de séance
+rapport,formule de séance
+rapports,formule de séance
+exposé,formule de séance
+gouvernement,formule de séance
+adopté,formule de séance
+adoptée,formule de séance
+adopter,formule de séance
+adoption,formule de séance
+rejet,formule de séance
+rejeter,formule de séance
+retrait,formule de séance
+retirer,formule de séance
+dispositif,formule de séance
+disposition,formule de séance
+dispositions,formule de séance
+fois,mot courant sans thème
+chose,mot courant sans thème
+choses,mot courant sans thème
+cas,mot courant sans thème
+point,mot courant sans thème
+points,mot courant sans thème
+part,mot courant sans thème
+parts,mot courant sans thème
+exemple,mot courant sans thème
+effet,mot courant sans thème
+sujet,mot courant sans thème
+sujets,mot courant sans thème
+question,mot courant sans thème
+questions,mot courant sans thème
+réponse,mot courant sans thème
+réponses,mot courant sans thème
+manière,mot courant sans thème
+façon,mot courant sans thème
+sens,mot courant sans thème
+lieu,mot courant sans thème
+cadre,mot courant sans thème
+raison,mot courant sans thème
+raisons,mot courant sans thème
+moment,mot courant sans thème
+moments,mot courant sans thème
+temps,mot courant sans thème
+jour,mot courant sans thème
+jours,mot courant sans thème
+semaine,mot courant sans thème
+semaines,mot courant sans thème
+mois,mot courant sans thème
+année,mot courant sans thème
+années,mot courant sans thème
+an,mot courant sans thème
+ans,mot courant sans thème
+heure,mot courant sans thème
+heures,mot courant sans thème
+nombre,mot courant sans thème
+partie,mot courant sans thème
+côté,mot courant sans thème
+compte,mot courant sans thème
+titre,mot courant sans thème
+suite,mot courant sans thème
+fin,mot courant sans thème
+début,mot courant sans thème
+place,mot courant sans thème
+niveau,mot courant sans thème
+ensemble,mot courant sans thème
+plupart,mot courant sans thème
+personnes,mot courant sans thème
+gens,mot courant sans thème
+monde,mot courant sans thème
+pays,mot courant sans thème
+france,mot courant sans thème
+français,mot courant sans thème
+française,mot courant sans thème
+françaises,mot courant sans thème
+nouveau,mot courant sans thème
+nouvelle,mot courant sans thème
+nouveaux,mot courant sans thème
+nouvelles,mot courant sans thème
+grand,mot courant sans thème
+grande,mot courant sans thème
+grands,mot courant sans thème
+grandes,mot courant sans thème
+petit,mot courant sans thème
+petite,mot courant sans thème
+petits,mot courant sans thème
+petites,mot courant sans thème
+bon,mot courant sans thème
+bonne,mot courant sans thème
+bons,mot courant sans thème
+bonnes,mot courant sans thème
+premier,mot courant sans thème
+première,mot courant sans thème
+premiers,mot courant sans thème
+premières,mot courant sans thème
+dernier,mot courant sans thème
+dernière,mot courant sans thème
+derniers,mot courant sans thème
+dernières,mot courant sans thème
+seul,mot courant sans thème
+seule,mot courant sans thème
+seuls,mot courant sans thème
+seules,mot courant sans thème
+vrai,mot courant sans thème
+vraie,mot courant sans thème
+important,mot courant sans thème
+importante,mot courant sans thème
+importants,mot courant sans thème
+importantes,mot courant sans thème
+possible,mot courant sans thème
+nécessaire,mot courant sans thème
+clair,mot courant sans thème
+simple,mot courant sans thème
+propos,mot courant sans thème
+objet,mot courant sans thème
+situation,mot courant sans thème
+problème,mot courant sans thème
+problèmes,mot courant sans thème
+solution,mot courant sans thème
+solutions,mot courant sans thème
+mesure,mot courant sans thème
+mesures,mot courant sans thème
+besoin,mot courant sans thème
+merci,mot courant sans thème
+accord,mot courant sans thème
+train,mot courant sans thème
+vue,mot courant sans thème
+deux,nombre
+trois,nombre
+quatre,nombre
+cinq,nombre
+six,nombre
+sept,nombre
+huit,nombre
+neuf,nombre
+dix,nombre
+onze,nombre
+douze,nombre
+quinze,nombre
+vingt,nombre
+trente,nombre
+quarante,nombre
+cinquante,nombre
+soixante,nombre
+cent,nombre
+cents,nombre
+mille,nombre
+million,nombre
+millions,nombre
+milliard,nombre
+milliards,nombre
+demi,nombre
+zéro,nombre
+euros,nombre
+euro,nombre
+pour-cent,nombre
+lundi,date
+mardi,date
+mercredi,date
+jeudi,date
+vendredi,date
+samedi,date
+dimanche,date
+janvier,date
+février,date
+mars,date
+avril,date
+mai,date
+juin,date
+juillet,date
+août,date
+septembre,date
+octobre,date
+novembre,date
+décembre,date
+matin,date
+soir,date
+midi,date
+nuit,date
+lire,formule de presse
+vidéo,formule de presse
+vidéos,formule de presse
+photo,formule de presse
+photos,formule de presse
+direct,formule de presse
+info,formule de presse
+infos,formule de presse
+actu,formule de presse
+actualité,formule de presse
+actualités,formule de presse
+suivez,formule de presse
+abonnés,formule de presse
+abonné,formule de presse
+édito,formule de presse
+interview,formule de presse
+entretien,formule de presse
+podcast,formule de presse
+live,formule de presse
+newsletter,formule de presse
+chronique,formule de presse
+tribune,formule de presse
+image,formule de presse
+images,formule de presse
+émission,formule de presse
+replay,formule de presse
+bfmtv,formule de presse
+cnews,formule de presse
+rmc,formule de presse
+europe,formule de presse
+figaro,formule de presse
+jdd,formule de presse
+lcp,formule de presse
+afp,formule de presse
+rtl,formule de presse
+tf,formule de presse
+remercie,formule de séance
+remercier,formule de séance
+remercions,formule de séance
+saluons,formule de séance
+salue,formule de séance
+saluer,formule de séance
+salué,formule de séance
+félicite,formule de séance
+félicitons,formule de séance
+soutenons,formule de séance
+soutenir,formule de séance
+soutiens,formule de séance
+soutient,formule de séance
+soutenez,formule de séance
+répondre,formule de séance
+réponds,formule de séance
+répond,formule de séance
+répondu,formule de séance
+ajoute,formule de séance
+ajouter,formule de séance
+ajoutons,formule de séance
+paraît,formule de séance
+semblent,formule de séance
+évoque,formule de séance
+évoquez,formule de séance
+évoqués,formule de séance
+évoquons,formule de séance
+interrogez,formule de séance
+interroge,formule de séance
+interroger,formule de séance
+interrogé,formule de séance
+appelle,formule de séance
+appelons,formule de séance
+appelez,formule de séance
+propose,formule de séance
+proposons,formule de séance
+proposez,formule de séance
+proposer,formule de séance
+proposé,formule de séance
+regrette,formule de séance
+regrettons,formule de séance
+réjouit,formule de séance
+réjouis,formule de séance
+réjouissons,formule de séance
+estime,formule de séance
+estimons,formule de séance
+considère,formule de séance
+considérez,formule de séance
+considérons,formule de séance
+constate,formule de séance
+constatons,formule de séance
+constater,formule de séance
+travaillons,formule de séance
+menons,formule de séance
+agissons,formule de séance
+agissant,formule de séance
+parlementaire,formule de séance
+parlementaires,formule de séance
+apparentés,formule de séance
+apparentées,formule de séance
+circonscription,formule de séance
+invite,formule de séance
+invitons,formule de séance
+adresse,formule de séance
+partage,formule de séance
+partageons,formule de séance
+insiste,formule de séance
+précise,formule de séance
+préciser,formule de séance
+précisé,formule de séance
+souligne,formule de séance
+souligner,formule de séance
+soulignez,formule de séance
+grâce,adverbe
+abord,adverbe
+etc,adverbe
+davantage,adverbe
+loin,adverbe
+profondément,adverbe
+longtemps,adverbe
+partout,adverbe
+autrement,adverbe
+sinon,adverbe
+nécessaires,mot courant sans thème
+supplémentaires,mot courant sans thème
+supplémentaire,mot courant sans thème
+différents,mot courant sans thème
+différentes,mot courant sans thème
+différent,mot courant sans thème
+différente,mot courant sans thème
+claire,mot courant sans thème
+clairs,mot courant sans thème
+claires,mot courant sans thème
+nombreux,mot courant sans thème
+nombreuses,mot courant sans thème
+nombreuse,mot courant sans thème
+éléments,mot courant sans thème
+élément,mot courant sans thème
+présent,mot courant sans thème
+présente,mot courant sans thème
+présents,mot courant sans thème
+présentes,mot courant sans thème
+actuel,mot courant sans thème
+actuelle,mot courant sans thème
+actuels,mot courant sans thème
+actuelles,mot courant sans thème
+près,mot courant sans thème
+ancien,mot courant sans thème
+ancienne,mot courant sans thème
+liés,mot courant sans thème
+liées,mot courant sans thème
+lié,mot courant sans thème
+liée,mot courant sans thème
+eux-mêmes,mot courant sans thème
+vous-mêmes,mot courant sans thème
+nous-mêmes,mot courant sans thème
+lui-même,mot courant sans thème
+elle-même,mot courant sans thème
+moi-même,mot courant sans thème
+elles-mêmes,mot courant sans thème
+soi-même,mot courant sans thème
+mien,mot courant sans thème
+mienne,mot courant sans thème
+fond,mot courant sans thème
+évolution,mot courant sans thème
+évolutions,mot courant sans thème
+secteurs,mot courant sans thème
+voilà,adverbe
+voici,adverbe
+fais,auxiliaire et verbe courant
+censé,auxiliaire et verbe courant
+censée,auxiliaire et verbe courant
+indiqué,auxiliaire et verbe courant
+indiquer,auxiliaire et verbe courant
+indique,auxiliaire et verbe courant

@@ -282,3 +282,27 @@ seeds:
           - accepted_values:
               arguments:
                 values: [pour, contre]
+
+  - name: mots_vides
+    description: >
+      Mots écartés du vocabulaire distinctif (mart_themes_vocabulaire) : mots
+      grammaticaux, verbes courants, formules de séance et de presse. Même liste pour
+      tous les acteurs ; categorie dit pourquoi le mot est écarté.
+    columns:
+      - name: mot
+        data_tests: [unique, not_null]
+
+  - name: familles_autodesignation
+    description: >
+      Motif des termes par lesquels chaque groupe se nomme lui-même (« au nom du
+      groupe… »), écartés de son propre vocabulaire distinctif seulement : le même mot
+      employé par un autre groupe est gardé.
+    columns:
+      - name: famille
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('familles_politiques')
+                field: famille

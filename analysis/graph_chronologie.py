@@ -23,6 +23,7 @@ from datetime import date
 from pathlib import Path
 
 import duckdb
+from graph_positions import reference_url
 
 ROOT = Path(__file__).resolve().parents[1]
 DB_PATH = ROOT / "data" / "warehouse.duckdb"
@@ -58,26 +59,12 @@ def load(db: Path):
         [DEBUT],
     ).fetchall()
     evenements = con.execute(
-        """select evenement_id, libelle, date_debut, date_fin, themes, reference_type,
-                  reference, reference_libelle, statut
-           from evenements order by date_debut"""
+        """select evenement_id, libelle, date_debut, date_fin, themes, lien_type,
+                  lien_ref, reference_libelle, statut
+           from int_evenements order by date_debut"""
     ).fetchall()
     con.close()
     return rows, evenements
-
-
-def reference_url(rtype: str, ref: str | None) -> str | None:
-    if not ref:
-        return None
-    if rtype == "dila":
-        return ref
-    if rtype == "youtube":
-        return f"https://www.youtube.com/watch?v={ref}"
-    if rtype == "an_scrutin":
-        num = ref.split("V")[-1]
-        leg = ref[ref.index("L") + 1 : ref.index("V")]
-        return f"https://www.assemblee-nationale.fr/dyn/{leg}/scrutins/{num}"
-    return None
 
 
 def build_html(rows, evenements) -> str:

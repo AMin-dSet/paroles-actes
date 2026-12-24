@@ -15,3 +15,35 @@ models:
       Part des paragraphes de chaque groupe (à la date de la séance) qui
       mentionnent chaque thème, par trimestre ; les ministres forment une ligne
       « Gouvernement ». Expérimental.
+  - name: mart_themes_acteurs
+    description: >
+      Place donnée à chaque thème par chaque acteur (média, famille politique,
+      personne) sur une période (presse, 16e ou 17e législature) : part de ses
+      documents qui mentionnent le thème, avec intervalle de Wilson à 95 %. Ne
+      comparer que des acteurs de même type. Expérimental : fiche
+      docs/methodologie/comparaison_acteurs.md.
+    columns:
+      - name: part
+        data_tests: [not_null]
+      - name: type_acteur
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [media, famille, personne]
+  - name: mart_themes_acteurs_temps
+    description: >
+      La même mesure dans le temps : par jour (médias), par mois (familles) ou par
+      trimestre (personnes). Un pas absent est une absence de données, pas un zéro.
+    columns:
+      - name: debut_pas
+        data_tests: [not_null]
+  - name: mart_themes_vocabulaire
+    description: >
+      Mots et expressions qui distinguent un acteur des autres acteurs du même type
+      quand ils parlent du même thème (log-odds avec a priori, score z >= 2,58 ; au moins
+      3 documents et 2 jours différents). Dit
+      « plus souvent qu'ailleurs », ni « beaucoup », ni « pour » ou « contre ».
+      Expérimental.
+    columns:
+      - name: terme
+        data_tests: [not_null]
