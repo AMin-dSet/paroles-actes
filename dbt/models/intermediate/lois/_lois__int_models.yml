@@ -23,6 +23,20 @@ models:
           - accepted_values:
               arguments:
                 values: [depot, lecture, cmp, conseil_constitutionnel, promulgation]
+  - name: int_lois__resumes
+    description: >
+      Résumé de vie-publique.fr de chaque loi (lien : règle qui l'a trouvé). Toutes les
+      lois n'en ont pas : vie-publique.fr laisse de côté les plus techniques.
+    columns:
+      - name: numero
+        data_tests: [unique, not_null]
+      - name: resume
+        data_tests: [not_null]
+      - name: lien
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [legifrance, titre]
   - name: int_lois__scrutins
     description: >
       Scrutins publics de l'Assemblée rattachés à chaque loi (lien : règle appliquée).

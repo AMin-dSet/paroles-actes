@@ -5,7 +5,8 @@ sources:
     description: >
       Dossiers législatifs de l'Assemblée nationale (ingestion/lois/an_dossiers.py) et
       lois publiées, d'après la DILA : dossiers de Légifrance (DOLE) et Journal officiel
-      (ingestion/lois/lois_publiees.py). Licence Ouverte. Voir docs/sources.md.
+      (ingestion/lois/lois_publiees.py), résumés de vie-publique.fr
+      (ingestion/lois/resumes_vie_publique.py). Licence Ouverte. Voir docs/sources.md.
     schema: main
     tables:
       - name: raw_an_dossiers
@@ -16,3 +17,7 @@ sources:
         description: Un dossier de Légifrance par ligne (lois publiées, projets, propositions).
       - name: raw_lois_jo
         description: Les lois lues au Journal officiel des derniers jours.
+      - name: raw_lois_resumes
+        description: >
+          Résumés de lois, projets et ordonnances du flux RSS de vie-publique.fr, une ligne
+          par version d'un résumé.

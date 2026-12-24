@@ -51,9 +51,10 @@ bluesky: ## Collect the public posts of the Bluesky accounts of dbt/seeds/compte
 comptes-bluesky: ## Candidate Bluesky accounts from Wikidata, checked with the public API (data/out)
 	$(PY) ingestion/reseaux/decouvrir_comptes_bluesky.py
 
-lois: ## Legislative files of the Assemblée, laws of Légifrance and of the Journal officiel
+lois: ## Legislative files of the Assemblée, laws of Légifrance and of the Journal officiel, summaries
 	$(PY) ingestion/lois/an_dossiers.py --force
 	$(PY) ingestion/lois/lois_publiees.py
+	$(PY) ingestion/lois/resumes_vie_publique.py --archives
 
 maj: ## Update every source that has something new, then dbt and the website (same as the scheduled task)
 	$(PY) ingestion/mise_a_jour.py

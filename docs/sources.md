@@ -97,6 +97,22 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **JORF** : les archives quotidiennes des 10 derniers jours sont lues une fois et ne sont pas conservées ; seules les lois le sont (`data/raw/lois/jo/`). Elles contiennent aussi d'anciennes lois modifiées depuis, écartées par `int_lois`.
 - **Résultats du Sénat** : l'Assemblée écrit souvent « modifié » pour une adoption sans modification ; corrigé dans `int_lois__etapes`. Méthode : [lois.md](methodologie/lois.md).
 
+## Lois : résumés de vie-publique.fr
+
+| Champ | Valeur |
+|---|---|
+| Producteur | DILA (vie-publique.fr, « Panorama des lois ») |
+| Adresse | flux RSS officiel https://www.vie-publique.fr/lois-feeds.xml |
+| Licence | Licence Ouverte v2.0 pour les contenus « Lois », d'après https://www.vie-publique.fr/utiliser-nos-contenus (page lue à travers un moteur de recherche le 2026-12-24, car elle refuse les clients automatiques : à relire dans un navigateur avant toute publication) |
+| Contenu | les 100 derniers projets, propositions, ordonnances et lois : titre, résumé de 2 ou 3 phrases, thèmes, date, adresse |
+| Couverture vérifiée | 529 textes depuis 2022, 217 lois du site sur 312 (vérifié le 2026-12-24) |
+| Script | `ingestion/lois/resumes_vie_publique.py` → `raw_lois_resumes` (une ligne par version d'un résumé) |
+| Modèles dbt | `stg_lois__resumes`, `int_lois__resumes`, `mart_lois` |
+
+- **Flux seulement** : les pages du site refusent les clients automatiques (page anti-robot) et ne sont pas lues ; le flux, fait pour des programmes, est servi normalement. L'explication complète n'est donc pas reprise : la page de chaque loi y renvoie.
+- **Historique** : le flux ne remonte qu'à six mois environ. Les résumés plus anciens viennent des copies de ce même flux conservées par l'[Internet Archive](https://web.archive.org/web/*/https://www.vie-publique.fr/lois-feeds.xml), une par mois disponible depuis septembre 2022 (option `--archives`, utile une seule fois). Un texte publié puis sorti du flux entre deux copies peut manquer.
+- **Fichiers gardés** : `data/raw/lois/resumes/`, une copie du flux chaque fois qu'un texte y change.
+
 ## Presse : flux RSS des médias
 
 - **Liste des médias** : `dbt/seeds/medias.csv` (70 médias au 2026-12-03 : nationaux, régionaux, radios, chaînes, presse d'opinion de tous bords, sites indépendants). Pour chacun : statut de collecte, réserve de fouille de textes et signal qui la porte, nom dans la base de propriété [mdiplo/Medias_francais](https://github.com/mdiplo/Medias_francais) (ODC-By), identifiant Media Cloud.
