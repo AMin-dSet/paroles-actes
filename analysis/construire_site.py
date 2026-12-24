@@ -222,9 +222,9 @@ class Lecture:
                where a.type_acteur = 'famille' order by ordre, 1"""
         )
         self.evenements = q(
-            """select evenement_id, libelle, date_debut, date_fin, themes, reference_type,
-                      reference, reference_libelle, statut
-               from evenements order by date_debut"""
+            """select evenement_id, libelle, date_debut, date_fin, themes, lien_type,
+                      lien_ref, reference_libelle, statut
+               from int_evenements order by date_debut"""
         )
         self.jours_presse = q(
             """select debut_pas, sum(n_documents)::int from mart_themes_acteurs_temps

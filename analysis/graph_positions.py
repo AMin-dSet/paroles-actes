@@ -48,13 +48,13 @@ def esc(x) -> str:
 def reference_url(rtype: str | None, ref: str | None) -> str | None:
     if not ref:
         return None
-    if rtype == "an_intervention":
+    if rtype in ("an_intervention", "an_seance"):  # CRSANR5L17S2025O1N029[#paragraph]
         uid = ref.split("#")[0]
         leg = uid[uid.index("L") + 1 : uid.index("S", uid.index("L"))]
         return f"https://www.assemblee-nationale.fr/dyn/{leg}/comptes-rendus/seance/{uid}"
-    if rtype == "an_scrutin":
+    if rtype == "an_scrutin":  # VTANR5L17V2957: the first V is not the separator
         num = ref.split("V")[-1]
-        leg = ref[ref.index("L") + 1 : ref.index("V")]
+        leg = ref[ref.index("L") + 1 : ref.index("V", ref.index("L"))]
         return f"https://www.assemblee-nationale.fr/dyn/{leg}/scrutins/{num}"
     if rtype == "dila":
         return ref

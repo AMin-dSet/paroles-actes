@@ -4,6 +4,7 @@ import re
 from datetime import date
 
 from construire_site import ecrire, extrait, normaliser, reduire_termes, rubrique, semaines
+from graph_positions import reference_url
 
 
 def test_normaliser_keeps_the_position_of_each_character():
@@ -70,3 +71,20 @@ def test_ecrire_produces_a_script(tmp_path):
     ecrire(tmp_path / "d" / "x.js", "theme", {"titre": "a\u2028b", "jour": date(2026, 12, 1)})
     contenu = (tmp_path / "d" / "x.js").read_text(encoding="utf-8")
     assert contenu == 'window.PA.theme({"titre":"a b","jour":"2026-12-01"});\n'
+
+
+def test_reference_url_of_a_vote_keeps_its_legislature():
+    url = reference_url("an_scrutin", "VTANR5L17V2957")
+    assert url == "https://www.assemblee-nationale.fr/dyn/17/scrutins/2957"
+
+
+def test_reference_url_of_a_sitting():
+    url = reference_url("an_seance", "CRSANR5L16S2024O1N069")
+    assert (
+        url
+        == "https://www.assemblee-nationale.fr/dyn/16/comptes-rendus/seance/CRSANR5L16S2024O1N069"
+    )
+
+
+def test_reference_url_without_reference():
+    assert reference_url("an_texte", None) is None

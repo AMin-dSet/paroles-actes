@@ -15,6 +15,12 @@ models:
                 values: [an_seance, an_textes, an_scrutins, dila, youtube, presse, bluesky]
   - name: int_documents_themes
     description: Thèmes (seed themes) mentionnés par chaque document, mêmes règles pour toutes les sources.
+  - name: int_evenements
+    description: >
+      Événements du seed, avec le document vers lequel pointe leur lien « source »
+      (lien_type, lien_ref). Un texte débattu (an_texte) renvoie au compte rendu de
+      la première séance du jour où il était à l'ordre du jour ; les autres
+      références sont leur propre lien.
   - name: int_acteurs__documents
     description: >
       Auteur de chaque document comparable entre acteurs : média (articles), famille
