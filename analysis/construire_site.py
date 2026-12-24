@@ -467,12 +467,15 @@ def donnees_theme(lu: Lecture, theme: tuple) -> dict:
     }
 
 
+def copier_page(out: Path) -> None:
+    """Copy the pages, their scripts, styles and images: everything but the data."""
+    shutil.copytree(SITE_SRC, out, dirs_exist_ok=True)
+
+
 def construire(db: Path, out: Path) -> None:
     lu = Lecture(db)
     lu.charger()
-    out.mkdir(parents=True, exist_ok=True)
-    for nom in ("index.html", "style.css", "app.js", "lois.html", "lois.js"):
-        shutil.copyfile(SITE_SRC / nom, out / nom)
+    copier_page(out)
     ecrire(out / "donnees" / "index.js", "index", donnees_index(lu))
     tailles = [
         ecrire(out / "donnees" / f"{t[0]}.js", "theme", donnees_theme(lu, t)) for t in lu.themes

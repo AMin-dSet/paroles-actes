@@ -147,6 +147,13 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Inspiration** : le collecteur YouTube de l'[Observatoire des pratiques de l'influence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence) (Data For Good et Paye ton influence, licence MIT) : même parcours par la playlist « uploads » et mêmes tables chaînes / vidéos. Aucun code ni donnée n'en est repris ; ce projet porte sur les partenariats commerciaux, pas sur la politique.
 - **Conditions** : [conditions des services d'API YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service) (pas de republication de données périmées, suppression des données sur demande), à relire avant toute publication.
 
+## Image de la page « Lois »
+
+- **Œuvre** : Philipp Foltz (mort en 1877), *L'Oraison funèbre de Périclès* (*Perikles hält die Leichenrede*), 1852. Domaine public : l'auteur est mort depuis plus de 70 ans.
+- **Reproduction** : [Standard Ebooks](https://standardebooks.org/artworks/philipp-foltz/pericles-funeral-oration), 2 583 × 2 100, qui la rattache à une reproduction imprimée en 1899. Récupérée le 2026-12-24. Aussi sur [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Discurso_funebre_pericles.PNG), en plus petit, avec la mention « Public domain ».
+- **Fichiers** : `site/images/pericles-1280.webp` et `pericles-2560.webp`, les 80 % supérieurs du tableau, sans autre retouche.
+- **Ce que la scène montre** : un discours de Périclès aux Athéniens, imaginé au XIXe siècle. C'est une illustration, pas un document sur le vote des lois à Athènes.
+
 ## Sources prévues (non encore ingérées)
 
 | Source | Usage | Licence | Statut |

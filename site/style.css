@@ -160,6 +160,23 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
   box-shadow: 0 2px 10px rgba(0, 0, 0, .14); max-width: 320px; }
 #bulle b { font-weight: 650; } #bulle div { color: var(--encre2); }
 
+/* laws: the painting, and the card that overlaps it like a museum label */
+.bandeau { margin: 0; position: relative; }
+.bandeau img { display: block; width: 100%; height: clamp(200px, min(32vw, 52vh), 620px); object-fit: cover;
+  object-position: 50% 21%; background: var(--c0); }
+.une-loi .bandeau img { height: clamp(110px, 13vw, 200px); object-position: 50% 28%; }
+.bandeau figcaption { position: absolute; top: 100%; right: max(24px, calc(50% - 536px)); max-width: 230px;
+  padding-top: 8px; font-size: 12.5px; line-height: 1.4; color: var(--encre2); text-align: right; }
+.bandeau + main { position: relative; padding-top: 0; }
+.cartel { background: var(--surface); border-radius: 10px; padding: 26px 32px 28px; max-width: 800px;
+  margin-top: -112px; box-shadow: 0 6px 28px rgba(0, 0, 0, .16); }
+.une-loi .cartel { margin-top: -56px; }
+#vue-liste .cartel { max-width: 690px; }
+#vue-liste .cartel h1 { font-size: 48px; letter-spacing: -.025em; }
+#vue-liste .cartel .badge { vertical-align: 14px; }
+.recherche-loi { display: grid; gap: 5px; margin-top: 20px; font-size: 13px; color: var(--encre2); }
+.recherche-loi input { font-size: 17px; padding: 10px 14px; border-radius: 8px; width: 100%; }
+
 /* laws: list */
 .bouton { cursor: pointer; margin-top: 14px; }
 .bouton:hover { border-color: var(--encre); }
@@ -167,6 +184,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .filtres { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 12px; align-items: end; }
 .filtres label { display: grid; gap: 3px; font-size: 13px; color: var(--encre2); min-width: 0; }
 .filtres input[type="search"] { width: 270px; max-width: 100%; }
+#vue-lois .filtres { margin-bottom: 16px; }
 .filtres .case { display: flex; align-items: center; gap: 7px; color: var(--encre); padding-bottom: 6px; }
 #par-mois svg { display: block; width: 100%; }
 .mois { fill: var(--accent); }
@@ -201,7 +219,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 
 /* laws: one law */
 #vue-loi h1 { font-size: 30px; }
-.retour { margin: 0 0 18px; font-size: 14px; }
+.retour { margin: 0 0 12px; font-size: 14px; }
 .retour a { text-decoration: none; } .retour a::before { content: "← "; } .retour a:hover { text-decoration: underline; }
 .liens { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; margin: 12px 0 0; }
 .resultat { font-size: 21px; margin: 0 0 10px; letter-spacing: -.005em; }
@@ -231,6 +249,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .sc-issue { text-align: right; } .sc-issue b { font-weight: 600; }
 .scrutins details > div { padding: 0 0 16px; }
 
+@media (max-width: 1000px) {
+  /* no room for the caption beside the card: painting, caption, title */
+  .bandeau figcaption { position: static; max-width: none; padding: 6px 24px 0; }
+  .cartel, .une-loi .cartel, #vue-liste .cartel { margin-top: 20px; padding: 0; background: none; box-shadow: none; max-width: none; }
+}
 @media (max-width: 900px) {
   .sections { display: none; }
   .evenements { columns: 1; }
@@ -246,7 +269,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
   .votes-groupes td.nb:last-child::before { content: "cohésion "; }
   .votes-groupes td:nth-child(2) { justify-self: end; }
   .votes-groupes tbody th { padding: 4px 0; }
-  .barre-int, main { padding-left: 16px; padding-right: 16px; }
+  .barre-int, main, .bandeau figcaption { padding-left: 16px; padding-right: 16px; }
+  #vue-liste .cartel h1 { font-size: 36px; } #vue-liste .cartel .badge { vertical-align: 8px; }
   .marque { display: none; }
   .filtre { width: 100%; } .filtre select { flex: 1; }
   html { scroll-padding-top: 104px; }

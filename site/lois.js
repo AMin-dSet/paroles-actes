@@ -136,6 +136,12 @@
     boite.replaceChildren(svg);
   }
 
+  function dessinerVueListe() {
+    dessinerListe();
+    if (!$("vue-mois").hidden) dessinerMois();
+  }
+
+  const defilement = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   function allerAuMois(cle) {
     const lois = filtrees();
     const rang = lois.findIndex((l) => l.date.slice(0, 7) <= cle);
@@ -143,7 +149,7 @@
     if (rang >= montrees) montrees = rang + PAR_PAGE;
     dessinerListe();
     const cible = $(`mois-${lois[rang].date.slice(0, 7)}`);
-    cible?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    cible?.scrollIntoView({ behavior: defilement() });
   }
 
   function ligneLoi(l) {
@@ -159,6 +165,8 @@
 
   function dessinerListe() {
     const lois = filtrees();
+    // while searching, the results come right under the search box
+    $("vue-mois").hidden = Boolean($("recherche-loi").value.trim());
     const visibles = lois.slice(0, montrees);
     const parMois = new Map();
     for (const l of visibles) {
@@ -349,8 +357,7 @@
         : `considérée comme adoptée sans vote par l'Assemblée le ${dateLongue(loi.decision)} (article 49.3)`;
     const u = loi.urls;
     $("vue-loi").replaceChildren(
-      h("p", { class: "retour" }, h("a", { href: "#" }, "Toutes les lois")),
-      h("div", { class: "tete" }, h("h1", {}, loi.titre), h("span", { class: "badge" }, "expérimental"),
+      h("div", { class: "tete cartel" }, h("p", { class: "retour" }, h("a", { href: "#" }, "Toutes les lois")), h("h1", {}, loi.titre), h("span", { class: "badge" }, "expérimental"),
         h("p", { class: "chapo" }, `Loi n° ${loi.numero} du ${dateLongue(loi.date)}. ${origine}, ${adoption}.`),
         h("p", { class: "liens" }, [["Texte de la loi (Légifrance)", u.legifrance], ["Dossier de l'Assemblée", u.an], ["Dossier du Sénat", u.senat], ["Explication de vie-publique.fr", u.vie_publique]]
           .filter(([, url]) => hote(url)).map(([t, url]) => lien(url, t))),
@@ -374,16 +381,20 @@
   }
 
   // ---------- navigation ----------
+  const numeroDemande = () => new URLSearchParams(location.hash.slice(1)).get("loi");
+  // the painting is only a thin band above a law
+  const reduireBandeau = (oui) => document.body.classList.toggle("une-loi", Boolean(oui));
+  reduireBandeau(numeroDemande()); // before the data come, so that the page does not jump
   function naviguer() {
     bulle.hidden = true;
-    const numero = new URLSearchParams(location.hash.slice(1)).get("loi");
+    const numero = numeroDemande();
     const connue = numero && ix.lois.some((l) => l[0] === numero);
     $("vue-liste").hidden = Boolean(connue);
     $("vue-loi").hidden = !connue;
+    reduireBandeau(connue);
     if (!connue) {
       document.title = "Lois : Paroles & Actes";
-      dessinerMois();
-      dessinerListe();
+      dessinerVueListe();
       return;
     }
     scrollTo(0, 0);
@@ -405,11 +416,13 @@
     },
     loi(d) {
       cache[d.numero] = d;
-      if (new URLSearchParams(location.hash.slice(1)).get("loi") === d.numero) dessinerLoi(d);
+      if (numeroDemande() === d.numero) dessinerLoi(d);
     },
   };
 
-  $("filtres").addEventListener("submit", (e) => e.preventDefault());
+  // the search box stands in the header card, outside the form it belongs to
+  $("filtres").addEventListener("submit", (e) => { e.preventDefault(); $("vue-lois").scrollIntoView({ behavior: defilement() }); });
+  $("recherche-loi").addEventListener("input", () => { montrees = PAR_PAGE; dessinerVueListe(); });
   $("filtres").addEventListener("input", () => { montrees = PAR_PAGE; dessinerListe(); });
   $("plus").addEventListener("click", () => { montrees += PAR_PAGE; dessinerListe(); });
   addEventListener("hashchange", () => ix && naviguer());
@@ -419,6 +432,6 @@
     if (innerWidth === largeur) return;
     largeur = innerWidth;
     clearTimeout(attente);
-    attente = setTimeout(() => ix && !$("vue-liste").hidden && dessinerMois(), 150);
+    attente = setTimeout(() => ix && !$("vue-liste").hidden && dessinerVueListe(), 150);
   });
 })();

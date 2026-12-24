@@ -17,23 +17,30 @@
   </div>
 </header>
 
+<figure class="bandeau">
+  <img src="images/pericles-1280.webp" srcset="images/pericles-1280.webp 1280w, images/pericles-2560.webp 2560w"
+    sizes="100vw" width="2560" height="1665" fetchpriority="high"
+    alt="Tableau : debout sur une estrade, le bras tendu, Périclès parle aux Athéniens rassemblés au pied de l'Acropole.">
+  <figcaption>Philipp Foltz, <cite>L'Oraison funèbre de Périclès</cite>, 1852 (détail)</figcaption>
+</figure>
+
 <main id="page">
   <div id="vue-liste" hidden>
-    <div class="tete">
+    <div class="tete cartel">
       <h1>Les lois</h1>
       <span class="badge">expérimental</span>
       <p id="chapo-liste" class="chapo"></p>
+      <label class="recherche-loi">Chercher une loi
+        <input id="recherche-loi" form="filtres" type="search" autocomplete="off" placeholder="titre-restaurant, retraites, 2026-1238…">
+      </label>
     </div>
-    <section aria-label="Lois par mois">
+    <section id="vue-mois" aria-label="Lois par mois">
       <h2>Combien de lois chaque mois ?</h2>
       <p class="lede">Lois promulguées, par mois. Cliquer sur un mois pour aller à ses lois.</p>
       <div id="par-mois" class="carte"></div>
     </section>
-    <section aria-label="Liste des lois">
+    <section id="vue-lois" aria-label="Liste des lois">
       <form id="filtres" class="filtres" role="search">
-        <label>Chercher une loi
-          <input id="recherche-loi" type="search" autocomplete="off" placeholder="titre-restaurant, 2026-1238…">
-        </label>
         <label>Origine
           <select id="filtre-origine">
             <option value="">Toutes, sauf accords internationaux</option>
