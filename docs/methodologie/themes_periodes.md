@@ -3,10 +3,10 @@
 | Champ | Valeur |
 |---|---|
 | Statut | **expérimental** |
-| Version | 0.1 |
-| Modèles dbt | `int_corpus_documents`, `int_documents_themes`, `mart_themes_mois`, `mart_themes_an_groupes_trimestre` ; seeds `themes`, `evenements` |
+| Version | 0.2 |
+| Modèles dbt | `int_corpus_documents` (avec `int_dila__doublons_seance`), `int_documents_themes`, `mart_themes_mois`, `mart_themes_an_groupes_trimestre` ; seeds `themes`, `evenements` |
 | Figure | `analysis/graph_chronologie.py` → `data/out/chronologie_themes.html` |
-| Dernière mise à jour | 2026-12-05 |
+| Dernière mise à jour | 2026-12-24 |
 
 ## 1. Question
 
@@ -14,7 +14,7 @@ Quand un sujet monte-t-il dans l'espace public, qui en parle (Assemblée, exécu
 
 ## 2. Définition
 
-- **Document** : une unité datée d'une source (`int_corpus_documents`) : un paragraphe d'intervention en séance (présidence et interruptions exclues), un texte inscrit à l'ordre du jour, un scrutin (titre et dossier), un document de l'exécutif (titre, thématiques et descripteurs de vie-publique.fr), un titre de vidéo YouTube, un article de presse (titre et résumé).
+- **Document** : une unité datée d'une source (`int_corpus_documents`) : un paragraphe d'intervention en séance (présidence et interruptions exclues), un texte inscrit à l'ordre du jour, un scrutin (titre et dossier), un document de l'exécutif (titre, thématiques et descripteurs de vie-publique.fr ; sans ses prises de parole en séance de l'Assemblée, déjà comptées dans la séance), un titre de vidéo YouTube, un article de presse (titre et résumé).
 - **Thème** : liste de motifs sur le texte normalisé (minuscules, sans accents), avec motif d'exclusion facultatif (`dbt/seeds/themes.csv`, 23 thèmes). Mêmes règles pour toutes les sources et tous les acteurs.
 - **Part mensuelle** (`mart_themes_mois`) : documents du mois qui mentionnent le thème / documents du mois, par source. Un mois compte si la source y a au moins 30 documents (`min_documents_mois`).
 - **Part par groupe** (`mart_themes_an_groupes_trimestre`) : paragraphes d'un groupe (à la date de la séance) qui mentionnent le thème / paragraphes du groupe, par trimestre ; les ministres forment une ligne « Gouvernement ».
@@ -28,7 +28,7 @@ Lecture : les sources n'ont ni la même nature ni la même taille (un paragraphe
 | Séance de l'Assemblée (16e et 17e législatures) | juin 2022 → décembre 2026 | 275 608 paragraphes |
 | Textes à l'ordre du jour | juin 2022 → décembre 2026 | 3 698 |
 | Scrutins publics | juillet 2022 → décembre 2026 | 14 468 |
-| Exécutif (DILA, depuis juin 2022) | juin 2022 → décembre 2026 | 9 393 |
+| Exécutif (DILA, depuis juin 2022, hors séance de l'Assemblée) | juin 2022 → décembre 2026 | 8 807 (9 393 moins 586 prises de parole en séance) |
 | YouTube (chaînes suivies) | juin 2024 → décembre 2026 | 102 880 |
 | Presse RSS | depuis le 1er décembre 2026 | 3 760 |
 | Bluesky (120 comptes de parlementaires et de partis, pilote) | surtout 2025 → décembre 2026 | 63 386 posts |
@@ -53,7 +53,8 @@ Exemple de correction apportée par les données : Fitch a abaissé la note de l
 
 - Un thème cité n'est pas un thème traité : les interviews de l'exécutif balayent souvent plusieurs sujets, et un paragraphe peut évoquer un sujet en passant.
 - Les listes de mots sont des choix : elles portent le vocabulaire de certains camps plus que d'autres (« submersion migratoire » contre « exilés », par exemple). Le suivi des expressions propres à chaque groupe (fenêtre d'Overton) est l'étape suivante.
-- La taille des sources varie dans le temps (sessions parlementaires, rythme de publication des chaînes) : la part corrige le volume, pas la composition.
+- La taille des sources varie dans le temps (sessions parlementaires, rythme de publication des chaînes) : la part corrige le volume, pas la composition. Pour l'exécutif, la part des Affaires étrangères va de 6 % à 39 % des documents selon le mois ; recalculée à poids fixes par émetteur (Élysée, Conseil des ministres, Affaires étrangères, reste du gouvernement), la courbe reste corrélée à 0,94 au moins avec la courbe publiée pour chacun des 23 thèmes (exploration du 2026-12-24) : l'effet existe mais reste petit devant les variations des thèmes, sauf exception (Iran, mars 2026 : 23,6 % publié, 19,2 % à poids fixes).
+- Doublons exécutif / séance : 586 documents de vie-publique.fr sont des prises de parole en séance publique de l'Assemblée (réponses aux questions au gouvernement, débats sur des textes), déjà présentes dans les comptes rendus ; ils sont retirés de l'exécutif (`int_dila__doublons_seance`) pour que les deux courbes restent indépendantes. Règle : le titre ou la circonstance nomme l'Assemblée nationale, hors auditions en commission, et l'un des intervenants parle en séance ce jour-là. Contrôle : pour 93 % des doublons qui citent un thème, tous leurs thèmes se retrouvent dans les paragraphes de séance de la même personne ce jour-là. Effet sur les courbes : 0,2 à 0,6 point en moyenne selon le thème, au plus 2,8 points (Proche-Orient, octobre 2024). Restent : discours au Sénat (non collecté), auditions, interviews. Manqués : les prises de parole de François Bayrou Premier ministre, rangées sous un identifiant négatif par l'Assemblée.
 - YouTube : corpus de chaînes choisi (voir [corpus/chaines_youtube.md](corpus/chaines_youtube.md)) ; la courbe décrit ces chaînes, pas « YouTube ».
 - Bluesky : comptes très majoritairement de gauche et écologistes, aucun compte RN (voir [corpus/comptes_bluesky.md](corpus/comptes_bluesky.md)) ; la courbe décrit l'agenda de ces comptes, pas celui de la classe politique. Les posts importés d'autres réseaux gardent leur date d'origine (`importe_probable`).
 - Calcul lent (environ 8 minutes) : chaque document est confronté aux 23 motifs. À optimiser par un préfiltre.
@@ -73,4 +74,5 @@ Pour comparer les acteurs entre eux sur un thème (médias, groupes, personnes),
 
 | Version | Date | Changement |
 |---|---|---|
+| 0.2 | 2026-12-24 | Exécutif : 586 prises de parole en séance de l'Assemblée retirées (doublons des comptes rendus). |
 | 0.1 | 2026-12-05 | 23 thèmes, 21 événements, 16e et 17e législatures ; motifs énergie, sécurité, justice et médias resserrés après relecture. |
