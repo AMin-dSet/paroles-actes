@@ -117,7 +117,7 @@ select
     'https://www.assemblee-nationale.fr/dyn/' || d.legislature || '/dossiers/'
         || coalesce(d.chemin, d.dossier_uid) as url_dossier_an,
     replace(d.senat_url, 'http://', 'https://') as url_dossier_senat,
-    if(len(t.expose_motifs) > 0, t.expose_motifs, p.expose_motifs) as expose_motifs,
+    if(array_length(t.expose_motifs) > 0, t.expose_motifs, p.expose_motifs) as expose_motifs,
     coalesce(t.liens, p.liens) as liens
 from (
     -- "visant à soutenir … et à simplifier …" -> "soutenir … et simplifier …"
@@ -129,4 +129,4 @@ from (
 ) as t
 left join {{ ref('stg_lois__dossiers') }} as d using (dossier_uid)
 left join {{ ref('stg_lois__dole_projets') }} as p on p.cle_dossier in (d.chemin, lower(d.dossier_uid))
-qualify row_number() over (partition by t.numero order by len(p.expose_motifs) desc nulls last) = 1
+qualify row_number() over (partition by t.numero order by array_length(p.expose_motifs) desc nulls last) = 1

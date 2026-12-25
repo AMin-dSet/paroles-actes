@@ -8,7 +8,7 @@
 {{ config(materialized='table') }}
 
 with jours as (
-    select unnest(generate_series(date '2022-06-01', current_date, interval 1 day))::date as jour
+    select date '2022-06-01' + cast(unnest(generate_series(0, date_diff('day', date '2022-06-01', current_date))) as integer) as jour
 ),
 
 presence as (

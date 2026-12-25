@@ -36,6 +36,13 @@ vars:
 
 models:
   paroles_actes:
+    # dbt v2 (VS Code extension) only: full SQL analysis, needed for column-level lineage.
+    # Ignored by dbt Core v1, which builds the warehouse.
+    # A model that dbt v2 cannot analyze takes column-level lineage away from everything
+    # downstream. Not supported in 2.0.20: len() of a list (use array_length), timezone()
+    # (use at time zone), regexp_extract() with a list of names, (x, y) -> … (use
+    # lambda x, y: …), generate_series() on dates, comparing a date with a timestamp.
+    +static_analysis: strict
     staging:
       +materialized: view
     intermediate:
@@ -45,6 +52,8 @@ models:
 
 seeds:
   paroles_actes:
+    # a model reading a seed can only be strict if the seed is
+    +static_analysis: strict
     +quote_columns: false
 
 # Added by dbt-autofix: generic test kwargs live under `arguments:` (dbt v2 syntax),

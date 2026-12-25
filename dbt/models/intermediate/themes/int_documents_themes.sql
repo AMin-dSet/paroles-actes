@@ -40,4 +40,4 @@ select
     role,
     unnest(themes) as theme_id
 from themes_du_document
-where len(themes) > 0
+where array_length(themes) > 0

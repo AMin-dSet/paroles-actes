@@ -10,4 +10,4 @@ select
 from {{ source('lois', 'raw_lois_dole') }}
 where type = 'LOI_PUBLIEE' and numero is not null
 -- a law and its correction can both have a file: keep the richest
-qualify row_number() over (partition by numero order by len(expose_motifs) desc, dole_id) = 1
+qualify row_number() over (partition by numero order by array_length(expose_motifs) desc, dole_id) = 1
