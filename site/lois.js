@@ -47,19 +47,10 @@
   const lien = (url, texte) => (hote(url) ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, texte) : texte);
   const adresseLoi = (numero) => `#loi=${numero}`;
 
-  const bulle = $("bulle");
-  function survol(el, lignes) {
-    el.addEventListener("pointermove", (e) => {
-      bulle.replaceChildren(...lignes.map((l, i) => h(i ? "div" : "b", {}, l)));
-      bulle.hidden = false;
-      const x = Math.min(e.clientX + 14, innerWidth - bulle.offsetWidth - 8);
-      const y = e.clientY + 16 + bulle.offsetHeight > innerHeight ? e.clientY - bulle.offsetHeight - 10 : e.clientY + 16;
-      bulle.style.left = `${Math.max(8, x)}px`;
-      bulle.style.top = `${y}px`;
-    });
-    el.addEventListener("pointerleave", () => { bulle.hidden = true; });
-    return el;
-  }
+  // names that show a portrait or a logo when pointed at (bulle.js)
+  const { cacher, survol, vignette, avecLogo } = Bulle;
+  const logo = (nom) => ({ type: "groupe", id: nom, nom });
+  const survolPersonne = (el, ref, nom, ...lignes) => survol(el, [nom, ...lignes], { type: "personne", id: ref, nom });
 
   // ---------- votes: words and bars ----------
   const MODES = { scrutin: "scrutin public", main_levee: "main levée", article_49_3: "article 49.3, sans vote" };
@@ -212,7 +203,12 @@
       const pour = groupes.filter((g) => g[1]);
       return h("div", {}, h("p", { class: "aide" }, "Seuls les votes pour la censure sont comptés : ne pas voter revient à s'y opposer."),
         h("table", { class: "brut" }, h("thead", {}, h("tr", {}, ["Groupe", "", "Ont voté la censure"].map((t) => h("th", { scope: "col" }, t)))),
-          h("tbody", {}, pour.map((g) => h("tr", {}, h("td", {}, loi.groupes[g[0]][0]), h("td", {}, loi.groupes[g[0]][1]), h("td", {}, `${nombre(g[1])} sur ${nombre(g[5])}`))))));
+          h("tbody", {}, pour.map((g) => {
+            const [nom, long] = loi.groupes[g[0]];
+            const voix = `${nombre(g[1])} sur ${nombre(g[5])}`;
+            return survol(h("tr", {}, h("td", {}, avecLogo("groupe", nom, nom)), h("td", {}, long), h("td", {}, voix)),
+              [long, `Ont voté la censure : ${voix}`], logo(nom));
+          }))));
     }
     if (!groupes.length) return h("p", { class: "aide" }, "La source ne donne pas le détail de ce vote par groupe.");
     return h("table", { class: "comparer votes-groupes" },
@@ -221,12 +217,12 @@
       h("tbody", {}, groupes.map((g) => {
         const [nom, long] = loi.groupes[g[0]];
         const detail = `${long} : ${phraseVotes(g[1], g[2], g[3])}, ${pluriel(Math.max(0, g[5] - presentsGroupe(g)), "membre")} n'${g[5] - presentsGroupe(g) > 1 ? "ont" : "a"} pas voté`;
-        return survol(h("tr", {}, h("th", { scope: "row" }, nom, h("small", {}, long)),
+        return survol(h("tr", {}, h("th", { scope: "row" }, h("div", { class: "avec-vignette" }, vignette("groupe", nom, nom), h("div", {}, nom, h("small", {}, long)))),
           h("td", {}, !presentsGroupe(g) ? "Aucun votant" : nom === "NI" ? "" : etiquettePosition(g[6])),
           h("td", { class: "large" }, barre(g[1], g[3], g[2], g[5], detail)),
           h("td", { class: "nb" }, `${nombre(presentsGroupe(g))} sur ${nombre(g[5])}`),
           h("td", { class: "nb" }, g[7] === null ? "–" : pct(g[7]))),
-        [long, phraseVotes(g[1], g[2], g[3]), `${pluriel(presentsGroupe(g), "votant")} sur ${pluriel(g[5], "membre")}`]);
+        [long, phraseVotes(g[1], g[2], g[3]), `${pluriel(presentsGroupe(g), "votant")} sur ${pluriel(g[5], "membre")}`], logo(nom));
       })));
   }
 
@@ -245,10 +241,14 @@
       const mots = sansAccent(nom.value);
       const gardes = votes.filter((v) => (!mots || sansAccent(v[1]).includes(mots)) && (!groupe.value || v[2] === groupe.value)
         && (!position.value || v[3] === position.value) && (!seuls.checked || ecart(v)));
-      corps.replaceChildren(...gardes.map((v) => h("tr", {},
-        h("td", {}, lien(`https://www.assemblee-nationale.fr/dyn/deputes/${v[0]}`, v[1])), h("td", {}, loi.groupes[v[2]]?.[0] || ""),
-        h("td", {}, etiquettePosition(v[3]), v[4] ? h("small", {}, " par délégation") : null),
-        h("td", {}, ecart(v) ? "Autre que la majorité de son groupe" : ""))));
+      corps.replaceChildren(...gardes.map((v) => {
+        const [g, long] = loi.groupes[v[2]] || ["", ""];
+        return h("tr", {},
+          h("td", {}, survolPersonne(lien(`https://www.assemblee-nationale.fr/dyn/deputes/${v[0]}`, v[1]), v[0], v[1], g ? avecLogo("groupe", g, long) : null)),
+          h("td", {}, g ? survol(h("span", { class: "nom" }, g), [long], logo(g)) : ""),
+          h("td", {}, etiquettePosition(v[3]), v[4] ? h("small", {}, " par délégation") : null),
+          h("td", {}, ecart(v) ? "Autre que la majorité de son groupe" : ""));
+      }));
       info.textContent = `${pluriel(gardes.length, "député")} sur ${nombre(votes.length)} dans ce scrutin.`;
     }
     for (const el of [nom, groupe, position, seuls]) el.addEventListener("input", remplir);
@@ -362,16 +362,19 @@
 
   function dessinerLoi(loi) {
     document.title = `${loi.titre} : Paroles & Actes`;
-    const auteurs = loi.auteurs.map(([nom, g]) => (g ? `${nom} (${g})` : nom));
-    const signataires = auteurs.length > 3 ? `${auteurs.slice(0, 2).join(", ")} et ${auteurs.length - 2} autres` : [auteurs.slice(0, -1).join(", "), auteurs.at(-1)].filter(Boolean).join(" et ");
-    const origine = loi.origine === "projet" ? "Projet de loi du Gouvernement" : `Proposition de loi${auteurs.length ? ` de ${signataires}` : " de parlementaires"}`;
+    const auteurs = loi.auteurs.map(([ref, nom, g, chambre]) => [survolPersonne(h("span", { class: "nom", tabindex: "0" }, nom), ref, nom,
+      g ? avecLogo(chambre === "Sénat" ? "parti" : "groupe", g, chambre === "Sénat" ? `${g}, Sénat` : g) : null), g ? ` (${chambre === "Sénat" ? `${g}, Sénat` : g})` : ""]);
+    // "A, B et C", or "A, B et 4 autres"
+    const cites = auteurs.length > 3 ? [...auteurs.slice(0, 2), `${auteurs.length - 2} autres`] : auteurs;
+    const signataires = cites.flatMap((a, i) => [i ? (i === cites.length - 1 ? " et " : ", ") : "", a].flat());
+    const origine = loi.origine === "projet" ? ["Projet de loi du Gouvernement"] : auteurs.length ? ["Proposition de loi de ", ...signataires] : ["Proposition de loi de parlementaires"];
     const final = loi.scrutins.find((x) => x[0] === loi.final);
     const adoption = loi.mode === "scrutin" && final
       ? `adoptée par ${nomChambre[loi.chambre_decision] || "l'Assemblée"} le ${dateLongue(loi.decision)} : ${phraseVotes(final[8], final[9], final[10])}`
       : loi.mode === "main_levee" ? `adoptée par l'Assemblée à main levée le ${dateLongue(loi.decision)}`
         : `considérée comme adoptée sans vote par l'Assemblée le ${dateLongue(loi.decision)} (article 49.3)`;
     const u = loi.urls;
-    const faits = `Loi n° ${loi.numero} du ${dateLongue(loi.date)}. ${origine}, ${adoption}.`;
+    const faits = [`Loi n° ${loi.numero} du ${dateLongue(loi.date)}. `, ...origine, `, ${adoption}.`];
     const resume = loi.resume && { texte: loi.resume[0], url: loi.resume[1], date: loi.resume[2], avant: loi.resume[3] };
     $("vue-loi").replaceChildren(
       h("div", { class: "tete cartel" }, h("p", { class: "retour" }, h("a", { href: "#" }, "Toutes les lois")), h("h1", {}, loi.titre), h("span", { class: "badge" }, "expérimental"),
@@ -402,7 +405,7 @@
   const reduireBandeau = (oui) => document.body.classList.toggle("une-loi", Boolean(oui));
   reduireBandeau(numeroDemande()); // before the data come, so that the page does not jump
   function naviguer() {
-    bulle.hidden = true;
+    cacher();
     const numero = numeroDemande();
     const connue = numero && ix.lois.some((l) => l[0] === numero);
     $("vue-liste").hidden = Boolean(connue);
@@ -422,6 +425,7 @@
   }
 
   window.PA = {
+    images: Bulle.charger,
     lois(d) {
       ix = d;
       const n = (f) => ix.lois.filter(f).length;

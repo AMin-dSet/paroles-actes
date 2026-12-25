@@ -98,6 +98,14 @@ def test_press_waits_six_hours():
     assert presse.version("2026-12-06T06:00:00", midi) == "2026-12-06T12:00:00"
 
 
+def test_images_wait_a_week():
+    images = next(s for s in maj.SOURCES if s.nom == "images")
+    midi = datetime(2026, 12, 25, 12, 0)
+    assert images.version(None, midi) == "2026-12-25T12:00:00"
+    assert images.version("2026-12-19T12:00:00", midi) is None
+    assert images.version("2026-12-18T12:00:00", midi) == "2026-12-25T12:00:00"
+
+
 def test_only_earlier_files_of_this_script_are_deleted(tmp_path):
     actuel = tmp_path / maj.nom_publie("vp_discours", PUBLIE.isoformat(), ".json")
     ancien = tmp_path / "vp_discours_publie_2026-12-18_0500.json"

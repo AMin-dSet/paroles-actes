@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_images
+    description: >
+      Image de chaque personne, groupe ou parti du site, avec le crédit demandé par sa
+      licence. Sans ligne ici, le site montre des initiales.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "type_cible || '|' || cible_id"
+    columns:
+      - name: type_cible
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [personne, groupe, parti]
+      - name: cible_id
+        description: Identifiant de la personne, sigle du groupe ou nom du parti sur le site.
+        data_tests: [not_null]
+      - name: legende
+        description: Pour un logo, ce qu'il représente (celui du parti, faute de logo du groupe).
+      - name: copie
+        description: Nom de la copie réduite dans data/raw/images/.
+        data_tests: [not_null]
+      - name: auteur
+        data_tests: [not_null]
+      - name: licence
+        data_tests: [not_null]
+      - name: page_url
+        data_tests: [not_null]

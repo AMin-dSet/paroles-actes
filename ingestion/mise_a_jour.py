@@ -7,9 +7,10 @@
      - votes   : roll calls, people and mandates of the Assemblée (17th legislature);
      - dossiers: legislative files of the Assemblée (17th legislature);
      - lois    : laws of the Journal officiel and files of Légifrance;
-     - resumes : summaries of laws written by vie-publique.fr (RSS feed).
-   Except for the press, the server is asked first what was last published, and nothing
-   is downloaded when that publication is already loaded.
+     - resumes : summaries of laws written by vie-publique.fr (RSS feed);
+     - images  : portraits and logos of Wikimedia Commons, once a week.
+   Except for the press and the images, the server is asked first what was last published,
+   and nothing is downloaded when that publication is already loaded.
 2. If anything was loaded, `dbt build` runs once for all sources.
 3. If the build succeeded, the website is written again (data/out/site).
 
@@ -56,7 +57,8 @@ import resumes_vie_publique  # noqa: E402
 from planifie import DBT, LOG_DIR, PYTHON, ROOT, base_reservee, run  # noqa: E402
 
 ETAT = LOG_DIR / "mise_a_jour.json"
-MIN_HEURES_PRESSE = 6
+DELAI_PRESSE = timedelta(hours=6)
+DELAI_IMAGES = timedelta(days=7)
 LEG = 17  # current legislature
 USER_AGENT = dila_discours.USER_AGENT
 
@@ -99,13 +101,14 @@ def perimes(actuel: Path, prefixe: str) -> list[Path]:
 @dataclass
 class Source:
     nom: str
-    urls: tuple[str, ...]  # none: the source is due after a delay (press)
+    urls: tuple[str, ...]  # none: the source is due after a delay
     # downloads the files of a version and gives the loading command
     preparer: Callable[[str], list[str]]
     # called once the version is loaded
     ranger: Callable[[str], list[Path]] = field(default=lambda version: [])
     # how to know the latest version, when not the dates of the urls
     derniere: Callable[[], str] | None = None
+    delai: timedelta = DELAI_PRESSE
 
     def version(self, chargee: str | None, maintenant: datetime) -> str | None:
         """Version to load now, or None when there is nothing new."""
@@ -113,8 +116,7 @@ class Source:
             en_ligne = self.derniere()
             return None if en_ligne == chargee else en_ligne
         if not self.urls:
-            attente = timedelta(hours=MIN_HEURES_PRESSE)
-            if chargee and maintenant - datetime.fromisoformat(chargee) < attente:
+            if chargee and maintenant - datetime.fromisoformat(chargee) < self.delai:
                 return None
             return maintenant.isoformat(timespec="seconds")
         en_ligne = max(publication(u) for u in self.urls).isoformat()
@@ -193,6 +195,8 @@ SOURCES = (
         lambda version: ["ingestion/lois/resumes_vie_publique.py"],
         derniere=resumes_vie_publique.derniere_version,
     ),
+    # after the votes, which bring the names of new members
+    Source("images", (), lambda version: ["ingestion/images/wikimedia.py"], delai=DELAI_IMAGES),
 )
 
 
