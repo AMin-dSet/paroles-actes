@@ -197,6 +197,7 @@
   }
 
   const presentsGroupe = (g) => g[1] + g[2] + g[3];
+  // The logo is already in the row: the bubble only has the text
   function tableGroupes(loi, sc) {
     const groupes = sc[11];
     if (sc[4] === "motion_censure") {
@@ -207,7 +208,7 @@
             const [nom, long] = loi.groupes[g[0]];
             const voix = `${nombre(g[1])} sur ${nombre(g[5])}`;
             return survol(h("tr", {}, h("td", {}, avecLogo("groupe", nom, nom)), h("td", {}, long), h("td", {}, voix)),
-              [long, `Ont voté la censure : ${voix}`], logo(nom));
+              [long, `Ont voté la censure : ${voix}`]);
           }))));
     }
     if (!groupes.length) return h("p", { class: "aide" }, "La source ne donne pas le détail de ce vote par groupe.");
@@ -222,7 +223,7 @@
           h("td", { class: "large" }, barre(g[1], g[3], g[2], g[5], detail)),
           h("td", { class: "nb" }, `${nombre(presentsGroupe(g))} sur ${nombre(g[5])}`),
           h("td", { class: "nb" }, g[7] === null ? "–" : pct(g[7]))),
-        [long, phraseVotes(g[1], g[2], g[3]), `${pluriel(presentsGroupe(g), "votant")} sur ${pluriel(g[5], "membre")}`], logo(nom));
+        [long, phraseVotes(g[1], g[2], g[3]), `${pluriel(presentsGroupe(g), "votant")} sur ${pluriel(g[5], "membre")}`]);
       })));
   }
 
