@@ -148,6 +148,26 @@ seeds:
                          crise_internationale, mobilisation, polemique, election,
                          violences, catastrophe, decision_judiciaire]
 
+  - name: images_choisies
+    description: >
+      Images de Wikimedia Commons choisies à la main : logos des groupes et des partis,
+      portraits des personnes hors Parlement et des ministres que Wikidata ne relie pas à
+      l'Assemblée. L'emporte sur le portrait trouvé automatiquement. fichier : titre exact
+      sur Commons, ou vide quand l'image trouvée ne montre pas la personne et qu'il n'y en a
+      pas d'autre. legende : pour un logo, ce qu'il représente. Seuls les fichiers sous
+      licence libre sont pris (ingestion/images/wikimedia.py) ; aucun n'existe pour le PS,
+      le groupe GDR et les groupes du Sénat au 2026-12-25.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "type_cible || '|' || cible_id"
+    columns:
+      - name: type_cible
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [personne, groupe, parti]
+
   - name: familles_politiques
     description: >
       Étiquette politique (groupe parlementaire AN ou Sénat, ou parti pour les

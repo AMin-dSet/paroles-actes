@@ -9,6 +9,7 @@ No server also means no lock on the warehouse: collections and dbt can run meanw
 
   data/out/site/donnees/index.js     themes, actors, events, periods, thresholds
   data/out/site/donnees/<theme>.js   everything about one theme, loaded on demand
+  data/out/site/donnees/images.js    portraits and logos, with their credits
 
 Measures are computed in dbt (mart_themes_*); this script only selects, groups days into
 weeks when there are too many, cuts short quotes and shortens word lists for display.
@@ -35,6 +36,7 @@ from pathlib import Path
 
 import duckdb
 import yaml  # installed with dbt
+from construire_images import construire_images
 from construire_lois import construire_lois
 from graph_positions import reference_url
 
@@ -481,10 +483,12 @@ def construire(db: Path, out: Path) -> None:
         ecrire(out / "donnees" / f"{t[0]}.js", "theme", donnees_theme(lu, t)) for t in lu.themes
     ]
     n_lois, taille_lois = construire_lois(lu.con, out / "donnees" / "lois", ecrire)
+    n_images = construire_images(lu.con, out, ecrire)
     lu.con.close()
     print(
         f"[ok] site : {len(tailles)} thèmes, {sum(tailles) / 1e6:.1f} Mo "
-        f"(le plus lourd : {max(tailles) / 1e3:.0f} ko) ; {n_lois} lois, {taille_lois / 1e6:.1f} Mo"
+        f"(le plus lourd : {max(tailles) / 1e3:.0f} ko) ; {n_lois} lois, "
+        f"{taille_lois / 1e6:.1f} Mo ; {n_images} portraits et logos"
     )
 
 

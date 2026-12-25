@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédits des images : Paroles &amp; Actes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="barre-int">
+    <span class="marque">Paroles &amp; Actes</span>
+    <nav class="onglets" aria-label="Pages">
+      <a href="index.html">Thèmes</a>
+      <a href="lois.html">Lois</a>
+    </nav>
+  </div>
+</header>
+
+<main id="page">
+  <div class="tete">
+    <h1>Crédits des images</h1>
+    <p id="chapo" class="chapo">Les images n'ont pas encore été collectées.</p>
+  </div>
+  <section id="logos" hidden>
+    <h2>Logos des groupes et des partis</h2>
+    <p class="lede">Un logo reste une marque de son propriétaire : il sert ici à reconnaître un
+      groupe, sans lien avec lui. Quand le groupe n'a pas de logo libre, celui de son parti
+      principal est utilisé, et la légende le dit.</p>
+    <ul class="credits"></ul>
+  </section>
+  <section id="portraits" hidden>
+    <h2>Portraits</h2>
+    <label class="recherche">Chercher un nom <input id="nom" type="search" autocomplete="off"></label>
+    <ul class="credits"></ul>
+  </section>
+  <section>
+    <h2>Autres images</h2>
+    <p>Philipp Foltz, <cite>L'Oraison funèbre de Périclès</cite>, 1852, domaine public
+      (Wikimedia Commons).</p>
+  </section>
+</main>
+<div id="bulle" role="tooltip" hidden></div>
+<script src="bulle.js"></script>
+<script src="credits.js"></script>
+<script src="donnees/images.js"></script>
+</body>
+</html>

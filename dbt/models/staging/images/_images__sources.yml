@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: images
+    description: >
+      Portraits et logos sous licence libre de Wikimedia Commons, choisis par Wikidata ou
+      à la main (seed images_choisies), chargés par ingestion/images/wikimedia.py. Les
+      fichiers sont dans data/raw/images/. Voir docs/sources.md.
+    schema: main
+    tables:
+      - name: raw_images
+        description: Une image par personne, groupe ou parti, avec son auteur et sa licence.

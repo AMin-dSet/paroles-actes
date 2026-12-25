@@ -124,7 +124,7 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Fouille de textes** : les éditeurs peuvent s'y opposer (art. L122-5-3 du CPI, art. 4 de la directive 2019/790) par `/.well-known/tdmrep.json`, une balise ou un en-tête HTTP `tdm-reservation`, ou `robots.txt`. Statut `suspendu_tdm` : opposition déclarée, média non collecté. `interdit_robots` : flux interdits par robots.txt. `bloque_robots` : site qui refuse notre client, jamais contourné. `absent` : pas de flux trouvé.
 - **Bilan au 2026-12-03** : 76 flux actifs sur 32 médias. Non collectés : 21 médias réservataires (dont Le Figaro, Le Parisien, La Croix, L'Opinion, L'Express, franceinfo, TF1 Info et la plupart des quotidiens régionaux des groupes EBRA et La Dépêche), 5 dont robots.txt interdit les flux (L'Humanité, Valeurs actuelles, Ouest-France, Basta!, Contrepoints), 8 qui refusent notre client, 4 sans flux. Le corpus reste déséquilibré (télévision et presse régionale peu présentes) : à compléter par les comptages Media Cloud.
 - **Dérogations (statut `ok_derogation`)** : L'Humanité (robots.txt `Disallow: */feed`, non vu le 2026-12-01 faute de gestion des jokers) et La Croix (en-tête `tdm-reservation: 1`, non vérifié le 2026-12-01) restent collectées par décision explicite de l'utilisateur (2026-12-03 : projet local, pas de redistribution). Toute publication de résultats les concernant devra être réexaminée.
-- **Mise à jour automatique** : `ingestion/mise_a_jour.py`, tâche Windows enregistrée par `scripts/planifier_mise_a_jour.ps1` : 3 min après l’ouverture de session (pour laisser le réseau monter), puis toutes les 12 h tant que la session reste ouverte, seulement avec une connexion réseau. Flux RSS au plus une fois par 6 h ; discours de l’exécutif, comptes rendus et scrutins de la 17e législature quand leur date de publication a changé ; puis `dbt build` et le site une seule fois. Une étape en échec est refaite au lancement suivant ; si `dbt build` échoue, le site garde sa version précédente. Journal dans `data/logs/mise_a_jour_<date>.log`.
+- **Mise à jour automatique** : `ingestion/mise_a_jour.py`, tâche Windows enregistrée par `scripts/planifier_mise_a_jour.ps1` : 3 min après l’ouverture de session (pour laisser le réseau monter), puis toutes les 12 h tant que la session reste ouverte, seulement avec une connexion réseau. Flux RSS au plus une fois par 6 h ; discours de l’exécutif, comptes rendus et scrutins de la 17e législature quand leur date de publication a changé ; portraits et logos une fois par semaine ; puis `dbt build` et le site une seule fois. Une étape en échec est refaite au lancement suivant ; si `dbt build` échoue, le site garde sa version précédente. Journal dans `data/logs/mise_a_jour_<date>.log`.
 
 ## Presse : comptages Media Cloud
 
@@ -162,6 +162,23 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Modèles dbt** : `stg_youtube__chaines`, `stg_youtube__videos` (dernier état connu), `int_youtube__mentions` (personnalités citées, voir [mentions_personnes.md](methodologie/mentions_personnes.md)).
 - **Inspiration** : le collecteur YouTube de l'[Observatoire des pratiques de l'influence](https://github.com/dataforgoodfr/14_ObservatoirePratiqueInfluence) (Data For Good et Paye ton influence, licence MIT) : même parcours par la playlist « uploads » et mêmes tables chaînes / vidéos. Aucun code ni donnée n'en est repris ; ce projet porte sur les partenariats commerciaux, pas sur la politique.
 - **Conditions** : [conditions des services d'API YouTube](https://developers.google.com/youtube/terms/api-services-terms-of-service) (pas de republication de données périmées, suppression des données sur demande), à relire avant toute publication.
+
+## Portraits et logos
+
+| Champ | Valeur |
+|---|---|
+| Source | [Wikimedia Commons](https://commons.wikimedia.org), images choisies par [Wikidata](https://query.wikidata.org) (CC0) ou à la main |
+| Licences | propres à chaque fichier : Creative Commons BY et BY-SA, CC0, domaine public, Licence Ouverte, avis juridique du Parlement européen |
+| Couverture vérifiée | 1 079 personnes du site sur 1 425, dont 94 % des députés en fonction ; 13 groupes et 17 partis (vérifié le 2026-12-25) |
+| Script | `make images` : `ingestion/images/wikimedia.py` → `raw_images` et `data/raw/images/` (copies réduites) |
+| Modèle dbt | `stg_images` ; choix faits à la main dans `dbt/seeds/images_choisies.csv` |
+
+- **Pas les portraits de l'Assemblée** : ses [informations sur le site](https://www.assemblee-nationale.fr/dyn/info-site) interdisent de reproduire ses photographies sans accord préalable (page lue le 2026-12-25).
+- **À qui est la photo** : un député est retrouvé par son numéro à l'Assemblée (propriété P4123 de Wikidata), et son nom de famille est comparé. Un sénateur ou un ministre sans numéro l'est par sa date de naissance et son nom de famille entier ; si deux personnalités correspondent, aucune n'est prise. Les autres sont choisis à la main. S'il y a plusieurs photos, la plus récente est gardée.
+- **Relecture** : toutes les photos ont été regardées le 2026-12-25. Quatre ont été remplacées (l'une montrait Ban Ki-moon à la place de l'élu) et trois retirées, car on n'y voit pas la personne (ligne sans fichier dans le seed). Les photos arrivées depuis ne sont pas relues.
+- **Licence** : un fichier sans licence libre reconnue n'est pas pris. L'auteur et la licence sont affichés dans l'infobulle ; la page `credits.html` les donne tous, avec le lien vers le fichier d'origine. Les images sont réduites, et recadrées à l'affichage seulement.
+- **Logos** : une licence libre porte sur le droit d'auteur, pas sur la marque ; le logo sert seulement à reconnaître le groupe. Le PS, le groupe GDR et les groupes du Sénat n'ont pas de logo sous licence libre : leur sigle le remplace. Un groupe sans logo libre prend celui de son parti principal, et la légende le dit.
+- **Requêtes** : client nommé selon la [politique de Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy), deux téléchargements à la fois, seulement les images nouvelles. La mise à jour automatique le relance une fois par semaine.
 
 ## Image de la page « Lois »
 

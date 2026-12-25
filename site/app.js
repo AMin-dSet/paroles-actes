@@ -49,21 +49,7 @@
   const hote = (url) => { try { return new URL(url).protocol.startsWith("http") ? url : null; } catch { return null; } };
   const lien = (url, texte) => (hote(url) ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, texte) : texte);
 
-  const bulle = $("bulle");
-  function montrer(e, lignes) {
-    bulle.replaceChildren(...lignes.map((l, i) => h(i ? "div" : "b", {}, l)));
-    bulle.hidden = false;
-    const x = Math.min(e.clientX + 14, innerWidth - bulle.offsetWidth - 8);
-    const y = e.clientY + 16 + bulle.offsetHeight > innerHeight ? e.clientY - bulle.offsetHeight - 10 : e.clientY + 16;
-    bulle.style.left = `${Math.max(8, x)}px`;
-    bulle.style.top = `${y}px`;
-  }
-  const cacher = () => { bulle.hidden = true; };
-  function survol(el, lignes) {
-    el.addEventListener("pointermove", (e) => montrer(e, lignes()));
-    el.addEventListener("pointerleave", cacher);
-    return el;
-  }
+  const { montrer, cacher, survol, vignette, avecLogo } = Bulle; // bulle.js
 
   // ---------- state in the address, so that a comparison can be shared ----------
   function lireAdresse() {
@@ -99,6 +85,12 @@
     return f === "Gouvernement" ? "Gouvernement, étiquette inconnue" : f === "non classé" ? "étiquette inconnue" : f;
   };
   const etiquettes = () => ["Gouvernement", ...ix.partis];
+
+  // ---------- names that show a portrait or a logo when pointed at ----------
+  const survolPersonne = (el, id) => survol(el, () => [nomPersonne(id), avecLogo("parti", famillePersonne(id), etiquette(id)), ix.personnes[id]?.[2]],
+    { type: "personne", id, nom: nomPersonne(id) });
+  const survolGroupe = (el, id) => survol(el, [id], { type: "parti", id, nom: id });
+  const personne = (id) => survolPersonne(h("span", { class: "nom", tabindex: "0" }, nomPersonne(id)), id);
   const VUES = {
     medias: { type: "media", per: () => "presse", nom: nomMedia, unite: "article" },
     groupes: { type: "famille", per: () => etat.leg, nom: (id) => id, unite: "passage" },
@@ -142,6 +134,7 @@
     if (i >= 0) liste.splice(i, 1);
     else { if (liste.length >= MAX_FACE) liste.shift(); liste.push(id); }
     etat[vue] = liste;
+    cacher();
     ecrireAdresse();
     dessinerVue(vue);
     $(`table-${vue}`).querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();
@@ -385,9 +378,13 @@
       const a = acteur(vue, id);
       const on = sel.includes(id);
       const sous = vue === "personnes" ? h("small", {}, etiquette(id)) : null;
+      const image = vue === "personnes" ? vignette("personne", id, nomPersonne(id)) : vue === "groupes" ? vignette("parti", id, id) : null;
+      const choix = h("button", { class: "choix", type: "button", "aria-pressed": String(on), "data-id": id,
+        onclick: () => basculer(vue, id) }, image, h("span", {}, v.nom(id), sous));
+      if (vue === "personnes") survolPersonne(choix, id);
+      if (vue === "groupes") survolGroupe(choix, id);
       const tr = h("tr", { class: [on && "choisi", a && !a.ok && "faible"].filter(Boolean).join(" ") || null },
-        h("td", {}, h("button", { class: "choix", type: "button", "aria-pressed": String(on), "data-id": id,
-          onclick: () => basculer(vue, id) }, h("span", {}, v.nom(id), sous))),
+        h("td", {}, choix),
         h("td", { class: "nb" }, a ? pct(a.part) : ""),
         h("td", { class: "dessin" }, a ? point(a) : h("span", { class: "ref" }, vue === "personnes" ? "aucun passage en séance" : "")),
         vue === "personnes" ? h("td", { class: "nb presse" }, th.presse[id] ? nombre(th.presse[id].n) : "") : null,
@@ -440,7 +437,7 @@
   }
   const blocPassages = (a, id) => (a?.passages?.length
     ? h("ul", { class: "titres" }, a.passages.map((p) => h("li", {}, "« ", p.texte[0], h("mark", {}, p.texte[1]), p.texte[2], " »",
-      h("small", {}, p.qui === id ? "" : `${nomPersonne(p.qui)}, `, lien(p.url, `séance du ${dateLongue(p.jour)}`)))))
+      h("small", {}, p.qui === id ? null : [personne(p.qui), ", "], lien(p.url, `séance du ${dateLongue(p.jour)}`)))))
     : rien("Aucun passage assez long à citer."));
   const enLigne = (paires, nom) => h("p", { class: "cites" }, paires.flatMap(([i, n], k) => [k ? ", " : "", nom(i), h("small", {}, nombre(n))]));
   const listeArticles = (arts) => h("ul", { class: "titres" }, arts.map((x) => h("li", {}, lien(x.url, x.titre), h("small", {}, x.note))));
@@ -448,24 +445,27 @@
   function fiche(vue, id) {
     const a = acteur(vue, id);
     const v = VUES[vue];
-    const corps = [h("h4", {}, v.nom(id))];
+    const corps = [];
+    // name and figures, beside the portrait or the logo
+    const tete = (image, ...sous) => corps.push(h("header", { class: "fiche-tete" }, image,
+      h("div", {}, h("h4", {}, v.nom(id)), sous.map((t) => h("p", { class: "sous" }, t)))));
     const compte = a ? `${pluriel(a.n, v.unite)} sur ${nombre(a.total)} (${pct(a.part)})` : null;
     if (vue === "medias") {
-      corps.push(h("p", { class: "sous" }, ix.medias[id].type), h("p", { class: "sous" }, compte || "aucun article collecté"));
+      tete(null, ix.medias[id].type, compte || "aucun article collecté");
       corps.push(...bloc("Mots qui le distinguent", blocMots(a, "article")));
-      corps.push(...bloc("Personnalités nommées", a?.cites ? enLigne(a.cites, nomPersonne) : rien("Aucune dans les articles sur ce thème.")));
+      corps.push(...bloc("Personnalités nommées", a?.cites ? enLigne(a.cites, personne) : rien("Aucune dans les articles sur ce thème.")));
       corps.push(...bloc("Derniers titres", a?.articles
         ? listeArticles(a.articles.map(([titre, url, d]) => ({ titre, url, note: dateLongue(d) }))) : rien("Aucun article sur ce thème.")));
     } else if (vue === "groupes") {
-      corps.push(h("p", { class: "sous" }, compte || "aucun passage"));
+      tete(survolGroupe(vignette("parti", id, id, "moyenne"), id), compte || "aucun passage");
       corps.push(...bloc("Mots qui le distinguent", blocMots(a, "passage")));
-      corps.push(...bloc("Qui en parle le plus", a?.orateurs ? enLigne(a.orateurs, nomPersonne) : rien("Personne.")));
+      corps.push(...bloc("Qui en parle le plus", a?.orateurs ? enLigne(a.orateurs, personne) : rien("Personne.")));
       corps.push(...bloc("Derniers passages en séance", blocPassages(a, id)));
     } else {
       const fonction = ix.personnes[id][2];
       const p = th.presse[id];
-      corps.push(h("p", { class: "sous" }, [etiquette(id), fonction].filter(Boolean).join(", ")));
-      corps.push(h("p", { class: "sous" }, compte ? `En séance : ${compte}` : "Aucun passage en séance sur ce thème"));
+      tete(survolPersonne(vignette("personne", id, nomPersonne(id), "moyenne"), id), [etiquette(id), fonction].filter(Boolean).join(", "),
+        compte ? `En séance : ${compte}` : "Aucun passage en séance sur ce thème");
       corps.push(...bloc("Mots qui distinguent ses interventions", blocMots(a, "passage")));
       corps.push(...bloc("Derniers passages en séance", blocPassages(a, id)));
       corps.push(...bloc("Son nom dans la presse, sur ce thème", p
@@ -545,6 +545,7 @@
   }
 
   window.PA = {
+    images: Bulle.charger,
     index(d) {
       ix = d;
       $("choix-theme").replaceChildren(...ix.themes.map((t) => h("option", { value: t.id }, t.nom)));

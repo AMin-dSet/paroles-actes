@@ -1,0 +1,85 @@
+type_cible,cible_id,fichier,legende,verifie_le
+groupe,LFI-NFP,LFI Logo 2024.svg,logo du mouvement La France insoumise,2026-12-25
+groupe,LFI-NUPES,LFI Logo 2024.svg,logo du mouvement La France insoumise,2026-12-25
+groupe,ECOS,Ecologiste 2024.png,logo du groupe,2026-12-25
+groupe,ECOLO,Europe Ecologie-Les Verts Logo.svg,logo du parti Europe Écologie Les Verts,2026-12-25
+groupe,LIOT,LIOT Group.png,logo du groupe,2026-12-25
+groupe,DEM,MoDem logo 2019.svg,logo du parti MoDem,2026-12-25
+groupe,EPR,Groupe EPR.png,logo du groupe,2026-12-25
+groupe,RE,Renaissance-logotype-officiel.svg,logo du parti,2026-12-25
+groupe,HOR,Logo Parti Politique Horizons - 2021.svg,logo du parti,2026-12-25
+groupe,DR,La Droite Républicaine logo 2024.png,logo du groupe,2026-12-25
+groupe,LR,"Les Républicains - logo (France, 2023).svg",logo du parti,2026-12-25
+groupe,UDR,UDR group logo.png,logo du groupe,2026-12-25
+groupe,RN,Logo Rassemblement National.svg,logo du parti,2026-12-25
+parti,LFI,LFI Logo 2024.svg,logo du mouvement,2026-12-25
+parti,Écologistes,Ecologiste 2024.png,logo du groupe Écologiste et social,2026-12-25
+parti,LIOT,LIOT Group.png,logo du groupe,2026-12-25
+parti,MoDem,MoDem logo 2019.svg,logo du parti,2026-12-25
+parti,Renaissance,Renaissance-logotype-officiel.svg,logo du parti,2026-12-25
+parti,Horizons,Logo Parti Politique Horizons - 2021.svg,logo du parti,2026-12-25
+parti,LR,"Les Républicains - logo (France, 2023).svg",logo du parti,2026-12-25
+parti,UDR,UDR group logo.png,logo du groupe,2026-12-25
+parti,RN,Logo Rassemblement National.svg,logo du parti,2026-12-25
+parti,Reconquête,Logo du parti Reconquête.svg,logo du parti,2026-12-25
+parti,Place publique,Logo Place publique.svg,logo du parti,2026-12-25
+parti,Debout la France,Debout la France logo (2017).svg,logo du parti,2026-12-25
+parti,Identité-Libertés,Identité-Libertés.png,logo du parti,2026-12-25
+parti,UPR,Logo Union Populaire Républicaine.svg,logo du parti,2026-12-25
+parti,Lutte ouvrière,Logo Lutte Ouvrière.svg,logo du parti,2026-12-25
+parti,NPA,Logo du NPA - l'Anticapitaliste.jpg,logo du parti,2026-12-25
+parti,Alliance centriste,Alliance Centriste Logo 2018.png,logo du parti,2026-12-25
+personne,hp_macron,Emmanuel Macron 2025 (cropped).jpg,,2026-12-25
+personne,hp_bardella,Jordan Bardella - Strasbourg European Parliament September 2022 (Cropped).jpg,,2026-12-25
+personne,hp_marechal,Marion Maréchal MEP (2024).jpg,,2026-12-25
+personne,hp_zemmour,"Portrait d'Éric Zemmour, avril 2022.jpg",,2026-12-25
+personne,hp_philippot,Florian Philippot.jpg,,2026-12-25
+personne,hp_bellamy,François-Xavier Bellamy intervenant en Session Plénière (crop).jpg,,2026-12-25
+personne,hp_xbertrand,Xavier Bertrand - 2025 (cropped).jpg,,2026-12-25
+personne,hp_ephilippe,Édouard Philippe 2019 (cropped).jpg,,2026-12-25
+personne,hp_hayer,Valérie Hayer at a Renew Europe meeting in European Parliament - 2024 (P064202-298895) (cropped).jpg,,2026-12-25
+personne,hp_villepin,Dominique de Villepin (2010).jpg,,2026-12-25
+personne,hp_cazeneuve,Ministru prezidents Valdis Dombrovskis tiekas ar Francijas Eiropas lietu ministru Bernāru Kazenēvu (Bernard Cazeneuve) (7985359635) (cropped).jpg,,2026-12-25
+personne,hp_glucksmann,1720448398743 20240708 GLUCKSMANN Raphael FR 006.jpg,,2026-12-25
+personne,hp_tondelier,Huma2023MarineTondelier.jpg,,2026-12-25
+personne,hp_melenchon,Mélenchon 2027 - 55262255527 (cropped 3-4).png,,2026-12-25
+personne,hp_aubry,"Manon Aubry , SOTEU 2022 (52359513224) (cropped).jpg",,2026-12-25
+personne,hp_poutou,Philippe Poutou 2020 (cropped).png,,2026-12-25
+personne,hp_arthaud,Nathalie Arthaud (LO) 19-05-2024.jpg,,2026-12-25
+personne,hp_lisnard,David Lisnard en 2026.jpg,,2026-12-25
+personne,hp_sarkozy,Nicolas Sarkozy in 2010.jpg,,2026-12-25
+personne,hp_knafo,"Sarah Knafo, décembre 2021 (52104057536).jpg",,2026-12-25
+personne,hp_asselineau,François ASSELINEAU.jpg,,2026-12-25
+personne,hp_devilliers,Philippe de Villiers - Meeting in Toulouse for the 2007 French presidential election 0165 2007-04-16 cropped.jpg,,2026-12-25
+personne,PA719756,Christine Cloarec 02.jpg,,2026-12-25
+personne,PA720468,Sébastien Chenu (2).jpg,,2026-12-25
+personne,PA801862,François Braun (16-06-2023).jpg,,2026-12-25
+personne,PA791654,Isabelle Rome - 2018.jpg,,2026-12-25
+personne,PA801874,Laurence Boone - 2023 - P061292-117064 (cropped).jpg,,2026-12-25
+personne,PA801872,Sonia backes 2022.jpg,,2026-12-25
+personne,PA833735,Séjourné EC Portrait 2024 (cropped).jpg,,2026-12-25
+personne,PA801870,Olivier Klein.jpg,,2026-12-25
+personne,PA801864,Jean-Christophe Combe.png,,2026-12-25
+personne,PA791646,Pap Ndiaye à la représentation permanente de la France au Conseil de l'Europe par Mickaël Schauli - 01.jpg,,2026-12-25
+personne,PA791656,"Visit of Charlotte Caubel, French Secretary of State for Childhood, to the EC - 2022 (cropped).jpg",,2026-12-25
+personne,PA801866,Jean-François Carenco 2 (20730280934) (cropped).jpg,,2026-12-25
+personne,PA873627,Portrait Geffrey (cropped).jpg,,2026-12-25
+personne,PA873625,Monique Barbut Portrait (cropped).jpg,,2026-12-25
+personne,PA791652,Amélie Oudéa-Castéra at a 2024 Paralympic Games media conference in 2024 3.jpg,,2026-12-25
+personne,PA791648,Sylvie Retailleau 2018 (crop).jpg,,2026-12-25
+personne,PA873628,1720447608272 20240708 VEDRENNE Marie-Pierre FR 021.jpg,,2026-12-25
+personne,PA873630,Catherine Chabaud.JPG,,2026-12-25
+personne,PA873631,Fournier Matignon (cropped).jpg,,2026-12-25
+personne,PA873624,SNCF Jean-Pierre Farandou (cropped).jpg,,2026-12-25
+personne,PA873626,"Visit of Serge Papin, French Minister for Small and Medium-sized Enterprises, to the EC - 2025 (cropped).jpg",,2026-12-25
+personne,PA873629,Alice Rufo (cropped).jpg,,2026-12-25
+personne,PA879402,Catherine Pégard - courtesy call Catherine Pégard French Minister of Culture Gakuji Ito Commissioner for Cultural Affairs 20260402 3 (cropped).jpg,,2026-12-25
+personne,PA759834,Nunez Beauvau (cropped).jpg,,2026-12-25
+personne,PA791658,Chrysoula Zacharopoulou - 2023 (cropped).jpg,,2026-12-25
+personne,PA429845,Ronan Dantec (cropped).jpg,,2026-12-25
+personne,PA795228,Nadège Abomangoli le 25 août 2024 (retouched).jpg,,2026-12-25
+personne,PA795466,ErsiliaSoudaisPL (cropped) (cropped).jpg,,2026-12-25
+personne,PA795184,Discours de Tematai Le Gayic lors du meeting pour l'Union Populaire - AMFIS 2024 (cropped).jpg,,2026-12-25
+personne,PA795278,,,2026-12-25
+personne,PA720446,,,2026-12-25
+personne,PA794494,,,2026-12-25

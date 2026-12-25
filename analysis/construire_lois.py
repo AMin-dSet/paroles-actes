@@ -82,17 +82,19 @@ def construire_lois(
                    select numero, date_depot, unnest(initiateurs) as acteur_ref,
                           generate_subscripts(initiateurs, 1) as rang
                    from mart_lois where origine = 'proposition')
-               select a.numero, p.prenom || ' ' || p.nom,
+               select a.numero, a.acteur_ref, p.prenom || ' ' || p.nom,
                       -- the codes of the Senate groups mean little: their political family
                       arg_max(if(m.type_organe = 'GP', m.organe_libelle_abrege,
-                                 replace(f.famille, ' (Sénat)', '') || ', Sénat'), m.date_debut)
+                                 replace(f.famille, ' (Sénat)', '')), m.date_debut),
+                      arg_max(case when m.type_organe = 'GP' then 'Assemblée nationale'
+                                   when f.famille is not null then 'Sénat' end, m.date_debut)
                from a
                inner join stg_an__acteurs p using (acteur_ref)
                left join stg_an__mandats m on m.acteur_ref = a.acteur_ref
                    and m.type_organe in ('GP', 'GROUPESENAT') and m.date_debut <= a.date_depot
                    and (m.date_fin is null or m.date_fin >= a.date_depot)
                left join familles_politiques f on f.etiquette = m.organe_libelle_abrege
-               group by a.numero, a.rang, p.prenom, p.nom
+               group by a.numero, a.rang, a.acteur_ref, p.prenom, p.nom
                order by a.numero, a.rang"""
         )
     )
@@ -196,6 +198,7 @@ def construire_lois(
                 "origine": x[6],
                 "chambre_depot": x[7],
                 "depot": x[8],
+                # person, name, group that day (or political family), chamber of that group
                 "auteurs": auteurs[numero],
                 "mode": x[9],
                 "decision": x[10],

@@ -15,7 +15,7 @@ endif
 # dbt runs from dbt/ (profiles.yml and the DuckDB path are relative to it)
 DBT := cd dbt && $(DBT_FROM_DBT_DIR) --no-version-check
 
-.PHONY: all install ingest debats discours presse flux youtube chaines lois maj build lint format test figures site explore graphe clean help
+.PHONY: all install ingest debats discours presse flux youtube chaines lois images maj build lint format test figures site explore graphe clean help
 
 all: ingest build test figures ## Full pipeline from scratch
 
@@ -55,6 +55,9 @@ lois: ## Legislative files of the Assemblée, laws of Légifrance and of the Jou
 	$(PY) ingestion/lois/an_dossiers.py --force
 	$(PY) ingestion/lois/lois_publiees.py
 	$(PY) ingestion/lois/resumes_vie_publique.py --archives
+
+images: ## Free portraits and logos of Wikimedia Commons, with their credits
+	$(PY) ingestion/images/wikimedia.py
 
 maj: ## Update every source that has something new, then dbt and the website (same as the scheduled task)
 	$(PY) ingestion/mise_a_jour.py
