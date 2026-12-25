@@ -13,7 +13,7 @@ select
     c.nom,
     'https://bsky.app/profile/' || p.did || '/post/' || split_part(p.uri, '/', -1) as url,
     cast(p.date_creation as timestamptz) as date_creation,
-    cast(timezone('Europe/Paris', cast(p.date_creation as timestamptz)) as date) as jour,
+    cast(cast(p.date_creation as timestamptz) at time zone 'Europe/Paris' as date) as jour,
     cast(p.date_indexation as timestamptz) as date_indexation,
     cast(p.date_indexation as timestamptz)
         > cast(p.date_creation as timestamptz) + interval 7 day as importe_probable,

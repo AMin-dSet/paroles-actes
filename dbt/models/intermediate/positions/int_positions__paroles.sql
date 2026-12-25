@@ -40,7 +40,7 @@ titres_gouvernement as (
         p.role = 'gouvernement'
         and di.qualite is not null
         and d.date_prononciation <= p.jour
-        and d.date_prononciation > p.jour - interval 120 day
+        and d.date_prononciation > p.jour - 120
     qualify row_number() over (
         partition by p.position_id order by d.date_prononciation desc
     ) = 1

@@ -75,7 +75,7 @@ dila as (
             regexp_replace(
                 list_reduce(
                     list_prepend({{ normaliser_texte('d.titre') }}, coalesce(f.fonctions, [])),
-                    (titre, fonction) -> replace(titre, fonction, '')
+                    lambda titre, fonction: replace(titre, fonction, '')
                 ),
                 '(, | et )(ministres?|secretaire d.etat|garde des sceaux|porte-parole du gouvernement|premiere? ministre|haute?-commissaire)\b[^,|]*(, (charge|chargee|aupres|delegue|deleguee|des|de la|du|de l.|d.|et)\b[^,|]*)*',
                 ',', 'g'
@@ -107,7 +107,7 @@ presse as (
         null, null, null, null,
         concat_ws(' | ', titre, resume) as texte
     from {{ ref('stg_presse__articles') }}
-    where coalesce(date_publication, premiere_collecte) >= date '2026-12-01'
+    where coalesce(date_publication, premiere_collecte) >= cast(date '2026-12-01' as timestamptz)
 ),
 
 groupes_an as (

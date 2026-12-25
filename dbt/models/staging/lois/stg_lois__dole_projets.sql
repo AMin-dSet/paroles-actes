@@ -11,4 +11,4 @@ from (
     where type in ('PROJET_LOI', 'PROPOSITION_LOI')
 )
 where lien ->> 'url' like '%assemblee-nationale.fr%/dossiers/%'
-qualify row_number() over (partition by cle_dossier order by len(expose_motifs) desc, dole_id) = 1
+qualify row_number() over (partition by cle_dossier order by array_length(expose_motifs) desc, dole_id) = 1

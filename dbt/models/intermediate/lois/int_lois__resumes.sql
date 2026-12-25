@@ -35,10 +35,10 @@ candidats as (
         r.texte_id,
         'titre' as lien,
         2 as rang,
-        len(list_intersect(l.mots, r.mots)) / len(l.mots) as part_commune
+        array_length(list_intersect(l.mots, r.mots)) / array_length(l.mots) as part_commune
     from mots_lois as l
     inner join mots_resumes as r using (date_loi)
-    where len(list_intersect(l.mots, r.mots)) >= 0.7 * len(l.mots)
+    where array_length(list_intersect(l.mots, r.mots)) >= 0.7 * array_length(l.mots)
 )
 
 select
