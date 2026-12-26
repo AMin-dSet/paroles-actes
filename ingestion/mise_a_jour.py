@@ -10,13 +10,18 @@
      - resumes : summaries of laws written by vie-publique.fr (RSS feed);
      - images  : portraits and logos of Wikimedia Commons, once a week.
    Except for the press and the images, the server is asked first what was last published,
-   and nothing is downloaded when that publication is already loaded.
+   and nothing is downloaded when that publication is already loaded. The Assemblée
+   publishes its archives again even when nothing is new: only their new or changed files
+   are downloaded (common/archive_publiee.py), and an archive with the same contents is
+   not loaded again.
 2. If anything was loaded, `dbt build` runs once for all sources.
 3. If the build succeeded, the website is written again (data/out/site).
 
 A step that fails does not stop the other sources, and is tried again at the next run.
 Output goes to data/logs/mise_a_jour_<date>.log (appended, one file per day); what is
 already loaded is kept in data/logs/mise_a_jour.json. Exit code 1 if a step failed.
+An archive published again is also loaded when its loading script has changed. After
+loading other files by hand (make ingest...), use --forcer to load the latest ones again.
 
 The task starts at logon and every 12 hours after (scripts/planifier_mise_a_jour.ps1,
 pythonw.exe: no window). Commands run by hand (make build...) write to the same
@@ -34,9 +39,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+import zipfile
 from collections.abc import Callable
+from contextlib import redirect_stdout
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -54,23 +62,30 @@ import an_scrutins  # noqa: E402
 import dila_discours  # noqa: E402
 import lois_publiees  # noqa: E402
 import resumes_vie_publique  # noqa: E402
+from archive_publiee import empreinte, synchroniser  # noqa: E402
 from planifie import DBT, LOG_DIR, PYTHON, ROOT, base_reservee, run  # noqa: E402
 
 ETAT = LOG_DIR / "mise_a_jour.json"
 DELAI_PRESSE = timedelta(hours=6)
 DELAI_IMAGES = timedelta(days=7)
-LEG = 17  # current legislature
+LEGS = (16, 17)  # loaded together
+LEG = LEGS[-1]  # current legislature
 USER_AGENT = dila_discours.USER_AGENT
 
 
 # ---------- state ----------
 def lire_etat(chemin: Path = ETAT) -> dict:
-    """What is loaded: {"charge": {source: version}, "a_refaire": [steps]}."""
+    """What is loaded: {"charge": {source: version}, "contenu": {source: fingerprint of the
+    archives}, "a_refaire": [steps]}."""
     try:
         etat = json.loads(chemin.read_text(encoding="utf-8"))
-        return {"charge": dict(etat["charge"]), "a_refaire": list(etat["a_refaire"])}
+        return {
+            "charge": dict(etat["charge"]),
+            "contenu": dict(etat.get("contenu", {})),
+            "a_refaire": list(etat["a_refaire"]),
+        }
     except (OSError, ValueError, KeyError, TypeError):
-        return {"charge": {}, "a_refaire": []}
+        return {"charge": {}, "contenu": {}, "a_refaire": []}
 
 
 def ecrire_etat(etat: dict, chemin: Path = ETAT) -> None:
@@ -109,6 +124,8 @@ class Source:
     # how to know the latest version, when not the dates of the urls
     derniere: Callable[[], str] | None = None
     delai: timedelta = DELAI_PRESSE
+    # archives loaded for a version, when it may be the same contents published again
+    archives: Callable[[str], list[Path]] | None = None
 
     def version(self, chargee: str | None, maintenant: datetime) -> str | None:
         """Version to load now, or None when there is nothing new."""
@@ -121,6 +138,15 @@ class Source:
             return maintenant.isoformat(timespec="seconds")
         en_ligne = max(publication(u) for u in self.urls).isoformat()
         return None if en_ligne == chargee else en_ligne
+
+    def contenu(self, version: str, script: str) -> str | None:
+        """What a version loads: its archives and the script that reads them. None when
+        it cannot be compared."""
+        archives = self.archives(version) if self.archives else []
+        if not archives or not all(a.exists() for a in archives):
+            return None
+        code = (ROOT / script).read_text(encoding="utf-8")
+        return f"{empreinte(archives)} {hashlib.sha256(code.encode()).hexdigest()[:8]}"
 
 
 def fichier_dila(version: str) -> Path:
@@ -136,30 +162,49 @@ def fichier_debats(version: str) -> Path:
     return an_comptes_rendus.RAW_DIR / str(LEG) / nom_publie("syseron", version, ".xml.zip")
 
 
+def copies_debats(leg: int) -> list[Path]:
+    """Local copies of the reports of a legislature, the latest last."""
+    dossier = an_comptes_rendus.RAW_DIR / str(leg)
+    return sorted(dossier.glob("syseron_*.xml.zip"), key=lambda p: p.stat().st_mtime)
+
+
+def archives_debats(version: str) -> list[Path]:
+    seizieme = an_comptes_rendus.RAW_DIR / "16" / "syseron_16.xml.zip"
+    return [(copies_debats(16) or [seizieme])[-1], fichier_debats(version)]
+
+
 def preparer_debats(version: str) -> list[str]:
-    anciennes = sorted((an_comptes_rendus.RAW_DIR / "16").glob("syseron_*.xml.zip"))
-    seizieme = (
-        anciennes[-1] if anciennes else an_comptes_rendus.RAW_DIR / "16" / "syseron_16.xml.zip"
+    zips = seizieme, actuelle = archives_debats(version)
+    if not seizieme.exists():
+        synchroniser(an_comptes_rendus.URL.format(leg=16), seizieme)
+    synchroniser(
+        an_comptes_rendus.URL.format(leg=LEG), actuelle, (copies_debats(LEG) or [actuelle])[-1]
     )
-    zips = [
-        an_comptes_rendus.download(an_comptes_rendus.URL.format(leg=16), seizieme),
-        an_comptes_rendus.download(an_comptes_rendus.URL.format(leg=LEG), fichier_debats(version)),
-    ]
     return ["ingestion/debats/an_comptes_rendus.py", *(x for z in zips for x in ("--zip", str(z)))]
 
 
+# votes, dossiers: fixed names, replaced at each publication; the loaders take them as they
+# are, and download those of the 16th legislature when missing
+def archives_votes(version: str) -> list[Path]:
+    noms = ("Scrutins_{}.json.zip", "AMO20_organes_{}.json.zip")
+    return [an_scrutins.RAW_DIR / nom.format(leg) for nom in noms for leg in LEGS]
+
+
 def preparer_votes(version: str) -> list[str]:
-    # fixed names, replaced at each publication; the loader takes them as they are
     for url, nom in (
         (an_scrutins.SCRUTINS_URL, f"Scrutins_{LEG}.json.zip"),
         (an_scrutins.ORGANES_URL, f"AMO20_organes_{LEG}.json.zip"),
     ):
-        an_scrutins.download(url.format(leg=LEG), an_scrutins.RAW_DIR / nom, force=True)
+        synchroniser(url.format(leg=LEG), an_scrutins.RAW_DIR / nom)
     return ["ingestion/votes/an_scrutins.py"]
 
 
+def archives_dossiers(version: str) -> list[Path]:
+    return [an_dossiers.fichier(leg) for leg in LEGS]
+
+
 def preparer_dossiers(version: str) -> list[str]:
-    an_scrutins.download(an_dossiers.URL.format(leg=LEG), an_dossiers.fichier(LEG), force=True)
+    synchroniser(an_dossiers.URL.format(leg=LEG), an_dossiers.fichier(LEG))
     return ["ingestion/lois/an_dossiers.py"]
 
 
@@ -176,13 +221,20 @@ SOURCES = (
         (an_comptes_rendus.URL.format(leg=LEG),),
         preparer_debats,
         lambda v: perimes(fichier_debats(v), "syseron"),
+        archives=archives_debats,
     ),
     Source(
         "votes",
         (an_scrutins.SCRUTINS_URL.format(leg=LEG), an_scrutins.ORGANES_URL.format(leg=LEG)),
         preparer_votes,
+        archives=archives_votes,
     ),
-    Source("dossiers", (an_dossiers.URL.format(leg=LEG),), preparer_dossiers),
+    Source(
+        "dossiers",
+        (an_dossiers.URL.format(leg=LEG),),
+        preparer_dossiers,
+        archives=archives_dossiers,
+    ),
     Source(
         "lois",
         (),
@@ -211,14 +263,25 @@ def charger(source: Source, etat: dict, forcer: bool, log: TextIO) -> bool:
             return True
         log.write(f"{source.nom} : version {version}\n")
         log.flush()
-        commande = source.preparer(version)
-    except (requests.RequestException, OSError, KeyError, ValueError) as e:
+        with redirect_stdout(log):
+            commande = source.preparer(version)
+        contenu = source.contenu(version, commande[0])
+    except (requests.RequestException, zipfile.BadZipFile, OSError, KeyError, ValueError) as e:
         log.write(f"{source.nom} : échec, {type(e).__name__} : {e}\n")
         return False
-    if run([str(PYTHON), *commande], ROOT, log):
-        return False
+    if contenu and not forcer and contenu == etat["contenu"].get(source.nom):
+        log.write(f"{source.nom} : même contenu que la version chargée, rien à refaire\n")
+    else:
+        # forgotten first: a load that stops halfway must be done again, whatever comes next
+        if etat["contenu"].pop(source.nom, None):
+            ecrire_etat(etat)
+        if run([str(PYTHON), *commande], ROOT, log):
+            return False
+        # computed again: the first load downloads the archives of the 16th legislature
+        if contenu := source.contenu(version, commande[0]):
+            etat["contenu"][source.nom] = contenu
+        etat["a_refaire"] = ["dbt", "site"]
     etat["charge"][source.nom] = version
-    etat["a_refaire"] = ["dbt", "site"]
     ecrire_etat(etat)
     for ancien in source.ranger(version):
         ancien.unlink(missing_ok=True)
