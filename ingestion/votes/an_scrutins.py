@@ -229,6 +229,7 @@ def load_acteurs(zip_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             )
             for m in as_list((a.get("mandats") or {}).get("mandat")):
                 organes = as_list((m.get("organes") or {}).get("organeRef"))
+                lieu = (m.get("election") or {}).get("lieu") or {}  # deputies only
                 mandats.append(
                     {
                         "mandat_ref": m.get("uid"),
@@ -239,6 +240,9 @@ def load_acteurs(zip_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
                         "date_debut": m.get("dateDebut"),
                         "date_fin": m.get("dateFin"),
                         "qualite": (m.get("infosQualite") or {}).get("codeQualite"),
+                        "departement": lieu.get("departement"),
+                        "num_departement": lieu.get("numDepartement"),
+                        "num_circo": to_int(lieu.get("numCirco")),
                     }
                 )
     return pd.DataFrame(acteurs), pd.DataFrame(mandats)

@@ -1,12 +1,14 @@
 """Ingest the legislative files (dossiers législatifs) of the Assemblée nationale.
 
-Downloads the open-data archive of each legislature and loads two raw tables into
+Downloads the open-data archive of each legislature and loads three raw tables into
 data/warehouse.duckdb:
   - raw_an_dossiers       : one row per file: title, web path, Senate link, procedure
     (projet or proposition de loi), first signatories; for an enacted law, its number,
     title, date and Journal officiel references
   - raw_an_dossiers_actes : one row per step (acte législatif), in order: code, label,
     date, chamber or committee, outcome, roll calls and texts of the step
+  - raw_an_propositions   : one row per bill or resolution tabled by deputies (proposition
+    de loi, de résolution): its file, short title, date, authors and cosignatories
 
 Source: https://data.assemblee-nationale.fr/travaux-parlementaires/dossiers-legislatifs
 Licence: Licence Ouverte / Open Licence (Etalab).
@@ -34,6 +36,7 @@ URL = (
     "https://data.assemblee-nationale.fr/static/openData/repository/{leg}/loi/"
     "dossiers_legislatifs/Dossiers_Legislatifs.json.zip"
 )
+TYPES_PROPOSITIONS = {"PION", "PNRE"}  # proposition de loi, proposition de résolution
 
 
 def fichier(leg: int) -> Path:
@@ -107,8 +110,45 @@ def parse_dossier(payload: dict) -> tuple[dict, list[dict]]:
     return dossier, lignes
 
 
+def signataires(groupe: dict | None, cle: str) -> list[str]:
+    """People who signed, without those who took their signature back."""
+    return [
+        x["acteur"]["acteurRef"]
+        for x in as_list((groupe or {}).get(cle))
+        if (x.get("acteur") or {}).get("acteurRef")
+        and not isinstance(x.get("dateRetraitCosignature"), str)
+    ]
+
+
+def parse_proposition(payload: dict) -> dict | None:
+    """A text as its authors tabled it at the Assemblée; None for any other document."""
+    d = payload.get("document") or {}
+    classe = d.get("classification") or {}
+    depot = ((classe.get("famille") or {}).get("depot") or {}).get("code")
+    type_ = (classe.get("type") or {}).get("code")
+    # INITDEP: first tabled, and not a text back once voted ("Séance") or coming from the
+    # other chamber (INITNAV). The Senate's own texts have SN in their identifier.
+    if type_ not in TYPES_PROPOSITIONS or depot != "INITDEP":
+        return None
+    if d.get("provenance") != "Texte Déposé" or not d["uid"].startswith(f"{type_}AN"):
+        return None
+    titres = d.get("titres") or {}
+    chrono = (d.get("cycleDeVie") or {}).get("chrono") or {}
+    return {
+        "texte_uid": d["uid"],
+        "dossier_uid": d.get("dossierRef"),
+        "legislature": int(d["legislature"]),
+        "type": type_,
+        "sous_type": (classe.get("sousType") or {}).get("code"),
+        "titre": titres.get("titrePrincipalCourt") or titres.get("titrePrincipal"),
+        "date_depot": jour(chrono.get("dateDepot")),
+        "auteurs": signataires(d.get("auteurs"), "auteur"),
+        "cosignataires": signataires(d.get("coSignataires"), "coSignataire"),
+    }
+
+
 def load(zips: list[Path], db: Path) -> None:
-    dossiers, lignes = [], []
+    dossiers, lignes, propositions = [], [], []
     for zip_path in zips:
         with zipfile.ZipFile(zip_path) as z:
             noms = [n for n in z.namelist() if "dossierParlementaire/" in n]
@@ -117,16 +157,22 @@ def load(zips: list[Path], db: Path) -> None:
                 d, a = parse_dossier(json.loads(z.read(n)))
                 dossiers.append(d)
                 lignes += a
+            for n in (n for n in z.namelist() if "/document/" in n):
+                if p := parse_proposition(json.loads(z.read(n))):
+                    propositions.append(p)
     # a file reopened in the next legislature is in both archives: the latest wins
     df_dossiers = pd.DataFrame(dossiers).drop_duplicates("dossier_uid", keep="last")
     df_actes = pd.DataFrame(lignes).drop_duplicates(["dossier_uid", "ordre"], keep="last")
+    df_propositions = pd.DataFrame(propositions).drop_duplicates("texte_uid", keep="last")
     con = duckdb.connect(str(db))
     con.execute("CREATE OR REPLACE TABLE raw_an_dossiers AS SELECT * FROM df_dossiers")
     con.execute("CREATE OR REPLACE TABLE raw_an_dossiers_actes AS SELECT * FROM df_actes")
+    con.execute("CREATE OR REPLACE TABLE raw_an_propositions AS SELECT * FROM df_propositions")
     con.close()
     n_lois = df_dossiers["loi_numero"].notna().sum()
     print(
-        f"[ok] {len(df_dossiers)} dossiers dont {n_lois} lois, {len(df_actes)} étapes → {db.name}"
+        f"[ok] {len(df_dossiers)} dossiers dont {n_lois} lois, {len(df_actes)} étapes, "
+        f"{len(df_propositions)} propositions de députés → {db.name}"
     )
 
 

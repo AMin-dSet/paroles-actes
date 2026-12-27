@@ -107,6 +107,54 @@ def test_fichiers_xml_reads_the_wanted_folder_of_an_archive():
     assert len(list(lp.fichiers_xml(tampon.getvalue(), "/texte/version/"))) == 1
 
 
+def proposition(**champs):
+    return {
+        "document": {
+            "uid": "PIONANR5L17B0466",
+            "legislature": "17",
+            "provenance": "Texte Déposé",
+            "dossierRef": "DLR5L17N1",
+            "titres": {"titrePrincipal": "proposition de loi", "titrePrincipalCourt": "Retraites"},
+            "classification": {
+                "famille": {"depot": {"code": "INITDEP"}},
+                "type": {"code": "PION"},
+                "sousType": None,
+            },
+            "cycleDeVie": {"chrono": {"dateDepot": "2024-10-22T00:00:00.000+02:00"}},
+            "auteurs": {"auteur": {"acteur": {"acteurRef": "PA1", "qualite": "auteur"}}},
+            "coSignataires": {
+                "coSignataire": [
+                    {
+                        "acteur": {"acteurRef": "PA2"},
+                        "dateRetraitCosignature": {"@xsi:nil": "true"},
+                    },
+                    {"acteur": {"acteurRef": "PA3"}, "dateRetraitCosignature": "2024-11-04"},
+                    {"organe": {"organeRef": "PO1"}},
+                ]
+            },
+            **champs,
+        }
+    }
+
+
+def test_parse_proposition_keeps_authors_and_standing_signatures():
+    p = an_dossiers.parse_proposition(proposition())
+    assert (p["titre"], p["date_depot"], p["legislature"]) == ("Retraites", "2024-10-22", 17)
+    assert p["auteurs"] == ["PA1"]
+    # PA3 took their signature back; a whole group is not a person
+    assert p["cosignataires"] == ["PA2"]
+
+
+def test_parse_proposition_leaves_out_other_documents():
+    lire = an_dossiers.parse_proposition
+    assert lire({}) is None
+    # adopted text, text of the Senate, government bill
+    assert lire(proposition(provenance="Séance")) is None
+    assert lire(proposition(uid="PIONSNR5S299B0123")) is None
+    projet = {"famille": {"depot": {"code": "INITDEP"}}, "type": {"code": "PRJL"}}
+    assert lire(proposition(classification=projet)) is None
+
+
 def test_parse_dossier_flattens_the_steps_and_reads_the_promulgation():
     d, actes = an_dossiers.parse_dossier(
         {

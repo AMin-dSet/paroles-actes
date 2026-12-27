@@ -1,6 +1,10 @@
 """Unit tests for the AN roll-call parser (no network, no database)."""
 
-from an_scrutins import as_list, parse_scrutin, to_int
+import json
+import zipfile
+
+import pandas as pd
+from an_scrutins import as_list, load_acteurs, parse_scrutin, to_int
 
 
 def _payload(groupes):
@@ -66,3 +70,24 @@ def test_parse_scrutin_without_ventilation():
     payload["scrutin"]["ventilationVotes"] = None
     _, votes = parse_scrutin(payload)
     assert votes == []
+
+
+def test_load_acteurs_gives_the_constituency_of_a_deputy_only(tmp_path):
+    lieu = {"departement": "Lozère", "numDepartement": "48", "numCirco": "1"}
+    mandats = [
+        {
+            "uid": "PM1",
+            "typeOrgane": "ASSEMBLEE",
+            "organes": {"organeRef": "PO1"},
+            "election": {"lieu": lieu},
+        },
+        {"uid": "PM2", "typeOrgane": "GP", "organes": {"organeRef": "PO2"}},
+    ]
+    acteur = {"uid": {"#text": "PA1"}, "etatCivil": {}, "mandats": {"mandat": mandats}}
+    chemin = tmp_path / "acteurs.zip"
+    with zipfile.ZipFile(chemin, "w") as z:
+        z.writestr("json/acteur/PA1.json", json.dumps({"acteur": acteur}))
+    _, lus = load_acteurs(chemin)
+    lus = lus.set_index("mandat_ref")
+    assert (lus.loc["PM1", "departement"], lus.loc["PM1", "num_circo"]) == ("Lozère", 1)
+    assert pd.isna(lus.loc["PM2", "departement"])

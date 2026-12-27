@@ -13,6 +13,10 @@ sources:
         description: Un dossier législatif par ligne, avec les références de la loi s'il a abouti.
       - name: raw_an_dossiers_actes
         description: Une étape par ligne (dépôt, commission, séance, décision, promulgation).
+      - name: raw_an_propositions
+        description: >
+          Une proposition de loi ou de résolution déposée par des députés par ligne : auteurs
+          et cosignataires, sans les signatures retirées.
       - name: raw_lois_dole
         description: Un dossier de Légifrance par ligne (lois publiées, projets, propositions).
       - name: raw_lois_jo
