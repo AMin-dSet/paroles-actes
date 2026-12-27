@@ -5,12 +5,14 @@
 --   2. dossier  : the vote names the file of the law, or a file merged into it, that is
 --                 one whose vote on the whole text is claimed by the file of the law;
 --   3. intitule : its title names a text ("… du projet de loi relatif à …") that rules 1
---                 and 2 link to one file only in the legislature;
---   4. titre_loi: the text it names has the title of the law (laws passed without a
---                 vote on the whole text, such as the 2023 pension law);
+--                 and 2 link to one file only among those open that day;
+--   4. titre_loi: the text it names has the title of one law only among those under
+--                 discussion that day (laws passed without a vote on the whole text, such
+--                 as the 2023 pension law);
 --   5. motion   : a motion of censure voted the day the law was considered adopted (or
 --                 rejected) under article 49, al. 3, when no file names it.
--- Votes after the promulgation are never linked.
+-- Votes after the promulgation are never linked. Rules 3 and 4 also check that the text was
+-- already tabled: two budgets of the same year have the same title (August and December 2022).
 {{ config(materialized='table') }}
 
 with scrutins as (
@@ -63,29 +65,31 @@ directs as (
     where coalesce(e.dossier_uid, s.dossier_ref) is not null
 ),
 
+-- when a text is under discussion: from its first step to the promulgation
+periodes as (
+    select a.dossier_uid, min(a.date_acte) as ouverture, min(l.date_loi) as date_loi
+    from {{ ref('stg_lois__actes') }} as a
+    left join {{ ref('int_lois') }} as l using (dossier_uid)
+    group by a.dossier_uid
+),
+
 intitules as (
-    select legislature, texte, min(dossier_uid) as dossier_uid
+    select distinct legislature, texte, dossier_uid
     from directs
     where texte <> ''
-    group by all
-    having count(distinct dossier_uid) = 1
 ),
 
 titres_lois as (
-    select
+    select distinct
         legislature,
         trim(regexp_replace({{ normaliser_texte('objet') }}, '[^a-z0-9]+', ' ', 'g')) as objet,
-        min(dossier_uid) as dossier_uid
+        dossier_uid
     from {{ ref('int_lois') }}
     where dossier_uid is not null
-    group by all
-    having count(*) = 1
 ),
 
-lies as (
-    select scrutin_uid, date_scrutin, dossier_uid, lien, 1 as rang from directs
-    union all
-    select s.scrutin_uid, s.date_scrutin, i.dossier_uid, 'intitule', 2
+par_titre as (
+    select s.scrutin_uid, s.date_scrutin, i.dossier_uid, 'intitule' as lien, 2 as rang
     from scrutins as s
     inner join intitules as i using (legislature, texte)
     union all
@@ -94,6 +98,18 @@ lies as (
     inner join titres_lois as t
         on s.legislature = t.legislature
         and regexp_replace(s.texte, '^(projet|proposition) de loi (organique |constitutionnelle )?', '') = t.objet
+),
+
+lies as (
+    select scrutin_uid, date_scrutin, dossier_uid, lien, 1 as rang from directs
+    union all
+    select t.scrutin_uid, t.date_scrutin, min(t.dossier_uid) as dossier_uid, t.lien, t.rang
+    from par_titre as t
+    left join periodes as p using (dossier_uid)
+    where t.date_scrutin >= coalesce(p.ouverture, t.date_scrutin)
+        and t.date_scrutin <= coalesce(p.date_loi, t.date_scrutin)
+    group by t.scrutin_uid, t.date_scrutin, t.lien, t.rang
+    having count(distinct t.dossier_uid) = 1
 ),
 
 motions as (

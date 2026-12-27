@@ -6,7 +6,7 @@
 | Version | 0.2 |
 | Modèles dbt | `mart_lois`, `mart_lois_scrutins`, `mart_lois_votes_groupes` (avec `int_lois`, `int_lois__etapes`, `int_lois__scrutins`, `int_lois__resumes`) |
 | Page | onglet « Lois » du site (`site/lois.html`, données : `analysis/construire_lois.py`) |
-| Dernière mise à jour | 2026-12-24 |
+| Dernière mise à jour | 2026-12-27 |
 
 ## 1. Question
 
@@ -51,7 +51,7 @@ Une adoption à main levée ne dit rien de l'ampleur du soutien : ne pas la lire
 
 ## 4. Quels scrutins portent sur quelle loi
 
-L'Assemblée n'indique le dossier d'un scrutin que depuis 2025. Un scrutin est rattaché par la première règle qui s'applique : le dossier de la loi cite le vote sur l'ensemble ou la motion de censure ; le scrutin cite le dossier ; son intitulé nomme un texte que les deux premières règles relient à un seul dossier de la législature ; ce texte a le titre de la loi ; la motion de censure a été votée le jour où la loi a été considérée comme adoptée par l'article 49, alinéa 3. Un scrutin est rattaché à une loi au plus, jamais après sa promulgation.
+L'Assemblée n'indique le dossier d'un scrutin que depuis 2025. Un scrutin est rattaché par la première règle qui s'applique : le dossier de la loi cite le vote sur l'ensemble ou la motion de censure ; le scrutin cite le dossier ; son intitulé nomme un texte que les deux premières règles relient à un seul dossier de la législature ; ce texte a le titre de la loi ; la motion de censure a été votée le jour où la loi a été considérée comme adoptée par l'article 49, alinéa 3. Un scrutin est rattaché à une loi au plus, jamais après sa promulgation. Quand seul le titre sert de lien, le texte doit aussi avoir été déposé avant le scrutin : deux budgets d'une même année portent le même titre (août et décembre 2022).
 
 ## 5. Votes des groupes
 
