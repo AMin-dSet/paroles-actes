@@ -4,7 +4,8 @@ import io
 import json
 import subprocess
 import sys
-from datetime import UTC, datetime
+import zipfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import mise_a_jour as maj
@@ -42,6 +43,7 @@ def lancer(tmp_path, monkeypatch):
         monkeypatch.setattr(maj, "run", run)
         return maj.mettre_a_jour([source], set(forcer), log or io.StringIO()), faites
 
+    une_fois.source = source
     return une_fois
 
 
@@ -70,6 +72,85 @@ def test_failed_build_is_done_again_without_loading_again(lancer):
 def test_failed_site_is_done_again_alone(lancer):
     assert lancer("construire_site.py") == (False, TOUT)
     assert lancer() == (True, ["construire_site.py"])
+
+
+@pytest.fixture
+def publier(lancer, tmp_path, monkeypatch):
+    """publier(text) publishes an archive with this text in it, at a new date."""
+    zip_local, script = tmp_path / "votes.zip", tmp_path / "charger.py"
+    script.write_text("# version 1", encoding="utf-8")
+    monkeypatch.setattr(maj, "ROOT", tmp_path)
+    monkeypatch.setattr(lancer.source, "archives", lambda version: [zip_local])
+    dates = iter(PUBLIE + timedelta(hours=h) for h in range(1, 100))
+
+    def une_fois(texte):
+        with zipfile.ZipFile(zip_local, "w") as z:
+            z.writestr("scrutin.json", texte)
+        quand = next(dates)
+        monkeypatch.setattr(maj, "publication", lambda url: quand)
+
+    une_fois.script = script
+    return une_fois
+
+
+def test_same_contents_published_again_are_not_loaded_again(lancer, publier):
+    publier("a")
+    assert lancer() == (True, TOUT)
+    publier("a")
+    log = io.StringIO()
+    assert lancer(log=log) == (True, [])
+    assert "même contenu" in log.getvalue()
+    assert "rien de nouveau" not in log.getvalue()
+    assert lancer(forcer=["dila"]) == (True, TOUT)
+    publier("b")
+    assert lancer() == (True, TOUT)
+
+
+def test_archive_is_loaded_again_after_a_failed_load_or_a_new_script(lancer, publier):
+    publier("a")
+    assert lancer("charger.py") == (False, ["charger.py"])
+    assert lancer() == (True, TOUT)
+    publier("b")
+    assert lancer("charger.py") == (False, ["charger.py"])
+    publier("a")  # the last contents fully loaded, but the base may hold half of b
+    assert lancer() == (True, TOUT)
+    publier.script.write_text("# version 2", encoding="utf-8")
+    publier("a")
+    assert lancer() == (True, TOUT)
+
+
+def test_damaged_archive_does_not_stop_the_other_sources(lancer, monkeypatch):
+    def abimee(version):
+        raise zipfile.BadZipFile("File is not a zip file")
+
+    monkeypatch.setattr(lancer.source, "preparer", abimee)
+    log = io.StringIO()
+    assert lancer(log=log) == (False, [])
+    assert "BadZipFile" in log.getvalue()
+
+
+def test_each_archive_of_the_assemblee_can_be_compared(tmp_path, monkeypatch):
+    """The archives compared are those the loading command reads."""
+    for module in (maj.an_comptes_rendus, maj.an_scrutins, maj.an_dossiers):
+        monkeypatch.setattr(module, "RAW_DIR", tmp_path)
+    recues = []
+
+    def synchroniser(url, dest, base=None):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(dest, "w") as z:
+            z.writestr("a", url)
+        recues.append(dest)
+
+    monkeypatch.setattr(maj, "synchroniser", synchroniser)
+    for nom in ("debats", "votes", "dossiers"):
+        source = next(s for s in maj.SOURCES if s.nom == nom)
+        recues.clear()
+        commande = source.preparer(PUBLIE.isoformat())
+        archives = source.archives(PUBLIE.isoformat())
+        assert set(recues) <= set(archives)
+        assert (maj.ICI.parent / commande[0]).exists()
+        if nom == "debats":
+            assert [str(a) for a in archives] == commande[2::2]
 
 
 def test_unreachable_server_does_not_stop_the_other_sources(lancer, monkeypatch):
@@ -116,13 +197,16 @@ def test_only_earlier_files_of_this_script_are_deleted(tmp_path):
 
 
 def test_unreadable_state_means_nothing_loaded(tmp_path):
-    vide = {"charge": {}, "a_refaire": []}
+    vide = {"charge": {}, "contenu": {}, "a_refaire": []}
     f = tmp_path / "etat.json"
     assert maj.lire_etat(f) == vide
     f.write_text("pas du json", encoding="utf-8")
     assert maj.lire_etat(f) == vide
     f.write_text(json.dumps({"autre": 1}), encoding="utf-8")
     assert maj.lire_etat(f) == vide
+    # written before the contents were kept
+    f.write_text(json.dumps({"charge": {"votes": "v"}, "a_refaire": []}), encoding="utf-8")
+    assert maj.lire_etat(f) == {"charge": {"votes": "v"}, "contenu": {}, "a_refaire": []}
 
 
 def test_two_updates_take_turns(tmp_path):

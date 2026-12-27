@@ -108,7 +108,7 @@ make help       # liste des commandes
 
 Graphe du code (facultatif, pour les assistants de code) : `uv tool install "graphifyy[sql]==0.9.133"`, puis `make graphe`. Tout reste en local, sans LLM. Sous Windows, `winget install BurntSushi.ripgrep.MSVC` permet à `graphify callers` de revérifier ses résultats.
 
-Mise à jour automatique (Windows, 3 min après l’ouverture de session puis toutes les 12 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_mise_a_jour.ps1` enregistre la tâche. Elle lance `ingestion/mise_a_jour.py` : flux RSS, discours de l’exécutif, débats, votes et dossiers de l’Assemblée, lois publiées et leurs résumés quand ils ont du nouveau, portraits et logos une fois par semaine, puis `dbt build` et le site. Journal dans `data/logs/mise_a_jour_<date>.log`. Pour la lancer à la main : `make maj`. Ne pas lancer d’autre commande qui écrit dans la base pendant ce temps.
+Mise à jour automatique (Windows, 3 min après l’ouverture de session puis toutes les 12 h) : `powershell -ExecutionPolicy Bypass -File scripts/planifier_mise_a_jour.ps1` enregistre la tâche. Elle lance `ingestion/mise_a_jour.py` : flux RSS, discours de l’exécutif, débats, votes et dossiers de l’Assemblée, lois publiées et leurs résumés quand ils ont du nouveau, portraits et logos une fois par semaine, puis `dbt build` et le site. Dans les archives de l’Assemblée, seuls les fichiers nouveaux ou modifiés sont téléchargés. Journal dans `data/logs/mise_a_jour_<date>.log`. Pour la lancer à la main : `make maj`. Ne pas lancer d’autre commande qui écrit dans la base pendant ce temps.
 
 Comptages Media Cloud (clé `MEDIACLOUD_API_KEY` dans `.env`, modèle `.env.example`) :
 
