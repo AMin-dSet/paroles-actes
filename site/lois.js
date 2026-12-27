@@ -14,37 +14,10 @@
   let ix = null;
   let montrees = PAR_PAGE;
 
-  // ---------- helpers (same as app.js) ----------
-  const SVG = "http://www.w3.org/2000/svg";
-  function h(tag, attrs, ...enfants) {
-    const el = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs || {})) {
-      if (v === null || v === undefined || v === false) continue;
-      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v === true ? "" : v);
-    }
-    el.append(...enfants.flat().filter((x) => x !== null && x !== undefined && x !== false));
-    return el;
-  }
-  function s(tag, attrs, ...enfants) {
-    const el = document.createElementNS(SVG, tag);
-    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
-    el.append(...enfants.flat());
-    return el;
-  }
-  const nf = new Intl.NumberFormat("fr-FR");
-  const nombre = (n) => nf.format(n);
-  const pct = (p) => new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: 0 }).format(p);
-  const premier = (texte) => texte.replace(/^1 /, "1er ");
-  const jour = (iso) => new Date(iso + "T12:00:00");
-  const dateLongue = (iso) => premier(jour(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }));
-  const dateCourte = (iso) => premier(jour(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }));
-  const moisLong = (iso) => jour(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-  const majuscule = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const pluriel = (n, mot, fin = "s") => `${nombre(n)} ${mot}${n > 1 ? fin : ""}`;
-  const sansAccent = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’']/g, "'").toLowerCase().trim();
-  const hote = (url) => { try { return new URL(url).protocol.startsWith("http") ? url : null; } catch { return null; } };
-  const lien = (url, texte) => (hote(url) ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, texte) : texte);
+  const {
+    h, s, hote, lien, defilement, nombre, pct, jour, dateLongue, dateCourte, moisLong, majuscule, pluriel, sansAccent,
+    POSITIONS, etiquettePosition, barre, phraseVotes, legende,
+  } = Outils; // outils.js
   const adresseLoi = (numero) => `#loi=${numero}`;
 
   // names that show a portrait or a logo when pointed at (bulle.js)
@@ -52,27 +25,13 @@
   const logo = (nom) => ({ type: "groupe", id: nom, nom });
   const survolPersonne = (el, ref, nom, ...lignes) => survol(el, [nom, ...lignes], { type: "personne", id: ref, nom });
 
-  // ---------- votes: words and bars ----------
+  // ---------- votes: words ----------
   const MODES = { scrutin: "scrutin public", main_levee: "main levée", article_49_3: "article 49.3, sans vote" };
-  const POSITIONS = { p: "Pour", c: "Contre", a: "Abstention", n: "Non-votant" };
   const TYPES = {
     ensemble: "Ensemble du texte", article: "Article", amendement: "Amendement",
     sous_amendement: "Sous-amendement", motion_procedure: "Motion", partie_texte: "Partie du texte",
     credits_mission: "Crédits d'une mission", motion_censure: "Motion de censure", procedure: "Procédure", autre: "Autre",
   };
-  const etiquettePosition = (p) => h("span", { class: `position pos-${p || "x"}` }, p ? POSITIONS[p] : "Partagé");
-
-  // One horizontal bar: for, abstentions, against, then the members who did not vote
-  function barre(pour, abst, contre, total, titre) {
-    const reste = Math.max(0, total - pour - abst - contre);
-    const parts = [["p", pour], ["a", abst], ["c", contre], ["v", reste]].filter(([, n]) => n > 0);
-    return h("div", { class: "barre-vote", role: "img", "aria-label": titre },
-      parts.map(([k, n]) => h("i", { class: `b-${k}`, style: `flex-grow:${n}` })));
-  }
-  const phraseVotes = (p, c, a) => `${nombre(p)} pour, ${nombre(c)} contre, ${pluriel(a, "abstention")}`;
-  const legende = (absents) => h("p", { class: "legende" },
-    [["b-p", "pour"], ["b-a", "abstention"], ["b-c", "contre"], absents ? ["b-v", "n'ont pas voté"] : null]
-      .filter(Boolean).map(([k, t]) => h("span", {}, h("i", { class: k }), t)));
 
   // ---------- list ----------
   const champs = (l) => ({ numero: l[0], titre: l[1], date: l[2], accord: l[3], origine: l[4], mode: l[5], pour: l[6], contre: l[7], abst: l[8], objet: l[9], resume: l[10] });
@@ -132,7 +91,6 @@
     if (!$("vue-mois").hidden) dessinerMois();
   }
 
-  const defilement = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
   function allerAuMois(cle) {
     const lois = filtrees();
     const rang = lois.findIndex((l) => l.date.slice(0, 7) <= cle);
@@ -245,7 +203,7 @@
       corps.replaceChildren(...gardes.map((v) => {
         const [g, long] = loi.groupes[v[2]] || ["", ""];
         return h("tr", {},
-          h("td", {}, survolPersonne(lien(`https://www.assemblee-nationale.fr/dyn/deputes/${v[0]}`, v[1]), v[0], v[1], g ? avecLogo("groupe", g, long) : null)),
+          h("td", {}, survolPersonne(h("a", { href: `elus.html#elu=${v[0]}` }, v[1]), v[0], v[1], g ? avecLogo("groupe", g, long) : null)),
           h("td", {}, g ? survol(h("span", { class: "nom" }, g), [long], logo(g)) : ""),
           h("td", {}, etiquettePosition(v[3]), v[4] ? h("small", {}, " par délégation") : null),
           h("td", {}, ecart(v) ? "Autre que la majorité de son groupe" : ""));

@@ -16,39 +16,12 @@
   let th = null; // current theme data
 
   // ---------- helpers ----------
-  const SVG = "http://www.w3.org/2000/svg";
-  function h(tag, attrs, ...enfants) {
-    const el = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs || {})) {
-      if (v === null || v === undefined || v === false) continue;
-      if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
-      else el.setAttribute(k, v === true ? "" : v);
-    }
-    el.append(...enfants.flat().filter((x) => x !== null && x !== undefined));
-    return el;
-  }
-  function s(tag, attrs, ...enfants) {
-    const el = document.createElementNS(SVG, tag);
-    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
-    el.append(...enfants.flat());
-    return el;
-  }
-  const nf = new Intl.NumberFormat("fr-FR");
-  const nombre = (n) => nf.format(n);
+  const { h, s, lien, nombre, jour, dateLongue, dateCourte, moisLong, pluriel } = Outils; // outils.js
   const pct = (p, d = 1) => new Intl.NumberFormat("fr-FR", {
     style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(p);
   // "2,5 %" or "10 %": no useless decimal, for axes and legends
   const pctRond = (p) => new Intl.NumberFormat("fr-FR", { style: "percent", maximumFractionDigits: p < 0.01 ? 2 : 1 }).format(p);
-  const premier = (texte) => texte.replace(/^1 /, "1er ");
-  const jour = (iso) => new Date(iso + "T12:00:00");
-  const dateLongue = (iso) => premier(jour(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }));
-  const dateCourte = (iso) => premier(jour(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }));
-  const moisLong = (iso) => jour(iso).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   const trimestre = (iso) => `${Math.floor(jour(iso).getMonth() / 3) + 1}${iso.slice(5, 7) === "01" ? "er" : "e"} trimestre ${iso.slice(0, 4)}`;
-  const pluriel = (n, mot) => `${nombre(n)} ${mot}${n > 1 ? "s" : ""}`;
-  const hote = (url) => { try { return new URL(url).protocol.startsWith("http") ? url : null; } catch { return null; } };
-  const lien = (url, texte) => (hote(url) ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, texte) : texte);
-
   const { montrer, cacher, survol, vignette, avecLogo } = Bulle; // bulle.js
 
   // ---------- state in the address, so that a comparison can be shared ----------
@@ -466,6 +439,7 @@
       const p = th.presse[id];
       tete(survolPersonne(vignette("personne", id, nomPersonne(id), "moyenne"), id), [etiquette(id), fonction].filter(Boolean).join(", "),
         compte ? `En séance : ${compte}` : "Aucun passage en séance sur ce thème");
+      if (ix.elus.includes(id)) corps.push(h("p", { class: "liens" }, h("a", { href: `elus.html#elu=${id}&theme=${th.id}` }, "Ses votes et positions sur ce thème")));
       corps.push(...bloc("Mots qui distinguent ses interventions", blocMots(a, "passage")));
       corps.push(...bloc("Derniers passages en séance", blocPassages(a, id)));
       corps.push(...bloc("Son nom dans la presse, sur ce thème", p

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Élus : Paroles &amp; Actes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="barre-int">
+    <span class="marque">Paroles &amp; Actes</span>
+    <nav class="onglets" aria-label="Pages">
+      <a href="index.html">Thèmes</a>
+      <a href="lois.html">Lois</a>
+      <a href="elus.html" aria-current="page">Élus</a>
+    </nav>
+    <div id="reglages" class="reglages" hidden>
+      <label class="filtre filtre-theme"><span class="invisible">Thème</span>
+        <select id="choix-theme"></select>
+      </label>
+      <label class="filtre"><span class="invisible">Période</span>
+        <select id="choix-periode">
+          <option value="">Depuis juin 2022</option>
+          <option value="17">17e législature, depuis juillet 2024</option>
+          <option value="16">16e législature, 2022 à 2024</option>
+          <option value="12m">12 derniers mois</option>
+        </select>
+      </label>
+    </div>
+    <nav id="sections" class="sections" aria-label="Sections" hidden>
+      <a href="#resume" data-vers="resume">Résumé</a>
+      <a href="#paroles" data-vers="paroles">Paroles</a>
+      <a href="#votes" data-vers="votes">Votes</a>
+      <a href="#propositions" data-vers="propositions">Propositions</a>
+    </nav>
+  </div>
+</header>
+
+<main id="page">
+  <div id="vue-liste" hidden>
+    <div class="tete">
+      <h1>Les députés</h1>
+      <span class="badge">expérimental</span>
+      <p class="chapo">Choisir un élu pour voir ce qu'il a dit, voté et proposé à l'Assemblée depuis juin 2022,
+        dans le temps et thème par thème.</p>
+    </div>
+    <form id="filtres" class="filtres filtres-elus" role="search">
+      <label>Chercher un élu
+        <input id="recherche-elu" type="search" autocomplete="off" placeholder="nom, département…">
+      </label>
+      <label>Groupe
+        <select id="filtre-groupe"><option value="">Tous les groupes</option></select>
+      </label>
+      <label>Mandat
+        <select id="filtre-mandat">
+          <option value="1">En cours</option>
+          <option value="0">Terminé depuis 2022</option>
+          <option value="">Tous</option>
+        </select>
+      </label>
+    </form>
+    <p id="compte" class="aide" role="status"></p>
+    <div id="liste"></div>
+  </div>
+
+  <article id="vue-elu" hidden></article>
+
+  <section id="methode">
+    <h2>Comment lire cette page</h2>
+    <ul class="methode">
+      <li><strong>Le résumé par thème est un décompte, pas un jugement.</strong> Il est fabriqué par des
+        règles à partir de votes, de signatures et de phrases datées. Aucun texte n'est rédigé par une
+        intelligence artificielle, et aucun score ne classe les élus.</li>
+      <li><strong>Prises de position.</strong> Phrases dites en séance publique où figurent à la fois un mot
+        du thème et une formule explicite : « nous voterons contre », « je suis favorable à », « nous
+        proposons », « il faut ». Le repérage est automatique : sur 120 phrases relues, 88 % étaient
+        justes. D'autres positions, dites autrement, en commission ou dans les médias, n'y sont pas.
+        Une phrase isolée peut trahir une pensée : le lien mène au compte rendu complet.</li>
+      <li><strong>Votes.</strong> Scrutins publics sur l'ensemble d'un texte, motions de censure et votes de
+        confiance. Les votes à main levée ne laissent aucune trace nominative, et les votes sur les
+        amendements ne sont pas repris.</li>
+      <li><strong>Ne pas avoir voté n'est pas une position.</strong> Réunion de commission, déplacement en
+        circonscription, congé ou présidence de séance : les raisons sont nombreuses. Un député moyen prend
+        part à moins de quatre scrutins de ce type sur dix.</li>
+      <li><strong>Motions de censure.</strong> Seuls les votes pour sont comptés à l'Assemblée. Ne pas en
+        voter une ne dit pas pourquoi.</li>
+      <li><strong>Position du groupe.</strong> Celle qui réunit le plus de voix parmi ses votants du jour, à
+        partir de 3 votants. Les non-inscrits n'en ont pas.</li>
+      <li><strong>Propositions.</strong> Propositions de loi et de résolution déposées par des députés. En
+        premier signataire : l'élu porte le texte. Cosignées : il le soutient, souvent avec tout son groupe.
+        Les amendements ne sont pas comptés.</li>
+      <li><strong>Thèmes.</strong> Un texte est rattaché à un thème par les mots de son titre. Quatre textes
+        sur dix ne relèvent d'aucun des thèmes du site : ils n'apparaissent que sous « Tous les thèmes ».</li>
+      <li><strong>Au Gouvernement.</strong> Un ministre ne vote pas et s'exprime au nom du Gouvernement :
+        ses prises de parole sont signalées, et laissées hors des comparaisons.</li>
+      <li><strong>Photos et logos.</strong> Images libres de Wikimedia Commons. Des initiales remplacent
+        celles qui manquent. <a href="credits.html">Auteurs et licences</a></li>
+    </ul>
+    <p id="pied" class="pied"></p>
+  </section>
+</main>
+<div id="bulle" role="tooltip" hidden></div>
+<script src="outils.js"></script>
+<script src="bulle.js"></script>
+<script src="elus.js"></script>
+<script src="donnees/images.js"></script>
+<script src="donnees/elus/index.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: int_elus__sieges
+    description: Périodes pendant lesquelles un député des 16e et 17e législatures siégeait.
+    columns:
+      - name: mandat_ref
+        data_tests: [unique, not_null]
+      - name: date_debut
+        data_tests: [not_null]
+  - name: int_elus
+    description: Députés des 16e et 17e législatures, dernier siège, groupe et commission.
+    columns:
+      - name: personne_id
+        data_tests: [unique, not_null]
+      - name: groupe
+        data_tests: [not_null]
+  - name: int_elus__scrutins
+    description: >
+      Scrutins publics sur l'ensemble d'un texte, motions de censure, votes de confiance ou
+      sur une déclaration du Gouvernement ; objet nettoyé, commun aux votes d'un même texte.
+    columns:
+      - name: scrutin_uid
+        data_tests: [unique, not_null]
+      - name: objet
+        data_tests: [not_null]
+  - name: int_elus__textes_themes
+    description: >
+      Thèmes d'un scrutin ou d'une proposition, d'après son seul titre (motifs des seeds
+      themes et themes_titres).
+    data_tests:
+      - unique:
+          name: unique_int_elus__textes_themes
+          arguments:
+            column_name: "type_texte || '#' || texte_id || '#' || theme_id"
+    columns:
+      - name: theme_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('themes')
+                field: theme_id
+  - name: int_elus__prises_de_position
+    description: >
+      Phrases de séance où un député se situe explicitement sur un thème. Précision mesurée
+      et limites : docs/methodologie/elus.md.
+    data_tests:
+      - unique:
+          name: unique_int_elus__prises_de_position
+          arguments:
+            column_name: "document_id || '#' || rang || '#' || theme_id"
+    columns:
+      - name: type_position
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [vote, soutien, opposition, demande, exigence]

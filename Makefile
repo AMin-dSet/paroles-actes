@@ -72,7 +72,7 @@ figures: ## Figures (HTML in data/out): group agreement, chronology, YouTube gue
 	$(PY) analysis/graph_invites.py
 	$(PY) analysis/graph_positions.py
 
-site: ## Local website: themes (outlets, groups, people) and laws (data/out/site/index.html)
+site: ## Local website: themes (outlets, groups, people), laws and deputies (data/out/site/index.html)
 	$(PY) analysis/construire_site.py --ouvrir
 
 explore: ## Browse a snapshot of the warehouse in the DuckDB web UI (collectors and dbt can run meanwhile)

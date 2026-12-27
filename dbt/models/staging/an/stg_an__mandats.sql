@@ -9,6 +9,10 @@ select
     m.legislature,
     cast(m.date_debut as date) as date_debut,
     cast(m.date_fin as date) as date_fin,
-    m.qualite
+    m.qualite,
+    -- where a deputy was elected; null for any other mandate
+    m.departement,
+    m.num_departement,
+    cast(m.num_circo as integer) as num_circo
 from {{ source('an', 'raw_an_mandats') }} as m
 left join {{ source('an', 'raw_an_organes_tous') }} as o using (organe_ref)

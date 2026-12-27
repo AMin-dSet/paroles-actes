@@ -19,6 +19,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-padding-top: 76px; }
 body { margin: 0; background: var(--page); color: var(--encre);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -283,6 +284,73 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .sc-issue { text-align: right; } .sc-issue b { font-weight: 600; }
 .scrutins details > div { padding: 0 0 16px; }
 
+/* deputies: list */
+.reglages { display: flex; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.filtres-elus { margin: 28px 0 16px; }
+.groupe-elus { margin-top: 36px; }
+.groupe-elus h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.groupe-elus h2 small { color: var(--encre2); font-size: 14px; font-weight: 400; }
+.elus { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.elu { display: flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 8px; height: 100%; }
+.elu:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.elu span { min-width: 0; } .elu b { font-weight: 600; line-height: 1.25; display: block; }
+.elu small { display: block; color: var(--encre2); font-size: 13px; line-height: 1.35; margin-top: 2px; }
+
+/* deputies: one deputy */
+.tete-elu { display: flex; gap: 24px; align-items: flex-start; }
+.tete-elu > div { min-width: 0; }
+.groupe-elu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; font-size: 16px; }
+.groupe-elu > span:last-child { color: var(--encre2); }
+.tete-elu .faits { margin-top: 10px; }
+#vue-elu section { margin-top: 48px; }
+#dessin svg { display: block; width: 100%; }
+#dessin .titre-panneau { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.fonce { fill: var(--encre); background: var(--encre); }
+.clair { fill: var(--axe); background: var(--axe); }
+.creux { fill: var(--surface); stroke: var(--neutre); } i.creux { background: none; box-shadow: inset 0 0 0 1.5px var(--neutre); }
+.v-p { fill: var(--pour); } .v-c { fill: var(--contre); } .v-a { fill: var(--abstention); }
+.ecart { stroke: var(--encre); stroke-width: 1.4; } i.cle-ecart { background: var(--pour); box-shadow: inset 0 0 0 2px var(--encre); }
+.bande rect { fill: var(--c0); stroke: var(--axe); stroke-width: .75; }
+.bande text { font-size: 12px; font-weight: 600; fill: var(--encre); }
+.bande.gouv rect { fill: var(--encre2); stroke: none; } .bande.gouv text { fill: var(--surface); }
+.legislature { stroke: var(--encre2); stroke-dasharray: 3 3; }
+.ev.petit circle { fill: var(--encre2); stroke: var(--surface); }
+.zone.choisie { fill: var(--accent); fill-opacity: .13; }
+#mois { margin-top: 14px; }
+#mois h4 { margin: 18px 0 2px; font-size: 14px; } #mois .suite { padding: 0; } #mois .evenements { columns: 1; margin-top: 4px; }
+.tete-mois { display: flex; align-items: center; gap: 8px; } .tete-mois h3 { margin: 0 auto 0 0; } .tete-mois .bouton { margin: 0; }
+.bouton:disabled { opacity: .4; cursor: default; }
+.mensuel td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+blockquote { margin: 0; line-height: 1.5; }
+.suite { list-style: none; margin: 0; padding: 4px 20px; }
+.suite li { display: grid; grid-template-columns: 138px minmax(0, 1fr) auto; gap: 4px 20px; padding: 11px 0; border-top: 1px solid var(--filet); }
+.suite li:first-child { border-top: 0; }
+.suite time { color: var(--encre2); font-size: 14px; }
+.suite small { display: block; color: var(--encre2); font-size: 13px; margin-top: 3px; } .suite small b { font-weight: 600; color: var(--encre); }
+.suite mark { background: none; color: inherit; font-weight: 650; }
+.issue { width: 190px; font-size: 14px; }
+
+/* deputies: summary */
+.themes { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.carte-theme { font-size: 14px; display: flex; flex-direction: column; min-width: 0; }
+.carte-theme h3 { margin: 0 0 6px; font-size: 17px; } .carte-theme h3 a { text-decoration: none; } .carte-theme h3 a:hover { text-decoration: underline; }
+.carte-theme p { margin: 8px 0 5px; }
+.carte-theme blockquote { margin: 10px 0 0; padding-left: 12px; border-left: 2px solid var(--axe); }
+.carte-theme blockquote small, .resume-theme blockquote small { display: block; color: var(--encre2); font-size: 12.5px; margin-top: 3px; }
+.carte-theme .voir { margin: auto 0 0; padding-top: 12px; }
+.part { position: relative; height: 10px; border-radius: 4px; background: var(--sans-vote); }
+.part i { position: absolute; inset: 0 auto 0 0; background: var(--encre); border-radius: 4px; min-width: 2px; }
+.part b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--encre2); box-shadow: 0 0 0 1px var(--surface); }
+.legende i.cle-part { height: 10px; background: var(--encre); } .legende i.cle-repere { width: 2px; height: 16px; border-radius: 0; background: var(--encre2); }
+.resume-theme { margin: 14px 0 0; }
+.fait { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--filet); }
+.fait:first-child { border-top: 0; padding-top: 0; } .fait:last-child { padding-bottom: 0; }
+.fait dt { font-weight: 650; } .fait dd { margin: 0; max-width: 84ch; }
+.fait ul { margin: 6px 0 0; padding: 0; list-style: none; } .fait li { padding: 3px 0; }
+.fait blockquote { margin: 10px 0 0; padding-left: 12px; border-left: 2px solid var(--axe); }
+.pos-m::before { background: var(--encre); box-shadow: none; border-radius: 2px; } .pos-v::before { background: none; }
+
 @media (max-width: 1000px) {
   /* no room for the caption beside the card: painting, caption, title */
   .bandeau figcaption { position: static; max-width: none; padding: 6px 24px 0; }
@@ -294,6 +362,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 }
 @media (max-width: 720px) {
   .lois li { grid-template-columns: 1fr; } .lois { padding: 4px 12px; }
+  .suite li, .fait { grid-template-columns: 1fr; } .suite { padding: 4px 12px; } .issue { width: auto; }
+  .issue > *, .issue small { display: inline-flex; margin-right: 10px; }
+  .tete-elu { gap: 14px; } .tete-elu .vignette.grande { width: 72px; height: 90px; }
+  .reglages { width: 100%; flex-wrap: nowrap; } .reglages .filtre { width: auto; flex: 1 1 0; } .themes { grid-template-columns: 1fr; }
   .parcours li { grid-template-columns: 1fr; } .parcours { padding: 8px 12px; }
   .scrutins summary { grid-template-columns: 1fr; gap: 4px; } .sc-issue { text-align: left; }
   .sc-issue b, .sc-issue small { display: inline; margin-right: 8px; }

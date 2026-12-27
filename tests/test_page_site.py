@@ -2,7 +2,7 @@
 
 import re
 
-from construire_site import copier_page
+from construire_site import SITE_SRC, copier_page
 
 
 def test_copier_page_brings_every_local_file_the_pages_ask_for(tmp_path):
@@ -17,3 +17,22 @@ def test_copier_page_brings_every_local_file_the_pages_ask_for(tmp_path):
         # donnees/ is written by the build, not copied
         manquants = [d for d in demandes if d[:8] != "donnees/" and not (tmp_path / d).is_file()]
         assert not manquants, f"{page.name} : {manquants}"
+
+
+def test_scripts_import_every_shared_function_they_use():
+    """A name of outils.js used without being imported stops the page only when reached."""
+    exportes = re.search(r"return \{([^}]*)\};\s*\}\)\(\);", lire("outils.js")).group(1)
+    exportes = {nom.strip() for nom in exportes.split(",") if nom.strip()}
+    for page in ("app.js", "lois.js", "elus.js"):
+        script = lire(page)
+        importes = re.search(r"const \{([^}]*)\}\s*= Outils", script).group(1)
+        importes = {nom.strip() for nom in importes.split(",") if nom.strip()}
+        assert importes <= exportes, page
+        for nom in exportes - importes:
+            if re.search(rf"\b(const|function) {nom}\b", script):
+                continue  # the page has its own
+            assert not re.search(rf"(?<![\w.$]){nom}[(\[]|\({nom}\)", script), f"{page} : {nom}"
+
+
+def lire(nom: str) -> str:
+    return (SITE_SRC / nom).read_text(encoding="utf-8")

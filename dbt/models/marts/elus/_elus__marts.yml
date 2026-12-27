@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: mart_elus
+    description: >
+      Députés des 16e et 17e législatures présentés par la page « Élus ». Fiche
+      docs/methodologie/elus.md.
+    columns:
+      - name: personne_id
+        data_tests: [unique, not_null]
+  - name: mart_elus_fonctions
+    description: Sièges, groupes et ministères de chaque élu depuis juin 2022, par période.
+    columns:
+      - name: personne_id
+        data_tests: [not_null]
+      - name: type_fonction
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [siege, groupe, gouvernement]
+  - name: mart_elus_votes
+    description: >
+      Une ligne par élu et par scrutin de int_elus__scrutins tenu pendant son mandat ;
+      position nulle quand il n'a pas pris part au vote.
+    data_tests:
+      - unique:
+          name: unique_mart_elus_votes
+          arguments:
+            column_name: "personne_id || '#' || scrutin_uid"
+    columns:
+      - name: groupe
+        data_tests: [not_null]
+      - name: position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention, non_votant]
+      - name: position_groupe
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention, pas_pour]
+  - name: mart_elus_textes
+    description: Propositions de loi et de résolution déposées par des députés, et leur sort.
+    columns:
+      - name: dossier_uid
+        data_tests: [unique, not_null]
+      - name: date_depot
+        data_tests: [not_null]
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [loi, adoptee, rejetee, retiree, seance, commission, deposee]
+  - name: mart_elus_propositions
+    description: Premiers signataires et cosignataires de ces textes.
+    data_tests:
+      - unique:
+          name: unique_mart_elus_propositions
+          arguments:
+            column_name: "personne_id || '#' || dossier_uid"
+    columns:
+      - name: dossier_uid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('mart_elus_textes')
+                field: dossier_uid
+      - name: role
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [auteur, cosignataire]
+  - name: mart_elus_themes_mois
+    description: >
+      Prises de parole en séance de chaque élu, par mois et par thème ; theme_id 'tous' :
+      toutes ses prises de parole du mois.
+    columns:
+      - name: n_passages
+        data_tests: [not_null]
+  - name: mart_elus_prises_de_position
+    description: Phrases où un élu se situe explicitement sur un thème, avec le type de formule.
+    columns:
+      - name: personne_id
+        data_tests: [not_null]

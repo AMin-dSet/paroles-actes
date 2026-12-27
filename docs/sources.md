@@ -34,12 +34,14 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Licence | Licence Ouverte / Open Licence (Etalab) |
 | Fréquence | quotidienne |
 | Script | `ingestion/votes/an_scrutins.py` → tables `raw_an_organes`, `raw_an_organes_tous`, `raw_an_acteurs`, `raw_an_mandats` |
-| Modèles dbt | `stg_an__groupes`, `int_an__groupes`, `stg_an__acteurs`, `stg_an__mandats`, `int_personnes` |
+| Modèles dbt | `stg_an__groupes`, `int_an__groupes`, `stg_an__acteurs`, `stg_an__mandats`, `int_personnes`, `int_elus`, `int_elus__sieges` |
 
 **À savoir**
 - Contient tous les mandats de la législature, y compris les groupes dissous ou renommés : 14 groupes au 2026-11-30, dont « À Droite » (juillet à septembre 2024), l'UDR (`PO847173`, septembre 2024 à septembre 2025) et l'« Union des droites pour la République » (`PO872880`, depuis septembre 2025).
 - L'export AMO10 (députés en exercice) omet les groupes disparus. L'export historique AMO30 (tous les acteurs depuis la XIe législature, chemin `repository/17/amo/tous_acteurs_mandats_organes_xi_legislature/`, page https://data.assemblee-nationale.fr/acteurs/historique-des-deputes) sera utile pour comparer plusieurs législatures.
 - **Personnes et mandats** (ajout du 2026-12-03) : le même fichier AMO20 fournit aussi `raw_an_acteurs` (1 131 personnes : députés, sénateurs et membres du gouvernement de la législature, anciens compris), `raw_an_mandats` et `raw_an_organes_tous` (partis, gouvernement, Sénat, commissions). Les modèles `stg_an__acteurs` et `stg_an__mandats` s'appuient dessus, et ces personnes servent à la détection des noms dans les médias ([docs/methodologie/mentions_personnes.md](methodologie/mentions_personnes.md)).
+- **Circonscriptions** (ajout du 2026-12-27) : `raw_an_mandats` garde le département et le numéro de circonscription des mandats de député.
+- **Date de début d'un siège** : souvent celle des élections générales, même pour un suppléant, un élu de partielle ou un ministre revenu siéger plus tard. `int_elus__sieges` la corrige par la date d'entrée dans un groupe. Méthode : [elus.md](methodologie/elus.md).
 
 ## Assemblée nationale : comptes rendus des séances
 
@@ -90,9 +92,10 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 | Pages | https://data.assemblee-nationale.fr/travaux-parlementaires/dossiers-legislatifs ; https://echanges.dila.gouv.fr/OPENDATA/ |
 | Licences | Licence Ouverte (Assemblée) ; Licence Ouverte v2.0 (DILA) |
 | Couverture vérifiée | 6 284 dossiers dont 306 lois ; 1 258 lois dans DOLE (vérifié le 2026-12-24) |
-| Scripts | `make lois` : `ingestion/lois/an_dossiers.py` → `raw_an_dossiers`, `raw_an_dossiers_actes` ; `ingestion/lois/lois_publiees.py` → `raw_lois_dole`, `raw_lois_jo` |
+| Scripts | `make lois` : `ingestion/lois/an_dossiers.py` → `raw_an_dossiers`, `raw_an_dossiers_actes`, `raw_an_propositions` ; `ingestion/lois/lois_publiees.py` → `raw_lois_dole`, `raw_lois_jo` |
 | Modèles dbt | `stg_lois__*`, `int_lois*`, `mart_lois*` |
 
+- **Propositions des députés** (ajout du 2026-12-27) : la même archive contient les textes déposés. `raw_an_propositions` en garde 4 384 (propositions de loi et de résolution, 16e et 17e législatures), avec premiers signataires et cosignataires, sans les signatures retirées ni les textes du Sénat. Méthode : [elus.md](methodologie/elus.md).
 - **DOLE** : une archive complète (19 Mo) puis des archives quotidiennes, conservées dans `data/raw/lois/dole/`. Une loi y entre un jour ou plus après sa publication, d'abord comme projet ou proposition.
 - **JORF** : les archives quotidiennes des 10 derniers jours sont lues une fois et ne sont pas conservées ; seules les lois le sont (`data/raw/lois/jo/`). Elles contiennent aussi d'anciennes lois modifiées depuis, écartées par `int_lois`.
 - **Résultats du Sénat** : l'Assemblée écrit souvent « modifié » pour une adoption sans modification ; corrigé dans `int_lois__etapes`. Méthode : [lois.md](methodologie/lois.md).
