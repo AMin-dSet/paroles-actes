@@ -140,9 +140,12 @@
 
   // ---------- list of the deputies ----------
   function carteElu(p) {
-    return h("li", {}, h("a", { href: adresse(p.id), class: "elu" }, vignette("personne", p.id, p.nomComplet, "moyenne"),
-      h("span", {}, h("b", {}, p.nomComplet), h("small", {}, p.departement ? `${p.departement} (${p.num}-${p.circo})` : ""),
-        p.enFonction ? null : h("small", {}, "mandat terminé"))));
+    const lieu = p.departement ? `${p.departement} (${p.num}-${p.circo})` : "";
+    const carte = h("a", { href: adresse(p.id), class: "elu" }, vignette("personne", p.id, p.nomComplet, "moyenne"),
+      h("span", {}, h("b", {}, p.nomComplet), h("small", {}, lieu), p.enFonction ? null : h("small", {}, "mandat terminé")));
+    // the photo, larger; without a photo there is nothing to enlarge
+    if (Bulle.fiche("personne", p.id)) survol(carte, [p.nomComplet, lieu], { type: "personne", id: p.id, nom: p.nomComplet, taille: "zoom" });
+    return h("li", {}, carte);
   }
   function dessinerListe() {
     const mots = sansAccent($("recherche-elu").value).split(/\s+/).filter(Boolean);

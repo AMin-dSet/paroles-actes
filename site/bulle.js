@@ -64,8 +64,9 @@ const Bulle = (() => {
     }));
     boite.replaceChildren(texte);
     boite.classList.toggle("illustree", Boolean(visuel));
+    boite.classList.toggle("agrandie", visuel?.taille === "zoom");
     if (visuel) {
-      boite.prepend(vignette(visuel.type, visuel.id, visuel.nom, "grande"));
+      boite.prepend(vignette(visuel.type, visuel.id, visuel.nom, visuel.taille || "grande"));
       const x = fiche(visuel.type, visuel.id);
       if (x) {
         const el = document.createElement("small");
@@ -92,7 +93,7 @@ const Bulle = (() => {
   }
 
   // lignes: the texts (or a function giving them), the first one in bold;
-  // visuel: { type, id, nom } of the picture, if any
+  // visuel: { type, id, nom } of the picture, if any; taille "zoom": the largest size
   function survol(el, lignes, visuel = null) {
     const viser = () => {
       if (courant === el && !boite.hidden) return;
