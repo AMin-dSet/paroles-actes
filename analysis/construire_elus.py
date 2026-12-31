@@ -19,6 +19,7 @@ from collections import defaultdict
 from collections.abc import Callable, Sequence
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 import duckdb
 from construire_lois import par_cle
@@ -32,6 +33,16 @@ MIN_MOTS_EXTRAIT = 25
 POSITIONS = {"pour": "p", "contre": "c", "abstention": "a", "non_votant": "n", None: "-"}
 # majority of the group; "s": most of the group did not vote for the motion of censure
 POSITIONS_GROUPE = {"pour": "p", "contre": "c", "abstention": "a", "pas_pour": "s", None: "-"}
+
+
+class Rangs(NamedTuple):
+    """Rank of each deputy, vote, text and theme in the files written here: the other pages
+    designate them in the same way."""
+
+    elus: dict[str, int]
+    scrutins: dict[str, int]
+    textes: dict[str, int]
+    themes: dict[str, int]
 
 
 def rang_mois(jour: date) -> int:
@@ -55,8 +66,8 @@ def construire_elus(
     dossier: Path,
     ecrire: Callable[[Path, str, object], int],
     extrait: Callable[[str, re.Pattern], list[str] | None],
-) -> tuple[int, int]:
-    """Write donnees/elus/*.js; gives the number of deputies and the bytes written."""
+) -> tuple[Rangs, int]:
+    """Write donnees/elus/*.js; gives the ranks used in them and the bytes written."""
 
     def q(sql: str) -> list[tuple]:
         return con.execute(sql).fetchall()
@@ -244,4 +255,5 @@ def construire_elus(
                 "extraits": cites,
             },
         )
-    return len(elus), taille
+    rangs = Rangs({e[0]: i for i, e in enumerate(elus)}, rang_scrutin, rang_texte, rang_theme)
+    return rangs, taille

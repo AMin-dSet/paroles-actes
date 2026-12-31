@@ -40,3 +40,19 @@ models:
         data_tests: [unique, not_null]
       - name: groupe_label
         data_tests: [unique, not_null]
+
+  - name: int_an__groupes_scrutins
+    description: >
+      Une ligne par groupe et par scrutin suivi par les pages « Élus » et « Partis » (textes
+      entiers, motions de censure, confiance) : effectif, décompte, position, partage.
+    data_tests:
+      - unique:
+          name: unique_int_an__groupes_scrutins
+          arguments:
+            column_name: "scrutin_uid || '#' || groupe_ref"
+    columns:
+      - name: position_groupe
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention, pas_pour]

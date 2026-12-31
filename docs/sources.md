@@ -42,6 +42,7 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Personnes et mandats** (ajout du 2026-12-03) : le même fichier AMO20 fournit aussi `raw_an_acteurs` (1 131 personnes : députés, sénateurs et membres du gouvernement de la législature, anciens compris), `raw_an_mandats` et `raw_an_organes_tous` (partis, gouvernement, Sénat, commissions). Les modèles `stg_an__acteurs` et `stg_an__mandats` s'appuient dessus, et ces personnes servent à la détection des noms dans les médias ([docs/methodologie/mentions_personnes.md](methodologie/mentions_personnes.md)).
 - **Circonscriptions** (ajout du 2026-12-27) : `raw_an_mandats` garde le département et le numéro de circonscription des mandats de député.
 - **Date de début d'un siège** : souvent celle des élections générales, même pour un suppléant, un élu de partielle ou un ministre revenu siéger plus tard. `int_elus__sieges` la corrige par la date d'entrée dans un groupe. Méthode : [elus.md](methodologie/elus.md).
+- **Parti déclaré** (ajout du 2026-12-31) : les mandats de type `PARPOL` donnent le parti auquel chaque député se rattache pour le financement public, une fois par an (dernière déclaration : décembre 2026). Un député en cours de mandat peut ne pas en avoir. Méthode : [partis.md](methodologie/partis.md).
 
 ## Assemblée nationale : comptes rendus des séances
 

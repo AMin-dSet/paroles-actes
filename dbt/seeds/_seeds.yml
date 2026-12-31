@@ -181,6 +181,24 @@ seeds:
       - name: famille
         data_tests: [not_null]
 
+  - name: partis
+    description: >
+      Partis de la page « Partis » : ceux qui ont un groupe à l'Assemblée. parti_id sert
+      d'adresse, nom est le nom affiché, designations (expression régulière, sans accent)
+      les mots par lesquels ses députés nomment leur groupe en séance. Le groupe et ses noms successifs viennent de
+      familles_politiques.
+    columns:
+      - name: parti_id
+        data_tests: [unique, not_null]
+      - name: famille
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('familles_politiques')
+                field: famille
+
   - name: comptes_bluesky
     description: >
       Comptes Bluesky suivis, identifiés par leur DID (stable ; le pseudo peut

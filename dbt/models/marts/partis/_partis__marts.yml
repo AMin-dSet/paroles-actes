@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: mart_partis
+    description: >
+      Partis de la page « Partis » : ceux qui ont un groupe à l'Assemblée depuis juin 2022.
+      Fiche docs/methodologie/partis.md.
+    columns:
+      - name: parti_id
+        data_tests: [unique, not_null]
+      - name: president_id
+        data_tests: [not_null]
+  - name: mart_partis_groupes
+    description: Groupes successifs de chaque parti à l'Assemblée depuis juin 2022.
+    columns:
+      - name: groupe_ref
+        data_tests: [unique, not_null]
+  - name: mart_partis_rattachements
+    description: >
+      Parti déclaré (financement public) par les députés qui siègent aujourd'hui dans chaque
+      groupe.
+    columns:
+      - name: parti_declare
+        data_tests: [not_null]
+  - name: mart_partis_votes
+    description: >
+      Une ligne par parti et par scrutin de int_elus__scrutins : décompte, position de la
+      majorité de ses votants, et partage (plus d'un quart des votants autrement).
+    data_tests:
+      - unique:
+          name: unique_mart_partis_votes
+          arguments:
+            column_name: "parti_id || '#' || scrutin_uid"
+    columns:
+      - name: nb_membres
+        data_tests: [not_null]
+      - name: position
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pour, contre, abstention, pas_pour]
+  - name: mart_partis_propositions
+    description: >
+      Propositions portées par un député de chaque parti, ou signées par la moitié au moins
+      de ses députés (collectif).
+    data_tests:
+      - unique:
+          name: unique_mart_partis_propositions
+          arguments:
+            column_name: "parti_id || '#' || dossier_uid"
+    columns:
+      - name: effectif
+        data_tests: [not_null]
+  - name: mart_partis_orateurs_mois
+    description: >
+      Prises de parole en séance de chaque parti, par orateur, mois et thème ; theme_id
+      'tous' : toutes ses prises de parole du mois.
+    columns:
+      - name: n_passages
+        data_tests: [not_null]
+  - name: mart_partis_prises_de_position
+    description: >
+      Phrases où un membre du parti se situe explicitement sur un thème ; au_nom_du_groupe :
+      la phrase engage le groupe.
+    columns:
+      - name: parti_id
+        data_tests: [not_null]
+      - name: au_nom_du_groupe
+        data_tests: [not_null]

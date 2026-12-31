@@ -2,10 +2,8 @@
 -- did. position: null when they did not take part, which has many causes (elsewhere,
 -- abroad, on leave...) and says nothing of their opinion. On a motion of censure only the
 -- votes in favour are recorded: null means "did not vote for it".
--- position_groupe: position of the majority of their group that day, among those who voted
--- (int_an__positions_groupe); null for members outside any group or when too few voted. On a
--- motion of censure: 'pour' when more than half of the members of the group voted for it,
--- 'pas_pour' otherwise.
+-- position_groupe: position of the majority of their group that day (see
+-- int_an__groupes_scrutins).
 -- ecart: took part, and otherwise than the majority of their group.
 {{ config(materialized='table') }}
 
@@ -56,22 +54,6 @@ votes as (
         on a.scrutin_uid = v.scrutin_uid and a.personne_id = v.acteur_ref
     left join groupes_du_jour as g
         on a.scrutin_uid = g.scrutin_uid and a.personne_id = g.personne_id
-),
-
-positions as (
-    select
-        p.scrutin_uid,
-        p.groupe_ref,
-        case
-            when o.libelle_abrege = 'NI' then null
-            when p.type_scrutin = 'motion_censure' and p.n_pour * 2 > n.nb_membres then 'pour'
-            when p.type_scrutin = 'motion_censure' then 'pas_pour'
-            when p.assez_de_votants then p.position_majoritaire
-        end as position_groupe
-    from {{ ref('int_an__positions_groupe') }} as p
-    inner join {{ ref('int_an__groupes') }} as o using (groupe_ref)
-    left join {{ ref('stg_an__scrutins_groupes') }} as n
-        on p.scrutin_uid = n.scrutin_uid and p.groupe_ref = n.groupe_ref
 )
 
 select
@@ -88,4 +70,5 @@ select
     ) as ecart
 from votes as v
 left join {{ ref('int_an__groupes') }} as o using (groupe_ref)
-left join positions as p on v.scrutin_uid = p.scrutin_uid and v.groupe_ref = p.groupe_ref
+left join {{ ref('int_an__groupes_scrutins') }} as p
+    on v.scrutin_uid = p.scrutin_uid and v.groupe_ref = p.groupe_ref
