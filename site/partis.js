@@ -7,7 +7,7 @@
 "use strict";
 
 (() => {
-  const { h, lien, nombre, pct, moisLong, pluriel, sansAccent, etiquettePosition, phraseVotes } = Outils; // outils.js
+  const { h, lien, nombre, pct, moisLong, pluriel, sansAccent, etiquettePosition, barre, phraseVotes, legende } = Outils; // outils.js
   const { vignette } = Bulle; // bulle.js
   const N_ORATEURS = 8;
   const $ = (id) => document.getElementById(id);
@@ -25,7 +25,7 @@
       fonctions: "Groupe", sesParoles: "de ses prises de parole",
       fonce: "position explicite, motion votée ou texte signé par la moitié du groupe", clair: "autre prise de parole ou texte de quelques députés",
       ecart: "groupe partagé", colonnes: ["Propositions", "dont signées par la moitié du groupe"],
-      pasVote: "Moins de 3 votants", sansVote: (n) => `${pluriel(n, "scrutin")} avec moins de 3 votants dans le groupe`,
+      pasVote: "Moins de 3 votants", sansVote: (n) => `${pluriel(n, "texte")} mis au vote sans aucun votant du groupe`,
       pendant: "", pendantPeriode: " pendant cette période",
       ledeThemes: "Les thèmes dont le groupe parle le plus viennent d'abord. Pour chacun : la place du thème dans ses prises de parole, son dernier vote sur chaque texte, ses propositions et une phrase, de préférence dite au nom du groupe. Cliquer sur un thème limite toute la page à ce thème.",
     },
@@ -37,7 +37,8 @@
     signature: ([, fort, qui, auteurs, n, effectif]) => ({ fort, qui, auteurs, n, effectif }),
     phrase: ([date, doc, type, texte, qui, auNom, themes]) => ({ date, doc, type, texte, qui, auNom, themes }),
     passage: ([theme, mois, qui, n]) => ({ theme, mois, qui, n }),
-    dessinerListe, enTete, bilan, positionVote, phraseSignatures, sections,
+    aVote: (v) => votants(v) > 0,
+    dessinerListe, enTete, bilan, positionVote, sommeVotes, phraseSignatures, sections,
     parQui: (sel) => ` par ${pluriel(new Set(sel.passages.map((x) => x.qui)).size, "député")}`,
     parole: (x) => [lienElu(x.qui), ", "],
     carteParoles: (sel) => (sel.passages.length ? h("p", { class: "aide" }, "Surtout ", enumerer(orateurs(sel).slice(0, 3).map(([qui]) => lienElu(qui)))) : null),
@@ -56,6 +57,7 @@
       ["D'autres groupes, signées par la moitié du groupe", l.filter((t) => t.qui === null)]],
   }); // fiche.js
 
+  const votants = (v) => v.compte[0] + v.compte[1] + v.compte[2];
   const partiDe = (id) => partis.find((p) => p.id === id);
   const enumerer = (liste) => liste.flatMap((x, i) => [i ? (i === liste.length - 1 ? " et " : ", ") : "", x]);
   // the page of a deputy, on the same theme and period
@@ -103,11 +105,18 @@
       return [h("span", { class: `position pos-${v.p === "p" ? "m" : "v"}` }, v.p === "p" ? "Votée" : pour ? "Votée par une minorité" : "Pas votée"),
         h("small", {}, `${nombre(pour)} voix pour ${pluriel(membres, "député")}`)];
     }
-    const votants = pour + contre + abst;
-    const unanime = Math.max(pour, contre, abst) === votants;
-    const detail = unanime ? null : phraseVotes(pour, contre, abst);
+    const detail = phraseVotes(pour, contre, abst);
     return [v.p === "-" ? h("span", { class: "position pos-v" }, "Moins de 3 votants") : etiquettePosition(v.p === "x" ? null : v.p),
-      h("small", {}, `${pluriel(votants, "votant")} sur ${nombre(membres)}`), detail ? h("small", {}, v.ecart ? h("b", {}, `partagé : ${detail}`) : detail) : null];
+      barre(pour, abst, contre, membres, `${detail}, sur ${pluriel(membres, "député")} du groupe`), h("small", {}, detail),
+      h("small", {}, `${pluriel(votants(v), "votant")} sur ${nombre(membres)}`, v.ecart ? [", ", h("b", {}, "groupe partagé")] : null)];
+  }
+  // The voices of its deputies on several texts, added up: a deputy counts once per text
+  function sommeVotes(votes) {
+    if (votes.length < 2) return null; // the only text says it all
+    const [pour, contre, abst, membres] = [0, 1, 2, 3].map((k) => F.somme(votes, (v) => v.compte[k]));
+    const detail = phraseVotes(pour, contre, abst);
+    return h("div", { class: "somme" }, h("p", {}, "Voix de ses députés, additionnées sur ces ", nombre(votes.length), " textes : ", h("b", {}, detail), "."),
+      barre(pour, abst, contre, membres, detail), legende(true));
   }
   // "408 propositions de ses députés, dont 313 signées par la moitié du groupe au moins"
   function phraseSignatures(signatures) {
@@ -129,7 +138,7 @@
     const positions = [[n.p, "pour"], [n.c, "contre"], [n.a, "abstention"], [sans, "moins de 3 votants"]].filter(([k]) => k).map(([k, nom]) => `${nom} ${nombre(k)} fois`);
     const votes = total
       ? [`Position de sa majorité sur ${pluriel(total, "scrutin")} : ${positions.join(", ")}`, `Groupe ${divises ? `partagé ${nombre(divises)} fois` : "jamais partagé"}`,
-        `En moyenne, ${moyenne((v) => (v.compte[0] + v.compte[1] + v.compte[2]) / v.compte[3])} de ses députés ont pris part à ces votes (ensemble de l'Assemblée : ${moyenne((v) => (v.pour + v.contre + v.abst) / 577)})`]
+        `En moyenne, ${moyenne((v) => votants(v) / v.compte[3])} de ses députés ont pris part à ces votes (ensemble de l'Assemblée : ${moyenne((v) => (v.pour + v.contre + v.abst) / 577)})`]
       : ["Aucun scrutin pendant cette période"];
     return `${[F.phrasePassages(sel), ...votes, sel.signatures.length ? phraseSignatures(sel.signatures) : "Aucune proposition"].join(". ")}.`;
   }

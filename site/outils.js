@@ -49,7 +49,7 @@ const Outils = (() => {
     return h("div", { class: "barre-vote", role: "img", "aria-label": titre },
       parts.map(([k, n]) => h("i", { class: `b-${k}`, style: `flex-grow:${n}` })));
   }
-  const phraseVotes = (p, c, a) => `${nombre(p)} pour, ${nombre(c)} contre, ${pluriel(a, "abstention")}`;
+  const phraseVotes = (p, c, a) => [`${nombre(p)} pour`, `${nombre(c)} contre`, pluriel(a, "abstention")].map((t) => t.replace(" ", "\u00a0")).join(", ");
   const legende = (absents) => h("p", { class: "legende" },
     [["b-p", "pour"], ["b-a", "abstention"], ["b-c", "contre"], absents ? ["b-v", "n'ont pas voté"] : null]
       .filter(Boolean).map(([k, t]) => h("span", {}, h("i", { class: k }), t)));

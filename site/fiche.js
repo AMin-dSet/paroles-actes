@@ -21,7 +21,7 @@ const Fiche = (P) => {
   let ix = null; // list of the deputies, themes, groups
   let co = null; // votes, texts and events, shared by all
   let montre = null; // the deputy or the party shown
-  let etat = { id: null, theme: "", periode: "", mois: null };
+  let etat = { id: null, theme: "", periode: "", mois: null, volet: null };
 
   const TYPES_TEXTES = {
     loi: "Proposition de loi", loi_constitutionnelle: "Proposition de loi constitutionnelle",
@@ -33,6 +33,7 @@ const Fiche = (P) => {
     loi: "devenue loi", adoptee: "adoptée par l'Assemblée", rejetee: "rejetée", retiree: "retirée",
     seance: "débattue en séance, sans vote final", commission: "examinée en commission", deposee: "déposée, pas examinée",
   };
+  const SECTIONS = { paroles: "Ses prises de position", votes: "Ses votes", propositions: "Ses propositions" };
   // the most explicit wordings, tried first when one sentence must stand for a theme
   const RANG_FORMULES = { soutien: 0, opposition: 0, vote: 0, demande: 1, exigence: 2 };
 
@@ -187,7 +188,16 @@ const Fiche = (P) => {
     const mois = Array.from({ length: n }, (_, i) => ({ m: sel.m0 + i, ...comptesDuMois(sel, sel.m0 + i) }));
     const fond = s("g", {});
     const dessin = s("g", {});
-    const titre = (texte, y) => dessin.append(s("text", { class: "titre-panneau", x: g, y }, texte));
+    // The title of a panel leads to the section of the page (vers, choix: the list opened there);
+    // a click under it, on a month, leads to the same part of that month (volet)
+    const titres = s("g", {});
+    const panneaux = [];
+    const titre = (texte, y, volet = null, vers = volet, choix = "") => {
+      // the halo is apart: drawn letter by letter, it would cut the underline
+      const el = [s("text", { class: "titre-panneau halo", x: g, y, "aria-hidden": "true" }, texte), s("text", { class: "titre-panneau", x: g, y }, texte)];
+      panneaux.push({ haut: y - 16, volet });
+      titres.append(volet ? survol(s("a", { href: `#${vers}`, "data-vers": vers, "data-choix": choix }, el), [`Aller à «\u00a0${SECTIONS[vers]}\u00a0»`]) : s("g", {}, el));
+    };
     const grad = (texte, y) => dessin.append(s("text", { class: "grad", x: g - 7, y, "text-anchor": "end" }, texte));
     const ligne = (y) => dessin.append(s("line", { class: "base", x1: g, x2: g + larg, y1: y, y2: y }));
     const max = (f) => Math.max(0, ...mois.map(f));
@@ -233,7 +243,7 @@ const Fiche = (P) => {
     // speeches
     const hp = 62;
     y += 20;
-    titre(sel.theme < 0 ? "Prises de parole en séance" : "Prises de parole en séance sur ce thème", y);
+    titre(sel.theme < 0 ? "Prises de parole en séance" : "Prises de parole en séance sur ce thème", y, "paroles");
     y += 8 + hp;
     const mp = Math.max(4, max((x) => x.passages));
     for (const x of mois) {
@@ -250,7 +260,7 @@ const Fiche = (P) => {
     // votes: for above the line, against below, abstentions apart
     const [vp, vc, va] = [max((x) => x.p), max((x) => x.c), max((x) => x.a)];
     y += 32;
-    titre("Votes sur l'ensemble des textes", y);
+    titre("Votes sur l'ensemble des textes", y, "votes");
     if (vp + vc + va) {
       const u = Math.max(3, Math.min(9, 110 / (vp + vc)));
       y += 8 + Math.max(vp * u, 12);
@@ -283,7 +293,7 @@ const Fiche = (P) => {
       const mc = max((x) => x.censures.length);
       const u = Math.min(8, 48 / mc);
       y += 32;
-      titre("Motions de censure", y);
+      titre("Motions de censure", y, "censures", "votes", "Motions de censure");
       y += 8 + mc * u;
       for (const x of mois) [...x.censures].sort((a, b) => (b.p === "p") - (a.p === "p"))
         .forEach((v, i) => brique(xm(x.m), y, i, u, -1, v.p === "p" ? "fonce" : "creux"));
@@ -292,7 +302,7 @@ const Fiche = (P) => {
 
     // texts signed
     y += 32;
-    titre("Propositions de loi et de résolution", y);
+    titre("Propositions de loi et de résolution", y, "propositions");
     const ms = max((x) => x.signatures.length);
     if (ms) {
       const hs = 54;
@@ -335,7 +345,11 @@ const Fiche = (P) => {
         x.censures.length ? `Motions de censure : ${x.censures.filter((v) => v.p === "p").length} votées sur ${x.censures.length}` : null,
         x.signatures.length ? P.infoSignatures(x.signatures) : null,
         "Cliquer pour le détail"]);
-      zone.addEventListener("click", () => ouvrirMois(d, sel, x.m, true));
+      zone.addEventListener("click", (e) => {
+        const r = svg.getBoundingClientRect();
+        const yClic = ((e.clientY - r.top) * H) / r.height;
+        ouvrirMois(d, sel, x.m, panneaux.filter((p) => p.haut <= yClic).at(-1)?.volet, true);
+      });
       return zone;
     }));
     const marques = s("g", {}, evs.map((e, i) => {
@@ -345,8 +359,9 @@ const Fiche = (P) => {
         ...(numeros ? [s("text", { x: cx, y: cy + 3.8 }, String(i + 1))] : []));
       return survol(marque, [e.nom, dateLongue(e.debut)]);
     }));
-    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
-      "aria-label": `Activité mensuelle de ${P.nom(d.id)} de ${moisLong(isoMois(sel.m0))} à ${moisLong(isoMois(sel.m1))} : prises de parole, votes et propositions. Les mêmes chiffres sont dans le tableau qui suit.` }, fond, dessin, zones, marques);
+    const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "group",
+      "aria-label": `Activité mensuelle de ${P.nom(d.id)} de ${moisLong(isoMois(sel.m0))} à ${moisLong(isoMois(sel.m1))} : prises de parole, votes et propositions. Les mêmes chiffres sont dans le tableau qui suit.` }, fond, dessin, zones, titres, marques);
+    svg.addEventListener("click", versSection);
     boite.replaceChildren(svg);
     return { evs, mois, svg };
   }
@@ -378,7 +393,7 @@ const Fiche = (P) => {
   function ligneVote(v) {
     const censure = v.type === "motion_censure";
     const issue = censure ? `${v.adopte ? "adoptée" : "rejetée"}, ${nombre(v.pour)} voix pour`
-      : `${v.adopte ? "adopté" : "rejeté"}, ${phraseVotes(v.pour, v.contre, v.abst)}`;
+      : `${v.adopte ? "adopté" : "rejeté"} par l'Assemblée, ${phraseVotes(v.pour, v.contre, v.abst)}`;
     return h("li", {}, h("time", { datetime: v.date }, dateLongue(v.date)),
       h("div", {}, lien(urlScrutin(v), v.objet),
         h("small", {}, [TYPES_VOTES[v.type], v.lecture, issue].filter(Boolean).join(", "), v.loi ? h("span", {}, ", ", h("a", { href: `lois.html#loi=${v.loi}` }, `loi n° ${v.loi}`)) : null)),
@@ -409,30 +424,38 @@ const Fiche = (P) => {
   }
 
   // ---------- one month, under the fresco ----------
-  function ouvrirMois(d, sel, m, aller) {
-    etat.mois = m;
+  // volet: the part to show first (paroles, votes, censures, propositions), there even when empty
+  function ouvrirMois(d, sel, m, volet = null, aller = false) {
+    [etat.mois, etat.volet] = [m, volet];
     const x = comptesDuMois(sel, m);
     for (const z of document.querySelectorAll("#dessin .zone")) z.classList.toggle("choisie", +z.dataset.mois === m);
-    const bloc = (titre, lignes, ligne) => (lignes.length ? [h("h4", {}, titre), h("ol", { class: "suite" }, lignes.map(ligne))] : []);
-    const pris = [...x.votes.filter((v) => v.p !== "-"), ...x.censures.filter((v) => v.p === "p")];
-    const absents = x.votes.filter((v) => v.p === "-").length;
+    const bloc = (nom, titre, lignes, ligne, { vide, avant = null, apres = null }) => (lignes.length || apres || nom === volet
+      ? [h("h4", { "data-volet": nom }, titre), avant, lignes.length ? h("ol", { class: "suite" }, lignes.map(ligne)) : apres ? null : h("p", { class: "aide" }, vide), apres].filter(Boolean) : []);
+    const pris = x.votes.filter(P.aVote);
+    const absents = x.votes.length - pris.length;
     const evs = co.evenements.filter((e) => rangMois(e.debut) === m && (sel.theme < 0 || e.themes.includes(sel.theme)));
-    const aller1 = (k, texte, nom) => h("button", { type: "button", class: "bouton", "aria-label": nom, disabled: m + k < sel.m0 || m + k > sel.m1, onclick: () => ouvrirMois(d, sel, m + k) }, texte);
+    const aller1 = (k, texte, nom) => h("button", { type: "button", class: "bouton", "aria-label": nom, disabled: m + k < sel.m0 || m + k > sel.m1, onclick: () => ouvrirMois(d, sel, m + k, volet, Boolean(volet)) }, texte);
     const contenu = [
       ...(evs.length ? [h("h4", {}, "Événements"), listeEvenements(evs, document.createElement("i"), false)] : []),
-      ...bloc("Prises de position", x.phrases, lignePhrase), ...bloc("Votes", pris, ligneVote),
-      ...bloc("Propositions", [...x.signatures].sort((a, b) => b.fort - a.fort), ligneProposition),
+      ...bloc("paroles", "Prises de position", x.phrases, lignePhrase, { vide: "Aucune prise de position explicite ce mois-là." }),
+      ...bloc("votes", "Votes sur l'ensemble des textes", pris, ligneVote,
+        { vide: "Aucun texte mis au vote ce mois-là.", avant: P.sommeVotes?.(pris), apres: absents ? h("p", { class: "aide" }, `${P.mots.sansVote(absents)}.`) : null }),
+      ...bloc("censures", "Motions de censure", [...x.censures].sort((a, b) => (b.p === "p") - (a.p === "p")), ligneVote, { vide: "Aucune motion de censure ce mois-là." }),
+      ...bloc("propositions", "Propositions de loi et de résolution", [...x.signatures].sort((a, b) => b.fort - a.fort), ligneProposition, { vide: "Aucune proposition ce mois-là." }),
     ];
     $("mois").replaceChildren(h("div", { class: "tete-mois" }, h("h3", {}, majuscule(moisLong(isoMois(m)))),
       aller1(-1, "←", "Mois précédent"), aller1(1, "→", "Mois suivant"),
       h("button", { type: "button", class: "bouton", onclick: () => fermerMois() }, "Fermer")),
-    h("p", { class: "aide" }, [`${pluriel(x.passages, "prise")} de parole`, absents ? P.mots.sansVote(absents) : null].filter(Boolean).join(", "), "."),
+    h("p", { class: "aide" }, `${pluriel(x.passages, "prise")} de parole.`),
     ...(contenu.length ? contenu : [h("p", { class: "aide" }, "Ni vote, ni prise de position explicite, ni proposition ce mois-là.")]));
     $("mois").hidden = false;
-    if (aller) $("mois").scrollIntoView({ behavior: defilement(), block: "nearest" });
+    if (!aller) return;
+    const cible = volet && $("mois").querySelector(`[data-volet="${volet}"]`);
+    if (cible) cible.scrollIntoView({ behavior: defilement(), block: "start" });
+    else $("mois").scrollIntoView({ behavior: defilement(), block: "nearest" });
   }
   function fermerMois() {
-    etat.mois = null;
+    [etat.mois, etat.volet] = [null, null];
     $("mois").hidden = true;
     for (const z of document.querySelectorAll("#dessin .zone.choisie")) z.classList.remove("choisie");
   }
@@ -541,26 +564,28 @@ const Fiche = (P) => {
           cle("creux", "motion pas votée", sel.censures.some((v) => v.p !== "p"))),
         h("div", { id: "mois", class: "carte", hidden: true }), suites),
       h("section", { id: "resume" }, h("h2", {}, theme ? `${theme} : en résumé` : "Ses positions, thème par thème"), theme ? resumeTheme(d, sel) : resumeThemes(d)),
-      h("section", { id: "paroles" }, h("h2", {}, "Ses prises de position"),
+      h("section", { id: "paroles" }, h("h2", {}, SECTIONS.paroles),
         h("p", { class: "lede" }, "Phrases dites en séance, repérées par leur formule. Le lien mène au compte rendu complet."),
         listeFiltrable([...(P.choixPhrases?.(phrases) || []), ["Toutes", phrases], ...Object.entries(co.formules).map(([t, nom]) => [nom, phrases.filter((x) => x.type === t)])], lignePhrase,
           `Aucune formule explicite repérée${theme ? " sur ce thème" : ""} pendant cette période.`),
         sel.extraits.length ? h("details", { class: "donnees", open: !phrases.length }, h("summary", {}, "Extraits sur les thèmes sans formule explicite"), h("div", { class: "libre" }, h("ol", { class: "suite carte" }, recents(sel.extraits).map(ligneExtrait)))) : null),
-      h("section", { id: "votes" }, h("h2", {}, "Ses votes"),
+      h("section", { id: "votes" }, h("h2", {}, SECTIONS.votes),
         h("p", { class: "lede" }, "Scrutins publics sur l'ensemble d'un texte, votes de confiance et motions de censure."),
         listeFiltrable(P.choixVotes(votes, recents(sel.censures)), ligneVote,
         `Aucun scrutin${theme ? " sur ce thème" : ""}${P.mots.pendantPeriode}.`)),
-      h("section", { id: "propositions" }, h("h2", {}, "Ses propositions"),
+      h("section", { id: "propositions" }, h("h2", {}, SECTIONS.propositions),
         h("p", { class: "lede" }, "Propositions de loi et de résolution, avec leur sort à ce jour."),
         listeFiltrable([...P.choixSignatures(signatures), ["Adoptées ou devenues loi", signatures.filter((t) => ["loi", "adoptee"].includes(t.statut))]], ligneProposition,
         `Aucune proposition signée${theme ? " sur ce thème" : ""} pendant cette période.`)),
       P.sections?.(d, sel, theme) || "");
 
+    // the head of the month stays under the bar of the page, whose height depends on the width
+    $("mois").style.setProperty("--barre", `${document.querySelector(".barre").offsetHeight}px`);
     // drawn once in the page: it needs its width
     const { evs, mois, svg } = dessinerFresque(d, sel, dessin);
     suites.replaceChildren(...(evs.length ? [theme ? listeEvenements(evs, svg, true)
       : h("details", { class: "donnees" }, h("summary", {}, `Les ${evs.length} événements de la chronologie`), h("div", {}, listeEvenements(evs, svg, false)))] : []), tableauMois(mois));
-    if (etat.mois !== null && etat.mois >= sel.m0 && etat.mois <= sel.m1) ouvrirMois(d, sel, etat.mois);
+    if (etat.mois !== null && etat.mois >= sel.m0 && etat.mois <= sel.m1) ouvrirMois(d, sel, etat.mois, etat.volet);
   }
 
   // ---------- navigation ----------
@@ -580,7 +605,7 @@ const Fiche = (P) => {
   function naviguer() {
     const avant = etat;
     const lu = lireAdresse();
-    etat = { ...lu, mois: lu.id === avant.id ? avant.mois : null };
+    etat = { ...lu, mois: lu.id === avant.id ? avant.mois : null, volet: lu.id === avant.id ? avant.volet : null };
     cacher();
     $("vue-liste").hidden = Boolean(etat.id);
     $("vue-fiche").hidden = !etat.id;
@@ -632,12 +657,17 @@ const Fiche = (P) => {
 
   $("reglages").addEventListener("change", () => { location.hash = adresse(etat.id, $("choix-theme").value, $("choix-periode").value); });
   // the address holds who is shown, the theme and the period: links inside the page do not change it
-  $("sections").addEventListener("click", (e) => {
-    const cible = $(e.target.dataset?.vers);
+  function versSection(e) {
+    const { vers, choix } = e.target.closest("[data-vers]")?.dataset || {};
+    const cible = vers && $(vers);
     if (!cible) return;
     e.preventDefault();
+    cacher();
+    // the list named by the link, else the first one
+    if (choix !== undefined) [...cible.querySelectorAll(".choix-vote .bouton")].find((b) => b.textContent.startsWith(choix))?.click();
     cible.scrollIntoView({ behavior: defilement() });
-  });
+  }
+  $("sections").addEventListener("click", versSection);
   addEventListener("hashchange", () => ix && naviguer());
   let attente = null;
   let largeur = innerWidth;
