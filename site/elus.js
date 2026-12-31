@@ -30,6 +30,7 @@
     signature: ([, auteur]) => ({ auteur, fort: auteur }),
     phrase: ([date, doc, type, texte, gouv, themes]) => ({ date, doc, type, texte, gouv, themes }),
     passage: ([theme, mois, gouv, n]) => ({ theme, mois, gouv, n }),
+    aVote: (v) => v.p !== "-",
     dessinerListe, enTete, bilan, positionVote, phraseSignatures,
     infoSignatures: (l) => `${pluriel(l.length, "proposition")} signée${l.length > 1 ? "s" : ""}, dont ${l.filter((t) => t.auteur).length} en premier signataire`,
     roleSignature: (t) => (t.auteur ? "Premier signataire" : "Cosignataire"),

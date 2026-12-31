@@ -30,6 +30,7 @@ Pour chaque scrutin, la position du groupe est celle qui réunit le plus de voix
 
 - **Peu de votants.** En moyenne, 37 % des membres d'un groupe prennent part à un vote. Sur 602 scrutins, les petits groupes ont souvent moins de 3 votants : la position manque pour 40 % des scrutins au groupe GDR, 37 % chez LIOT, 34 % à l'UDR (sur 335), 1 % au RN. Le nombre de votants est affiché à chaque vote.
 - **Groupe partagé.** Plus d'un votant sur quatre a voté autrement que la majorité du groupe, ou égalité : 239 cas sur 5 434.
+- **Voix additionnées.** Un clic sur un mois de la chronologie donne, pour chaque texte, les voix pour, contre et les abstentions des députés du groupe, puis leur somme sur tous les textes du mois, y compris ceux à moins de 3 votants. Un député y compte une fois par texte : ce sont des voix, pas des personnes. Les motions de censure sont à part.
 - **Motions de censure.** Seuls les votes pour sont enregistrés. « Votée » : par plus de la moitié des membres. « Votée par une minorité » : par quelques-uns, avec leur nombre.
 
 Le test `assert_partis_votes_somment` vérifie que les voix des groupes redonnent les votes individuels.
@@ -62,6 +63,7 @@ Le résumé cite d'abord ces phrases ; à défaut, celle d'un député, toujours
 ## 6. Comment ces chiffres pourraient être mal repris
 
 - « Tel parti a voté contre » alors que 5 députés sur 47 étaient là : toujours regarder le nombre de votants.
+- « 295 députés socialistes ont voté pour » : ce sont les voix de 66 députés additionnées sur les 21 textes de juin 2025.
 - « Tel parti pense que… » à partir d'une phrase d'un seul de ses députés.
 - « Tel parti a voté pour un texte » : un vote sur l'ensemble ne dit pas ce que le groupe pense de chaque mesure, et peut être un compromis.
 - « Tel parti ne parle jamais de… » : la page compare la part du thème à celle de tous les députés, seulement en séance publique.
