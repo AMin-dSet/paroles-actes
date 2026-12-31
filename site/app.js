@@ -431,6 +431,7 @@
         ? listeArticles(a.articles.map(([titre, url, d]) => ({ titre, url, note: dateLongue(d) }))) : rien("Aucun article sur ce thème.")));
     } else if (vue === "groupes") {
       tete(survolGroupe(vignette("parti", id, id, "moyenne"), id), compte || "aucun passage");
+      if (id !== "Gouvernement") corps.push(h("p", { class: "liens" }, h("a", { href: `partis.html#parti=${encodeURIComponent(id)}&theme=${th.id}` }, "Ses votes et positions sur ce thème")));
       corps.push(...bloc("Mots qui le distinguent", blocMots(a, "passage")));
       corps.push(...bloc("Qui en parle le plus", a?.orateurs ? enLigne(a.orateurs, personne) : rien("Personne.")));
       corps.push(...bloc("Derniers passages en séance", blocPassages(a, id)));

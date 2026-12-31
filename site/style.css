@@ -174,6 +174,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .vignette.logo.moyenne { width: 92px; height: 60px; }
 .vignette.logo.moyenne img { padding: 6px; }
 .vignette.grande { width: 104px; height: 130px; border-radius: 5px; font-size: 26px; }
+.vignette.zoom { width: 220px; height: 275px; border-radius: 6px; }
 .vignette.logo.grande { width: 132px; height: 84px; font-size: 20px; }
 .vignette.logo.grande img { padding: 8px; }
 .avec-logo { display: inline-flex; align-items: center; gap: 6px; }
@@ -188,6 +189,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .credits small { display: block; font-size: 12.5px; line-height: 1.4; color: var(--encre2); }
 .credits .portrait { width: 64px; height: 80px; } .credits .logo { width: 92px; height: 60px; }
 #bulle.illustree { display: flex; gap: 12px; align-items: flex-start; padding: 10px; max-width: 360px; }
+#bulle.agrandie { flex-direction: column; gap: 8px; max-width: 240px; font-size: 14px; }
 #bulle[hidden] { display: none; }
 #bulle p { margin: 0; color: var(--encre2); }
 #bulle small { display: block; margin-top: 8px; font-size: 11px; line-height: 1.35; color: var(--encre2); overflow-wrap: anywhere; }
@@ -286,6 +288,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 
 /* deputies: list */
 .reglages { display: flex; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.reglages + .sections { gap: 12px; }
+#choix-theme { max-width: 205px; } #choix-periode { max-width: 185px; }
 .filtres-elus { margin: 28px 0 16px; }
 .groupe-elus { margin-top: 36px; }
 .groupe-elus h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
@@ -295,6 +299,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .elu { display: flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 8px; height: 100%; }
 .elu:hover b { text-decoration: underline; text-underline-offset: 2px; }
 .elu span { min-width: 0; } .elu b { font-weight: 600; line-height: 1.25; display: block; }
+.chapo + .aide, .tete + .aide { margin-top: 24px; }
+.partis { margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px 18px; }
 .elu small { display: block; color: var(--encre2); font-size: 13px; line-height: 1.35; margin-top: 2px; }
 
 /* deputies: one deputy */
@@ -303,7 +309,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .groupe-elu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; font-size: 16px; }
 .groupe-elu > span:last-child { color: var(--encre2); }
 .tete-elu .faits { margin-top: 10px; }
-#vue-elu section { margin-top: 48px; }
+#vue-fiche section { margin-top: 48px; }
 #dessin svg { display: block; width: 100%; }
 #dessin .titre-panneau { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
 .fonce { fill: var(--encre); background: var(--encre); }
@@ -364,7 +370,8 @@ blockquote { margin: 0; line-height: 1.5; }
   .lois li { grid-template-columns: 1fr; } .lois { padding: 4px 12px; }
   .suite li, .fait { grid-template-columns: 1fr; } .suite { padding: 4px 12px; } .issue { width: auto; }
   .issue > *, .issue small { display: inline-flex; margin-right: 10px; }
-  .tete-elu { gap: 14px; } .tete-elu .vignette.grande { width: 72px; height: 90px; }
+  .tete-elu { gap: 14px; } .tete-elu .portrait.grande { width: 72px; height: 90px; } .tete-elu .logo.grande { width: 84px; height: 54px; }
+  #choix-theme, #choix-periode { max-width: 100%; }
   .reglages { width: 100%; flex-wrap: nowrap; } .reglages .filtre { width: auto; flex: 1 1 0; } .themes { grid-template-columns: 1fr; }
   .parcours li { grid-template-columns: 1fr; } .parcours { padding: 8px 12px; }
   .scrutins summary { grid-template-columns: 1fr; gap: 4px; } .sc-issue { text-align: left; }

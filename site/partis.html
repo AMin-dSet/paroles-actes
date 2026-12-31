@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partis : Paroles &amp; Actes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barre">
+  <div class="barre-int">
+    <span class="marque">Paroles &amp; Actes</span>
+    <nav class="onglets" aria-label="Pages">
+      <a href="index.html">Thèmes</a>
+      <a href="lois.html">Lois</a>
+      <a href="elus.html">Élus</a>
+      <a href="partis.html" aria-current="page">Partis</a>
+    </nav>
+    <div id="reglages" class="reglages" hidden>
+      <label class="filtre filtre-theme"><span class="invisible">Thème</span>
+        <select id="choix-theme"></select>
+      </label>
+      <label class="filtre"><span class="invisible">Période</span>
+        <select id="choix-periode">
+          <option value="">Depuis juin 2022</option>
+          <option value="17">Depuis juillet 2024</option>
+          <option value="16">Juin 2022 à juin 2024</option>
+          <option value="12m">12 derniers mois</option>
+        </select>
+      </label>
+    </div>
+    <nav id="sections" class="sections" aria-label="Sections" hidden>
+      <a href="#resume" data-vers="resume">Résumé</a>
+      <a href="#paroles" data-vers="paroles">Paroles</a>
+      <a href="#votes" data-vers="votes">Votes</a>
+      <a href="#propositions" data-vers="propositions">Propositions</a>
+      <a href="#deputes" data-vers="deputes">Députés</a>
+    </nav>
+  </div>
+</header>
+
+<main id="page">
+  <div id="vue-liste" hidden>
+    <div class="tete">
+      <h1>Les partis</h1>
+      <span class="badge">expérimental</span>
+      <p class="chapo">Choisir un parti pour voir ce que son groupe a dit, voté et proposé à l'Assemblée depuis
+        juin 2022, dans le temps et thème par thème.</p>
+    </div>
+    <p class="aide">Partis qui ont un groupe à l'Assemblée, rangés de la gauche à la droite de l'hémicycle.</p>
+    <div id="liste"></div>
+  </div>
+
+  <article id="vue-fiche" hidden></article>
+
+  <section id="methode">
+    <h2>Comment lire cette page</h2>
+    <ul class="methode">
+      <li><strong>Un parti, ici, c'est son groupe à l'Assemblée.</strong> Un groupe réunit aussi des députés
+        d'autres partis ou sans parti : le parti déclaré par chacun est indiqué en haut de la page. Quand le
+        groupe change de nom, son histoire continue. Ce que disent les dirigeants du parti dans les médias, ses
+        sénateurs et son programme n'est pas repris.</li>
+      <li><strong>Le résumé par thème est un décompte, pas un jugement.</strong> Il est fabriqué par des
+        règles, les mêmes pour tous. Aucun texte n'est rédigé par une intelligence artificielle, et aucun
+        score ne classe les partis.</li>
+      <li><strong>Position sur un vote.</strong> Celle qui réunit le plus de voix parmi les votants du groupe
+        ce jour-là, à partir de 3 votants. Le nombre de votants est toujours donné : ils sont souvent moins
+        de la moitié du groupe. Le groupe est dit partagé quand plus d'un votant sur quatre a voté autrement
+        que cette majorité, ou en cas d'égalité.</li>
+      <li><strong>Motions de censure.</strong> Seuls les votes pour sont comptés à l'Assemblée. « Votée » :
+        par plus de la moitié des députés du groupe.</li>
+      <li><strong>Prises de position.</strong> Phrases dites en séance par un député du groupe, repérées par
+        une formule explicite : « nous voterons contre », « je suis favorable à », « il faut ». Sur 120
+        phrases relues, 88 % étaient justes. Celles qui engagent le groupe (« notre groupe », « nous
+        voterons ») sont mises en avant ; les autres n'engagent que leur auteur.</li>
+      <li><strong>Propositions.</strong> Propositions de loi et de résolution dont le premier signataire était
+        dans le groupe le jour du dépôt. Signées par la moitié des députés au moins, elles sont celles du
+        groupe ; sinon, une initiative de quelques-uns. Les amendements ne sont pas comptés.</li>
+      <li><strong>Thèmes.</strong> Un texte est rattaché à un thème par les mots de son titre. Quatre textes
+        sur dix ne relèvent d'aucun des thèmes du site : ils n'apparaissent que sous « Tous les thèmes ».</li>
+      <li><strong>Au Gouvernement.</strong> Les ministres parlent au nom du Gouvernement : leurs prises de
+        parole ne sont comptées dans aucun parti.</li>
+      <li><strong>Photos et logos.</strong> Images libres de Wikimedia Commons. Des initiales remplacent
+        celles qui manquent. <a href="credits.html">Auteurs et licences</a></li>
+    </ul>
+    <p id="pied" class="pied"></p>
+  </section>
+</main>
+<div id="bulle" role="tooltip" hidden></div>
+<script src="outils.js"></script>
+<script src="bulle.js"></script>
+<script src="fiche.js"></script>
+<script src="partis.js"></script>
+<script src="donnees/images.js"></script>
+<script src="donnees/elus/index.js"></script>
+<script src="donnees/partis/index.js"></script>
+</body>
+</html>

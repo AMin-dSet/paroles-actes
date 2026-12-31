@@ -23,6 +23,8 @@
   // names that show a portrait or a logo when pointed at (bulle.js)
   const { cacher, survol, vignette, avecLogo } = Bulle;
   const logo = (nom) => ({ type: "groupe", id: nom, nom });
+  // the page of its party; the members outside any group have none
+  const lienParti = (nom) => (nom === "NI" ? nom : h("a", { href: `partis.html#parti=${encodeURIComponent(nom)}` }, nom));
   const survolPersonne = (el, ref, nom, ...lignes) => survol(el, [nom, ...lignes], { type: "personne", id: ref, nom });
 
   // ---------- votes: words ----------
@@ -165,7 +167,7 @@
           h("tbody", {}, pour.map((g) => {
             const [nom, long] = loi.groupes[g[0]];
             const voix = `${nombre(g[1])} sur ${nombre(g[5])}`;
-            return survol(h("tr", {}, h("td", {}, avecLogo("groupe", nom, nom)), h("td", {}, long), h("td", {}, voix)),
+            return survol(h("tr", {}, h("td", {}, avecLogo("groupe", nom, lienParti(nom))), h("td", {}, long), h("td", {}, voix)),
               [long, `Ont voté la censure : ${voix}`]);
           }))));
     }
@@ -176,7 +178,7 @@
       h("tbody", {}, groupes.map((g) => {
         const [nom, long] = loi.groupes[g[0]];
         const detail = `${long} : ${phraseVotes(g[1], g[2], g[3])}, ${pluriel(Math.max(0, g[5] - presentsGroupe(g)), "membre")} n'${g[5] - presentsGroupe(g) > 1 ? "ont" : "a"} pas voté`;
-        return survol(h("tr", {}, h("th", { scope: "row" }, h("div", { class: "avec-vignette" }, vignette("groupe", nom, nom), h("div", {}, nom, h("small", {}, long)))),
+        return survol(h("tr", {}, h("th", { scope: "row" }, h("div", { class: "avec-vignette" }, vignette("groupe", nom, nom), h("div", {}, lienParti(nom), h("small", {}, long)))),
           h("td", {}, !presentsGroupe(g) ? "Aucun votant" : nom === "NI" ? "" : etiquettePosition(g[6])),
           h("td", { class: "large" }, barre(g[1], g[3], g[2], g[5], detail)),
           h("td", { class: "nb" }, `${nombre(presentsGroupe(g))} sur ${nombre(g[5])}`),
