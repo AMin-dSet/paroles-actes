@@ -35,3 +35,12 @@ models:
         data_tests: [not_null]
       - name: nb_membres
         data_tests: [not_null]
+  - name: mart_fils_etapes
+    description: >
+      Étapes des fils de lois (seed fils_etapes), dans l'ordre, avec le décompte du scrutin
+      quand il y en a un. Fiche docs/methodologie/fils.md.
+    columns:
+      - name: ordre
+        data_tests: [not_null]
+      - name: source_url
+        data_tests: [not_null]

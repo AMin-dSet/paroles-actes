@@ -23,7 +23,7 @@ def test_scripts_import_every_shared_function_they_use():
     """A name of outils.js used without being imported stops the page only when reached."""
     exportes = re.search(r"return \{([^}]*)\};\s*\}\)\(\);", lire("outils.js")).group(1)
     exportes = {nom.strip() for nom in exportes.split(",") if nom.strip()}
-    for page in ("app.js", "lois.js", "fiche.js", "elus.js", "partis.js"):
+    for page in ("app.js", "fil.js", "lois.js", "fiche.js", "elus.js", "partis.js"):
         script = lire(page)
         importes = re.search(r"const \{([^}]*)\}\s*= Outils", script).group(1)
         importes = {nom.strip() for nom in importes.split(",") if nom.strip()}

@@ -276,6 +276,28 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; backgro
 .parcours li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 20px; padding: 9px 0; border-top: 1px solid var(--filet); }
 .parcours li:first-child { border-top: 0; }
 .parcours time { color: var(--encre2); } .parcours span { display: block; color: var(--encre2); }
+/* a subject followed from law to law: steps (fil.js) */
+.liens + .aide { margin: 12px 0 0; }
+.mention-ia { border-left: 3px solid var(--axe); padding-left: 10px; font-size: 13px; }
+.etapes-fil time small, .etapes-fil .vote-etape small { display: block; font-size: 12.5px; color: var(--encre2); }
+.etapes-fil .ref { margin: 3px 0 0; font-size: 12.5px; }
+.etapes-fil .ici { box-shadow: -20px 0 0 var(--fond-choisi), 20px 0 0 var(--fond-choisi); background: var(--fond-choisi); }
+.etapes-fil .ici:first-child { margin-top: -8px; padding-top: 17px; }
+.vote-etape { margin: 6px 0 2px; } .vote-etape .barre-vote { height: 8px; max-width: 340px; }
+.fil-evenement { grid-column: 2; margin: 2px 0 4px; }
+.fil-evenement summary { cursor: pointer; width: fit-content; color: var(--encre2); }
+.fil-evenement summary b { color: var(--accent); font-weight: 600; } .fil-evenement summary:hover b { text-decoration: underline; text-underline-offset: 2px; }
+.fil-evenement details > div { margin: 10px 0 14px; } .fil-evenement .etapes-fil li { display: grid; break-inside: auto; padding: 9px 0; }
+.evenements li:has(details[open]) { column-span: all; }
+/* ... and the rules each text changed */
+.changements { border-collapse: collapse; width: 100%; background: var(--surface); border-radius: 8px; font-size: 14px; margin: 0 0 12px; }
+.changements th, .changements td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--filet); }
+.changements thead th { border-top: 0; font-weight: 600; } .changements thead small { font-weight: 400; margin: 0; }
+.changements tbody th { width: 17%; font-weight: 600; } .changements td:nth-child(2) { width: 28%; color: var(--encre2); } .changements td:last-child { width: 17%; }
+.changements small { display: block; font-size: 12.5px; color: var(--encre2); margin-top: 3px; } .changements .limite { display: block; margin-top: 6px; color: var(--encre2); }
+.changements .ici { background: var(--fond-choisi); }
+.mots-fil { margin: 16px 0 0; font-size: 14px; max-width: 78ch; } .mots-fil div { margin-bottom: 6px; }
+.mots-fil dt { display: inline; font-weight: 600; } .mots-fil dt::after { content: " : "; } .mots-fil dd { display: inline; margin: 0; } .mots-fil small { margin-left: 6px; }
 .expose { margin: 0; max-width: 78ch; } .expose p { margin: 0 0 10px; } .expose p:last-child { margin: 0; }
 .scrutins { padding: 4px 20px; }
 .scrutins details { border-top: 1px solid var(--filet); } .scrutins details:first-child { border-top: 0; }
@@ -377,7 +399,16 @@ blockquote { margin: 0; line-height: 1.5; }
   .tete-elu { gap: 14px; } .tete-elu .portrait.grande { width: 72px; height: 90px; } .tete-elu .logo.grande { width: 84px; height: 54px; }
   #choix-theme, #choix-periode { max-width: 100%; }
   .reglages { width: 100%; flex-wrap: nowrap; } .reglages .filtre { width: auto; flex: 1 1 0; } .themes { grid-template-columns: 1fr; }
-  .parcours li { grid-template-columns: 1fr; } .parcours { padding: 8px 12px; }
+  .parcours li, .fil-evenement .etapes-fil li { grid-template-columns: 1fr; } .parcours { padding: 8px 12px; }
+  .etapes-fil time small { display: inline; margin-left: 8px; }
+  .etapes-fil .ici { box-shadow: -12px 0 0 var(--fond-choisi), 12px 0 0 var(--fond-choisi); }
+  .fil-evenement { grid-column: 1 / -1; }
+  /* one rule after the other: its name, before, today, which text */
+  .changements thead { display: none; } .changements, .changements tbody, .changements tr, .changements th, .changements td { display: block; }
+  .changements tbody th, .changements td:nth-child(2), .changements td:last-child { width: auto; }
+  .changements tr { border-top: 1px solid var(--filet); padding: 12px; } .changements tr:first-child { border-top: 0; }
+  .changements tbody th, .changements td { border: 0; padding: 3px 0; } .changements tbody th { font-size: 15px; }
+  .changements td::before { content: attr(data-nom) " : "; font-weight: 600; color: var(--encre); }
   .scrutins summary { grid-template-columns: 1fr; gap: 4px; } .sc-issue { text-align: left; }
   .sc-issue b, .sc-issue small { display: inline; margin-right: 8px; }
   #vue-loi h1 { font-size: 25px; }

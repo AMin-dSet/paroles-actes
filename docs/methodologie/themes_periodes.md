@@ -45,6 +45,8 @@ Les mouvements antérieurs à 2024 ne sont visibles que dans la séance et l'ex�
 
 Règle : **chaque date vient d'un document de nos sources**, jamais de mémoire : scrutin (date du vote), texte débattu (date de séance), discours de l'exécutif (date de prononciation), à défaut titre de vidéo d'information daté ; la colonne `datation` dit lequel, et quand la date est celle de la première trace et non de l'annonce (notations). Deux tests vérifient que chaque thème cité existe et que chaque référence pointe vers un document présent (un texte : inscrit à l'ordre du jour d'une séance ce jour-là ; le lien « source » renvoie au compte rendu de cette séance, `int_evenements`). Toutes les lignes sont « à valider » par une personne.
 
+Sous certains événements, « Et ensuite ? » et « Et avant ? » donnent la suite et les antécédents ([fils.md](fils.md)).
+
 Exemple de correction apportée par les données : Fitch a abaissé la note de la France à **A+** (et non AA+) mi-septembre 2025 ; S&P a fait de même le 17 octobre 2025.
 
 ## 5. Validation (version 0.1)

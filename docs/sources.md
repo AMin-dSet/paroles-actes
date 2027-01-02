@@ -192,6 +192,13 @@ Chaque source utilisée par le projet est décrite ici : où la trouver, sous qu
 - **Fichiers** : `site/images/pericles-1280.webp` et `pericles-2560.webp`, les 80 % supérieurs du tableau, sans autre retouche.
 - **Ce que la scène montre** : un discours de Périclès aux Athéniens, imaginé au XIXe siècle. C'est une illustration, pas un document sur le vote des lois à Athènes.
 
+## Fils de lois : pages lues pour rédiger
+
+Les résumés des fils ne viennent pas d'une collecte automatique : chaque page est lue une fois, puis citée à côté du texte (`dbt/seeds/fils*.csv`, méthode : [fils.md](methodologie/fils.md)). Pour l'eau agricole :
+
+- **Textes officiels** : lois adoptées et rapports (Sénat), décisions du Conseil constitutionnel, code de l'environnement, loi de 1992 et décret de 2024 (AIDA, Ineris), loi montagne de 2016 (copie du Journal officiel, Arcep), cour administrative d'appel de Bordeaux, Élysée, compte rendu et dossiers de l'Assemblée.
+- **Presse** : Réussir, Actu-Environnement, Localtis, Public Sénat, eNiort. Seuls le lien et un résumé écrit pour le site sont gardés, jamais le texte de l'article.
+
 ## Sources prévues (non encore ingérées)
 
 | Source | Usage | Licence | Statut |

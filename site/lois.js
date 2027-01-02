@@ -321,6 +321,12 @@
       replie ? h("details", { class: "donnees" }, h("summary", {}, "Lire l'exposé des motifs"), h("div", { class: "libre" }, expose)) : expose);
   }
 
+  // already on the page: a second click on the same address would do nothing
+  function versSujet(e) {
+    e.preventDefault();
+    $("sujet").scrollIntoView({ behavior: defilement() });
+  }
+
   function dessinerLoi(loi) {
     document.title = `${loi.titre} : Paroles & Actes`;
     const auteurs = loi.auteurs.map(([ref, nom, g, chambre]) => [survolPersonne(h("span", { class: "nom", tabindex: "0" }, nom), ref, nom,
@@ -337,6 +343,7 @@
     const u = loi.urls;
     const faits = [`Loi n° ${loi.numero} du ${dateLongue(loi.date)}. `, ...origine, `, ${adoption}.`];
     const resume = loi.resume && { texte: loi.resume[0], url: loi.resume[1], date: loi.resume[2], avant: loi.resume[3] };
+    const sujet = Fil.titre(loi.numero); // fil.js
     $("vue-loi").replaceChildren(
       h("div", { class: "tete cartel" }, h("p", { class: "retour" }, h("a", { href: "#" }, "Toutes les lois")), h("h1", {}, loi.titre), h("span", { class: "badge" }, "expérimental"),
         resume
@@ -347,8 +354,10 @@
         h("p", { class: "liens" }, [["Texte de la loi (Légifrance)", u.legifrance], ["Dossier de l'Assemblée", u.an], ["Dossier du Sénat", u.senat], ["Explication de vie-publique.fr", resume ? null : u.vie_publique]]
           .filter(([, url]) => hote(url)).map(([t, url]) => lien(url, t))),
         ...loi.evenements.map(([nom, , themes]) => h("p", { class: "aide" }, `Dans la chronologie du site : ${nom}. `,
-          h("a", { href: `index.html#theme=${encodeURIComponent(themes[0])}` }, "Voir le thème"), "."))),
+          h("a", { href: `index.html#theme=${encodeURIComponent(themes[0])}` }, "Voir le thème"), ".")),
+        sujet ? h("p", { class: "aide" }, `Sujet suivi de loi en loi : ${sujet}. `, h("a", { href: Fil.adresseLoi(loi.numero, true), onclick: versSujet }, "Voir ce qui a changé"), ".") : ""),
       sectionVote(loi),
+      Fil.loi(loi.numero) || "",
       h("section", { id: "parcours" }, h("h2", {}, "Par où est-elle passée ?"),
         h("p", { class: "lede" }, loi.depot ? `${majuscule(duree(loi.depot, loi.date))} entre le dépôt et la promulgation.` : ""),
         h("ol", { class: "parcours carte" }, loi.etapes.map((e) => {
@@ -358,10 +367,12 @@
       sectionMotifs(loi, Boolean(resume)) || "",
       sectionScrutins(loi) || "",
     );
+    if (demande("voir") === "sujet") $("sujet")?.scrollIntoView();
   }
 
   // ---------- navigation ----------
-  const numeroDemande = () => new URLSearchParams(location.hash.slice(1)).get("loi");
+  const demande = (cle) => new URLSearchParams(location.hash.slice(1)).get(cle);
+  const numeroDemande = () => demande("loi");
   // the painting is only a thin band above a law
   const reduireBandeau = (oui) => document.body.classList.toggle("une-loi", Boolean(oui));
   reduireBandeau(numeroDemande()); // before the data come, so that the page does not jump
@@ -387,6 +398,7 @@
 
   window.PA = {
     images: Bulle.charger,
+    fils: Fil.charger,
     lois(d) {
       ix = d;
       const n = (f) => ix.lois.filter(f).length;

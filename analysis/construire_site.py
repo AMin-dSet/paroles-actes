@@ -10,6 +10,7 @@ No server also means no lock on the warehouse: collections and dbt can run meanw
   data/out/site/donnees/index.js     themes, actors, events, periods, thresholds
   data/out/site/donnees/<theme>.js   everything about one theme, loaded on demand
   data/out/site/donnees/images.js    portraits and logos, with their credits
+  data/out/site/donnees/fils.js      laws on the same subject, see construire_fils.py
   data/out/site/donnees/lois/        "Lois" tab, see construire_lois.py
   data/out/site/donnees/elus/        "Élus" tab, see construire_elus.py
   data/out/site/donnees/partis/      "Partis" tab, see construire_partis.py
@@ -40,6 +41,7 @@ from pathlib import Path
 import duckdb
 import yaml  # installed with dbt
 from construire_elus import construire_elus
+from construire_fils import construire_fils
 from construire_images import construire_images
 from construire_lois import construire_lois
 from construire_partis import construire_partis
@@ -456,7 +458,7 @@ def donnees_theme(lu: Lecture, theme: tuple) -> dict:
         }
 
     evenements = [
-        {"nom": e[1], "debut": e[2], "fin": e[3] if e[3] != e[2] else None,
+        {"id": e[0], "nom": e[1], "debut": e[2], "fin": e[3] if e[3] != e[2] else None,
          "ref": e[7], "url": reference_url(e[5], e[6]), "statut": e[8]}
         for e in lu.evenements
         if theme_id in (e[4] or "").split("|") and e[2] >= DEBUT
@@ -490,6 +492,7 @@ def construire(db: Path, out: Path) -> None:
     tailles = [
         ecrire(out / "donnees" / f"{t[0]}.js", "theme", donnees_theme(lu, t)) for t in lu.themes
     ]
+    n_fils = construire_fils(lu.con, out / "donnees" / "fils.js", ecrire)
     n_lois, taille_lois = construire_lois(lu.con, out / "donnees" / "lois", ecrire)
     rangs, taille_elus = construire_elus(lu.con, out / "donnees" / "elus", ecrire, extrait)
     n_partis, taille_partis = construire_partis(lu.con, out / "donnees" / "partis", ecrire, rangs)
@@ -500,7 +503,7 @@ def construire(db: Path, out: Path) -> None:
         f"(le plus lourd : {max(tailles) / 1e3:.0f} ko) ; {n_lois} lois, "
         f"{taille_lois / 1e6:.1f} Mo ; {len(rangs.elus)} élus, "
         f"{taille_elus / 1e6:.1f} Mo ; {n_partis} partis, {taille_partis / 1e6:.1f} Mo ; "
-        f"{n_images} portraits et logos"
+        f"{n_fils} fils de lois ; {n_images} portraits et logos"
     )
 
 
