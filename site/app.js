@@ -231,7 +231,7 @@
     $("evenements").replaceChildren(...th.evenements.map((e, i) => {
       const li = h("li", {}, h("span", { class: "num" }, String(i + 1)),
         h("span", {}, h("time", { datetime: e.debut }, dateLongue(e.debut)), " ", e.nom, " ",
-          h("span", { class: "ref" }, "(", lien(e.url, "source"), ", ", e.statut, ")")));
+          h("span", { class: "ref" }, "(", lien(e.url, "source"), ", ", e.statut, ")")), Fil.evenement(e.id) || ""); // fil.js
       const viser = (oui) => svg.querySelector(`[data-ev="${i + 1}"]`)?.classList.toggle("vise", oui);
       li.addEventListener("pointerenter", () => viser(true));
       li.addEventListener("pointerleave", () => viser(false));
@@ -521,6 +521,7 @@
 
   window.PA = {
     images: Bulle.charger,
+    fils: Fil.charger,
     index(d) {
       ix = d;
       $("choix-theme").replaceChildren(...ix.themes.map((t) => h("option", { value: t.id }, t.nom)));

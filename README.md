@@ -99,7 +99,7 @@ make comptes-bluesky  # comptes candidats depuis Wikidata, vérifiés sur l'API 
 make figures    # figures HTML dans data/out : accord entre groupes, chronologie des thèmes, invités YouTube, évolution des positions
 make lois       # lois publiées, dossiers législatifs et résumés (Assemblée, Légifrance, Journal officiel, vie-publique.fr)
 make images     # portraits des élus et logos des partis sous licence libre (Wikimedia Commons)
-make site       # site local : thèmes (médias, groupes, personnalités), lois (parcours, votes), élus et partis (fresque, votes, propositions, positions par thème) (data/out/site/index.html)
+make site       # site local : thèmes (médias, groupes, personnalités), lois (parcours, votes), élus et partis (fresque, votes, propositions, positions par thème), et un même sujet suivi de loi en loi (data/out/site/index.html)
 make explore    # parcourir les tables dans l'interface web de DuckDB (http://localhost:4213)
 make graphe     # graphe du code pour l'assistant (graphify), dépendances dbt comprises
 make lint       # ruff

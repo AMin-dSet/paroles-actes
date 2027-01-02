@@ -344,3 +344,93 @@ seeds:
               arguments:
                 to: ref('familles_politiques')
                 field: famille
+
+  - name: fils
+    description: >
+      Fils de lois : un sujet suivi dans le temps, avant et après un événement de la
+      chronologie, et ce que chaque loi a changé. Les textes de ces quatre tables sont
+      rédigés par une intelligence artificielle à partir des pages citées, et affichés
+      comme tels ; statut « à relire » tant qu'une personne ne les a pas relus. Voir
+      docs/methodologie/fils.md.
+    columns:
+      - name: fil_id
+        data_tests: [unique, not_null]
+      - name: avant_date
+        description: Date à laquelle se place la colonne « avant » de fils_changements.
+        data_tests: [not_null]
+      - name: redige_par
+        data_tests: [not_null]
+      - name: redige_le
+        data_tests: [not_null]
+      - name: statut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [à relire, relu]
+
+  - name: fils_mots
+    description: Mots techniques d'un fil, expliqués en une phrase, avec leur source.
+    columns:
+      - name: fil_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fils')
+                field: fil_id
+      - name: mot
+        data_tests: [unique, not_null]
+
+  - name: fils_etapes
+    description: >
+      Étapes datées d'un fil. Une ligne reliée à une loi (loi_numero) porte la date de la
+      loi ; evenement_id la relie à la chronologie du site ; scrutin_uid au vote, dont les
+      chiffres viennent des données de l'Assemblée et dont scrutin_objet dit sur quoi
+      portait le vote.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "fil_id || '|' || date_etape || '|' || titre"
+    columns:
+      - name: fil_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fils')
+                field: fil_id
+      - name: date_etape
+        data_tests: [not_null]
+      - name: nature
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [loi, decret, justice, parlement, gouvernement, decision_locale,
+                         mobilisation]
+      - name: resume
+        data_tests: [not_null]
+      - name: evenement_id
+        data_tests:
+          - unique:
+              config:
+                where: "evenement_id is not null"
+
+  - name: fils_changements
+    description: >
+      Ce que les textes d'un fil ont changé, règle par règle : avant, aujourd'hui, par quel
+      texte (acte, article), et la limite éventuelle. acte vide : la règle n'a pas changé.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "fil_id || '|' || ordre"
+    columns:
+      - name: fil_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fils')
+                field: fil_id
+      - name: sujet
+        data_tests: [not_null]
+      - name: avant
+        data_tests: [not_null]
+      - name: apres
+        data_tests: [not_null]

@@ -70,7 +70,7 @@ Contrôle : la somme des groupes égale le total officiel, à 2 voix près, pour
 - **Lois promulguées seulement** : un texte rejeté ou en cours d'examen n'apparaît pas. La page ne dit donc rien des propositions qui échouent.
 - **Un vote sur l'ensemble** ne dit pas ce qu'un groupe pense de chaque mesure ; les scrutins sur les amendements, listés en dessous, sont un complément partiel, car la plupart des amendements sont votés à main levée.
 - **Exposé des motifs** : écrit par les auteurs pour défendre leur texte, avant toute modification. Il est cité tel quel, replié sous une ligne quand la loi a un résumé, et manque pour 97 lois hors accords internationaux. 12 lois n'ont ni l'un ni l'autre.
-- **Résumés** : le choix des mots et des mesures citées est celui de vie-publique.fr, site d'information de l'État. Aucune analyse du contenu des lois n'est faite ici.
+- **Résumés** : le choix des mots et des mesures citées est celui de vie-publique.fr, site d'information de l'État. Aucune analyse du contenu des lois n'est faite ici, sauf dans la section « Sur le même sujet », rédigée par une IA et signalée comme telle ([fils.md](fils.md)).
 
 ## 7. Historique
 
